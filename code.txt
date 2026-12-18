@@ -1,0 +1,11 @@
+BaseAI/
+├── index.html                                         # Landing page lista para desplegar
+├── README.md                                          # Guía interna del proyecto
+├── .gitignore
+├── docs/
+│   └── arquitectura_empresa_ia.pdf                    # Estructura de departamentos y agentes
+└── productos/
+    ├── lead-magnet/
+    │   └── baseia_lead_magnet.pdf                     # Autodiagnóstico gratuito (0 €)
+    └── kit-transicion/
+        └── baseia_kit_transicion_ai_engineer.pdf      # Producto 1 (4,99 €)
