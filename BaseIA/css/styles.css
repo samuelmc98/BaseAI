@@ -1,0 +1,30 @@
+/* BaseIA — Estilos personalizados */
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.nav-active {
+  color: #2563EB !important;
+  background-color: #EFF6FF !important;
+}
+
+@media print {
+  header,
+  footer,
+  #tutor-drawer,
+  #cookie-banner,
+  .ad-slot,
+  .no-print {
+    display: none !important;
+  }
+
+  #cert-printable {
+    display: block !important;
+    border: 2px solid #0f172a;
+    padding: 32px;
+  }
+}
