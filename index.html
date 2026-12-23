@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaseIA — Academia y Plataforma de Ingeniería de IA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
+
+  <!-- HEADER GLOBAL (Botón Tutor IA conservado arriba a la derecha) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <button onclick="BaseIA.App.navigate('inicio')" class="font-mono font-bold text-lg tracking-tight text-slate-950 flex items-center gap-1.5">
+          <span>Base<span class="text-blue-600">IA</span></span>
+          <span class="text-[10px] uppercase bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">v2.1</span>
+        </button>
+
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Inicio / Tienda</button>
+          <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Academia IA</button>
+          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Mi Aprendizaje</button>
+          <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Laboratorio</button>
+          <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Radar IA</button>
+          <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Career Path</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="BaseIA.App.toggleTimer()" id="header-timer-btn" title="Cronómetro de estudio" class="hidden sm:flex items-center gap-1.5 font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-md border border-slate-200 transition">
+          <span id="timer-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="header-timer-display">00:00:00</span>
+        </button>
+
+        <button onclick="BaseIA.App.togglePlanMode()" id="plan-toggle-btn" class="hidden md:inline-block text-xs font-mono px-2.5 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+          Plan: Free
+        </button>
+
+        <button onclick="BaseIA.Auth.openModal('login')" id="auth-header-btn" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
+          Acceder
+        </button>
+
+        <button onclick="BaseIA.Tutor.toggle(true)" class="bg-slate-950 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+          <span>Tutor IA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <div class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-medium">
+      <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Inicio</button>
+      <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Academia IA</button>
+      <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Mi Aprendizaje</button>
+      <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Laboratorio</button>
+      <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Radar IA</button>
+      <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Career Path</button>
+    </div>
+  </header>
+
+  <!-- ESPACIO PUBLICITARIO SUPERIOR MODULAR -->
+  <div id="ad-slot-top" class="ad-slot hidden max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4">
+    <div class="bg-slate-100 border border-dashed border-slate-300 rounded-lg py-2.5 px-4 text-center text-xs font-mono text-slate-500">
+      [Espacio Publicitario Modular — Reservado para AdSense / Patrocinio ético · Oculto en Plan Pro]
+    </div>
+  </div>
+
+  <main class="flex-1 w-full">
+
+    <!-- VISTA 1: INICIO / TIENDA -->
+    <section id="view-inicio" class="view-section">
+      <div class="max-w-5xl mx-auto px-6 pt-14 pb-12 text-center">
+        <span class="inline-block font-mono text-xs uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full mb-5">
+          Academia de Ingeniería de IA + Guías Prácticas
+        </span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-950 leading-tight mb-5">
+          El mercado IT está cambiando.<br class="hidden sm:inline" />
+          Construye sistemas reales como <span class="text-blue-600">AI Engineer</span>.
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+          Formación técnica progresiva en 10 niveles —de Python a LLMs, RAG, Agentes y MLOps— junto con guías prácticas para perfiles IT que quieren dar el salto sin relleno académico.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="BaseIA.App.navigate('academia')" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-7 py-3.5 rounded-lg shadow-sm transition">
+            Entrar en la Academia IA
+          </button>
+          <a href="#tienda-kit" class="w-full sm:w-auto bg-white hover:bg-slate-50 text-slate-800 font-medium px-6 py-3.5 rounded-lg border border-slate-300 transition">
+            Ver Kit de Transición (4,99 €)
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-slate-950 text-slate-100 py-12 border-y border-slate-800">
+        <div class="max-w-5xl mx-auto px-6">
+          <p class="font-mono text-xs uppercase tracking-widest text-blue-400 mb-2">Contexto del mercado (Datos verificados)</p>
+          <h2 class="text-2xl font-bold mb-6">No es alarmismo. Es reconversión técnica.</h2>
+          <div class="grid md:grid-cols-3 gap-5">
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+              <div class="text-2xl font-extrabold text-white mb-1">2 de cada 3</div>
+              <p class="text-sm text-slate-300">Empresas planean contratar talento con habilidades específicas en IA, mientras el 40 % prevé reducir tareas automatizables.</p>
+              <p class="text-xs font-mono text-slate-500 mt-3">WEF Future of Jobs 2025</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+              <div class="text-2xl font-extrabold text-white mb-1">Web & QA</div>
+              <p class="text-sm text-slate-300">Desarrolladores web y software testers enfrentan algunas de las mayores caídas esperadas por automatización hacia 2032.</p>
+              <p class="text-xs font-mono text-slate-500 mt-3">WEF, dic. 2026</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+              <div class="text-2xl font-extrabold text-white mb-1">39 %</div>
+              <p class="text-sm text-slate-300">De las habilidades actuales de los trabajadores se transformarán o quedarán obsoletas antes de 2030.</p>
+              <p class="text-xs font-mono text-slate-500 mt-3">WEF Future of Jobs 2025</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tienda-kit" class="max-w-5xl mx-auto px-6 py-14 grid md:grid-cols-2 gap-6">
+        <div class="bg-white border-2 border-slate-900 rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs uppercase text-blue-600 font-semibold">PDF Técnico · 30 págs</span>
+              <span class="text-2xl font-extrabold text-slate-950">4,99 €</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-950 mb-2">Kit de Transición a Junior AI Engineer</h3>
+            <p class="text-sm text-slate-600 mb-4">Plan cerrado de 4 semanas, qué ignorar hoy, mínimo viable de Python/SQL/FastAPI, 4 planos de proyecto (Dev, QA, Soporte, Sysadmin) y guion de entrevista.</p>
+            <p class="text-xs font-mono text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2.5 mb-5">
+              Estado de cobro: Pasarela real (Lemon Squeezy) pendiente de activación comercial. No se procesan pagos simulados.
+            </p>
+          </div>
+          <button disabled class="w-full bg-slate-200 text-slate-500 font-semibold py-3 rounded-lg cursor-not-allowed text-sm">
+            Checkout real pendiente de conectar
+          </button>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs uppercase text-blue-700 font-semibold">Recurso Gratuito · 0 €</span>
+            <h3 class="text-xl font-bold text-slate-950 mt-2 mb-2">Autodiagnóstico de Supervivencia IT</h3>
+            <p class="text-sm text-slate-700 mb-4">PDF de 2 páginas con test de 10 puntos para medir tu exposición actual a la IA y definir tu prioridad de estudio para los próximos 7 días.</p>
+            <p class="text-xs font-mono text-blue-800 bg-white/80 border border-blue-200 rounded-md p-2.5 mb-5">
+              Archivo local del proyecto: productos/lead-magnet/baseia_lead_magnet.pdf
+            </p>
+          </div>
+          <button onclick="BaseIA.App.navigate('academia')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-lg transition text-sm">
+            Empezar evaluación directa en la Academia
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: ACADEMIA IA -->
+    <section id="view-academia" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Itinerario Profesional · 10 Niveles</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Academia IA</h2>
+          <p class="text-sm text-slate-600 mt-1">Diferenciamos claramente entre contenido disponible, en desarrollo y próximamente.</p>
+        </div>
+        <div id="academia-review-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-xs px-4 py-2.5 rounded-lg flex items-center gap-2">
+          <span class="font-bold">Repaso recomendado:</span>
+          <span id="academia-review-text"></span>
+        </div>
+      </div>
+
+      <div id="levels-grid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8"></div>
+      <div id="level-detail-container" class="bg-white border border-slate-200 rounded-2xl p-6"></div>
+    </section>
+
+    <!-- VISTA 3: MI APRENDIZAJE -->
+    <section id="view-aprendizaje" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Espacio Privado de Estudio</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Mi Aprendizaje</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="BaseIA.Store.exportJSON()" class="text-xs font-mono bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-3 py-2 rounded-lg transition">
+            Exportar Backup JSON
+          </button>
+          <label class="text-xs font-mono bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-3 py-2 rounded-lg cursor-pointer transition">
+            Importar JSON
+            <input type="file" accept=".json" onchange="BaseIA.Store.importJSON(event, () => BaseIA.Aprendizaje.render())" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white border border-slate-200 p-5 rounded-xl">
+          <div class="text-xs font-mono text-slate-500 uppercase">Dominio Nivel 1</div>
+          <div id="kpi-progress" class="text-3xl font-extrabold text-slate-950 mt-1">0%</div>
+          <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-progress-bar" class="bg-blue-600 h-full transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-xl">
+          <div class="text-xs font-mono text-slate-500 uppercase">Módulos Superados (≥70%)</div>
+          <div id="kpi-modules" class="text-3xl font-extrabold text-slate-950 mt-1">0 / 3</div>
+          <div class="text-xs text-slate-500 mt-2">Requiere test aprobado</div>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-xl">
+          <div class="text-xs font-mono text-slate-500 uppercase">Tiempo de Estudio</div>
+          <div id="kpi-time" class="text-3xl font-extrabold text-slate-950 mt-1 font-mono">00:00:00</div>
+          <div class="text-xs text-slate-500 mt-2">Guardado en navegador</div>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-xl">
+          <div class="text-xs font-mono text-slate-500 uppercase">Career Path Activo</div>
+          <div id="kpi-career" class="text-lg font-bold text-blue-700 mt-2">AI Engineer</div>
+          <button onclick="BaseIA.App.navigate('career')" class="text-xs text-slate-500 hover:text-blue-600 underline mt-1">Cambiar itinerario</button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
+        <h3 class="text-lg font-bold text-slate-950 mb-1">Sistema de Aprendizaje Adaptativo</h3>
+        <p class="text-xs text-slate-500 mb-4">Cualquier evaluación con puntuación inferior al 70 % activa automáticamente una recomendación de repaso prioritario.</p>
+        <div id="adaptive-recommendations" class="space-y-3"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6">
+          <h3 class="text-base font-bold text-slate-950 mb-2">Apuntes Personales</h3>
+          <textarea id="personal-notes" oninput="BaseIA.Aprendizaje.saveNotes(this.value)" rows="6" placeholder="Escribe aquí tus dudas, comandos o resúmenes..." class="w-full text-sm border border-slate-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <p class="text-[11px] font-mono text-slate-400 mt-2">Guardado automático en localStorage.</p>
+        </div>
+
+        <div id="cert-printable" class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs uppercase text-slate-500">Acreditación Interna de Progreso</span>
+            <h3 class="text-lg font-bold text-slate-950 mt-1">Certificado Nivel 1: Fundamentos de Python</h3>
+            <p class="text-xs text-slate-600 mt-2">
+              Criterio de obtención: superar los 3 módulos del Nivel 1 con una calificación mínima del <strong>70 %</strong> en cada evaluación.
+              <br><span class="text-slate-400">Nota: Documento interno de seguimiento de BaseIA; no constituye una titulación oficial externa.</span>
+            </p>
+          </div>
+          <div class="mt-5 flex items-center justify-between">
+            <span id="cert-status" class="text-xs font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-600">Bloqueado (0/3)</span>
+            <button id="cert-print-btn" onclick="window.print()" disabled class="text-xs font-semibold px-4 py-2 rounded-lg bg-slate-200 text-slate-500 cursor-not-allowed">
+              Imprimir / Guardar PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: LABORATORIO -->
+    <section id="view-laboratorio" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="mb-6">
+        <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Portfolio y Documentación Técnica</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Laboratorio de Proyectos</h2>
+        <p class="text-sm text-slate-600 mt-1">Documenta tus proyectos de IA y exporta su README.md. <span class="font-mono text-xs text-amber-700">(Ejecución aislada de Python con Pyodide prevista en Fase 4).</span></p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2" id="lab-project-list"></div>
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="lab-title" class="text-lg font-bold text-slate-950">Selecciona un proyecto</h3>
+            <button onclick="BaseIA.Laboratorio.exportReadme()" class="text-xs font-mono bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg">
+              Exportar README.md
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-slate-500 mb-1">Arquitectura y decisiones técnicas</label>
+            <textarea id="lab-arch" oninput="BaseIA.Laboratorio.saveCurrent()" rows="4" class="w-full text-sm border border-slate-200 rounded-lg p-3"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-slate-500 mb-1">Código principal / Pseudocódigo (Python)</label>
+            <textarea id="lab-code" oninput="BaseIA.Laboratorio.saveCurrent()" rows="6" class="w-full font-mono text-xs bg-slate-950 text-emerald-300 border border-slate-800 rounded-lg p-3"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 5: RADAR IA -->
+    <section id="view-radar" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Fuentes Técnicas Verificables</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Radar IA</h2>
+          <p class="text-sm text-slate-600 mt-1">Índice curado de fuentes primarias (modelos, investigación, PyTorch, RAG, agentes y desarrollo). No simula noticias en directo.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="radar-filters"></div>
+      </div>
+
+      <div id="radar-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VISTA 6: CAREER PATH -->
+    <section id="view-career" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="mb-6">
+        <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Especialización Profesional</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Career Path</h2>
+        <p class="text-sm text-slate-600 mt-1">Elige tu perfil objetivo. Tu elección se conecta automáticamente con tu Dashboard y el contexto del Tutor IA.</p>
+      </div>
+
+      <div id="career-tabs" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+      <div id="career-detail" class="bg-white border border-slate-200 rounded-2xl p-6"></div>
+    </section>
+
+  </main>
+
+  <!-- DRAWER TUTOR IA -->
+  <aside id="tutor-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-950 text-white">
+      <div>
+        <div class="font-bold text-sm">Tutor IA Contextual</div>
+        <div class="text-[11px] font-mono text-slate-400">Arquitectura segura (Backend Proxy)</div>
+      </div>
+      <button onclick="BaseIA.Tutor.toggle(false)" class="text-slate-300 hover:text-white text-sm px-2 py-1">Cerrar ✕</button>
+    </div>
+
+    <div class="p-3 bg-slate-50 border-b border-slate-200">
+      <div class="text-[11px] font-mono text-slate-500 uppercase mb-1.5">Modo activo</div>
+      <div id="tutor-modes" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <div class="p-3 bg-blue-50/70 border-b border-blue-100 text-xs text-blue-950">
+      <div class="font-mono text-[10px] uppercase text-blue-700 font-semibold mb-1">Contexto del alumno detectado</div>
+      <div id="tutor-context-summary" class="space-y-0.5 text-[11px]"></div>
+    </div>
+
+  <div id="tutor-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+      <div id="tutor-status-banner" class="bg-slate-100 border border-slate-200 text-slate-600 rounded-lg p-3 text-xs font-mono">
+        Comprobando conexión con FastAPI...
+      </div>
+    </div>
+
+    <form onsubmit="BaseIA.Tutor.sendMessage(event)" class="p-3 border-t border-slate-200 flex gap-2">
+      <input id="tutor-input" type="text" required placeholder="Escribe tu duda o pega código..." class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Enviar</button>
+    </form>
+  </aside>
+
+  <!-- BANNER COOKIES RGPD -->
+  <div id="cookie-banner" class="hidden fixed bottom-4 left-4 right-4 max-w-3xl mx-auto z-50 bg-slate-950 text-slate-100 p-4 rounded-xl shadow-xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <p>Usamos almacenamiento local técnico para guardar tu progreso de estudio. Solo activaremos espacios publicitarios si aceptas cookies opcionales (RGPD).</p>
+    <div class="flex gap-2 shrink-0">
+      <button onclick="BaseIA.App.setCookieConsent(false)" class="px-3 py-1.5 rounded border border-slate-600 hover:bg-slate-800">Solo necesarias</button>
+      <button onclick="BaseIA.App.setCookieConsent(true)" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-700 font-semibold">Aceptar</button>
+    </div>
+  </div>
+
+  <!-- MODAL CUENTA / INICIAR SESIÓN -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <span class="font-bold text-sm text-slate-950">Cuenta BaseIA (Free / Pro)</span>
+        <button onclick="BaseIA.Auth.closeModal()" class="text-slate-400 hover:text-slate-700 text-sm">Cerrar ✕</button>
+      </div>
+      <div id="auth-modal-body" class="p-5"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 mt-10">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <span>© 2026 BaseIA — Plataforma de Ingeniería de IA</span>
+      <div class="flex flex-wrap justify-center items-center gap-4">
+        <a href="legal/aviso-legal.html" class="hover:text-slate-900 transition">Aviso Legal</a>
+        <a href="legal/privacidad.html" class="hover:text-slate-900 transition">Privacidad</a>
+        <a href="legal/cookies.html" class="hover:text-slate-900 transition">Cookies</a>
+        <a href="legal/terminos.html" class="hover:text-slate-900 transition">Términos de Uso y Venta</a>
+        <button onclick="document.getElementById('cookie-banner').classList.remove('hidden')" class="font-mono text-blue-600 hover:underline">
+          Configurar Cookies
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Carga modular de scripts -->
+  <script defer src="js/data/curriculum.js"></script>
+  <script defer src="js/data/radar.js"></script>
+  <script defer src="js/data/career.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/modules/academia.js"></script>
+  <script defer src="js/modules/aprendizaje.js"></script>
+  <script defer src="js/modules/laboratorio.js"></script>
+  <script defer src="js/modules/radar.js"></script>
+  <script defer src="js/modules/career.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/modules/auth.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

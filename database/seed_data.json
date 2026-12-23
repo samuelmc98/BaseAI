@@ -1,0 +1,62 @@
+{
+  "version": "2.1",
+  "levels": [
+    {
+      "id": 1,
+      "title": "Programación y Python",
+      "status": "Disponible"
+    },
+    {
+      "id": 2,
+      "title": "Matemáticas y Fundamentos IA",
+      "status": "En desarrollo"
+    },
+    {
+      "id": 3,
+      "title": "Machine Learning",
+      "status": "Próximamente"
+    },
+    {
+      "id": 4,
+      "title": "Deep Learning",
+      "status": "Próximamente"
+    },
+    {
+      "id": 5,
+      "title": "IA Generativa y LLMs",
+      "status": "Próximamente"
+    },
+    {
+      "id": 6,
+      "title": "RAG y Bases Vectoriales",
+      "status": "Próximamente"
+    },
+    {
+      "id": 7,
+      "title": "Agentes de IA",
+      "status": "Próximamente"
+    },
+    {
+      "id": 8,
+      "title": "Apps con IA",
+      "status": "Próximamente"
+    },
+    {
+      "id": 9,
+      "title": "MLOps y Despliegue",
+      "status": "Próximamente"
+    },
+    {
+      "id": 10,
+      "title": "Especialización y Portfolio",
+      "status": "Próximamente"
+    }
+  ],
+  "careers": [
+    "ai-engineer",
+    "llm-rag",
+    "ml-engineer",
+    "ai-automation"
+  ],
+  "passing_threshold_percent": 70
+}
