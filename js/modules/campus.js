@@ -26,7 +26,7 @@ window.BaseIA.Campus = (() => {
   const weekQuiz=()=>{
     if(detailed())return detailed().quiz;
     const [,,,q,right,wrong]=current().row;
-    return [[q,week%2?[wrong,right]:[right,wrong],week%2?1:0,'Repasa la explicación y contrasta el resultado con el criterio de la clase.']];
+    return [[q,week%2?[wrong,right]:[right,wrong],week%2?1:0,'Repasa la explicación y contrasta el resultado con el criterio de la clase.'],...(BaseIA.guias?.[week]?.quiz||[])];
   };
   function localKey(){const u=BaseIA.Store.state.user;return 'campus2027:'+(u?.id??u?.email??'local');}
   function load(){
@@ -105,7 +105,7 @@ window.BaseIA.Campus = (() => {
   }
   function lesson(){
     const [topic,theory,practice]=current().row;
-    const m=current().m, module=plan[m], detail=detailed(), unit=detail?.lessons[day];
+    const m=current().m, module=plan[m], detail=detailed(), unit=detail?.lessons[day], guide=BaseIA.guias?.[week];
     const id=week*6+day, title=unit?.title||topic;
     const themed=[
       'Define los conceptos con tus palabras y apunta qué necesitas saber antes de practicar.',
@@ -133,10 +133,10 @@ window.BaseIA.Campus = (() => {
           <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio','class="primary"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
           <p class="muted">Proyecto semanal: ${h(detail.project)}</p>
         `:`
-          <p class="session-status">Guía de estudio · pendiente de ampliar con clases diarias detalladas</p>
-          <h3>Conceptos</h3><p>${h(theory)}</p>
+          <p class="session-status">Guía semanal · teoría, actividad diaria y control</p>
+          <h3>Conceptos</h3><p>${h(theory)}</p>${guide?'<p>'+h(guide.theory)+'</p>':''}
           <h3>Práctica semanal</h3><p>${h(practice)}</p>
-          <h3>Actividad de hoy</h3><p>${h(themed[day])}</p>
+          <h3>Actividad de hoy</h3><p>${h(guide?.tasks[day]||themed[day])}</p>
           <h3>Proyecto del bloque</h3><p>${h(module[1])}</p>
           <p>${link(resources[m][1],resources[m][0],'target="_blank" rel="noopener noreferrer"')}</p>
         `}
@@ -170,7 +170,7 @@ window.BaseIA.Campus = (() => {
     <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<section class="course-card">
       <div class="course-heading"><h3>${h(name)}</h3><span>${coursePercent(m)}%</span></div>
       <p><strong>Proyecto:</strong> ${h(project)}</p>
-      <p class="muted">${m===0?'24 clases completas · 20 preguntas de control':'Guías de las 4 semanas disponibles · ampliación de clases pendiente'}</p>
+      <p class="muted">${m===0?'24 clases completas · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
       <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
       <ul>${rows.map(([name],i)=>`<li>${button('Semana '+(moduleStart(m)+i+1)+' · '+name,'week:'+(moduleStart(m)+i),'course-link')}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;
@@ -245,7 +245,7 @@ window.BaseIA.Campus = (() => {
   function context(){
     if(!record||storageKey!==localKey())return 'Campus QA e IA. Abre una clase para contextualizar.';
     const unit=detailed()?.lessons[day],topic=current().row;
-    return 'Campus QA e IA 2027 · Semana '+(week+1)+' · Día '+(day+1)+' · '+(unit?.title||topic[0])+' · Objetivo: '+(unit?.objectives.join('. ')||topic[1])+' · Actividad: '+(unit?.tasks.join('. ')||topic[2]);
+    return 'Campus QA e IA 2027 · Semana '+(week+1)+' · Día '+(day+1)+' · '+(unit?.title||topic[0])+' · Objetivo: '+(unit?.objectives.join('. ')||topic[1])+' · Actividad: '+(unit?.tasks.join('. ')||BaseIA.guias?.[week]?.tasks[day]||topic[2]);
   }
   return {render,context};
 })();

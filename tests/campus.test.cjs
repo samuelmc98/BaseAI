@@ -9,17 +9,22 @@ function environment(){
   env.window=env;
   env.BaseIA={};
   vm.createContext(env);
-  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/modules/campus-state.js']){
+  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js']){
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),env,{filename:name});
   }
   return env.BaseIA;
 }
 test('Academic structure: 40 weeks and 24 detailed January lessons',()=>{
-  const {programa,enero}=environment();
+  const {programa,enero,guias}=environment();
   assert.equal(programa.length,10);
   assert.equal(programa.flatMap(m=>m[2]).length,40);
   assert.equal(enero.length,4);
   assert.equal(enero.flatMap(w=>w.lessons).length,24);
+  assert.equal(Object.keys(guias).length,36);
+  for(const [w,g] of Object.entries(guias)){
+    assert.ok(+w>=4&&+w<40);assert.equal(g.tasks.length,6);assert.equal(g.quiz.length,4);
+    for(const q of g.quiz){assert.equal(q[1].length,3);assert.ok(q[2]>=0&&q[2]<3&&q[3]);assert.equal(new Set(q[1]).size,3);}
+  }
   for(const w of enero){
     assert.equal(w.lessons.length,6);
     assert.equal(w.quiz.length,5);
@@ -54,9 +59,10 @@ test('Quiz rejects missing answers, gives explanation indices, and keeps best gr
   assert.equal(r.grades[0],100);assert.equal(r.attempts[0],2);
 });
 test('All 240 sessions complete and resume finds the next incomplete session',()=>{
-  const {CampusState:s,programa,enero}=environment(),r=s.empty();
+  const {CampusState:s,programa,enero,guias}=environment(),r=s.empty();
   for(let w=0;w<40;w++){
-    const q=w<4?enero[w].quiz:[['test',['pass','fail'],0,'reason']];
+    const row=programa.flatMap(m=>m[2])[w];
+    const q=w<4?enero[w].quiz:[[row[3],[row[4],row[5]],0,'Repaso'],...guias[w].quiz];assert.equal(q.length,5);
     for(let d=0;d<6;d++){
       const n=s.next(r);assert.equal(n.week,w);assert.equal(n.day,d);
       r.notes[w*6+d]='Evidence';
@@ -88,8 +94,8 @@ test('Static HTML loads modules in dependency order and declarations exist',()=>
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1]);
   for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
-  const tail=['js/data/campus.js','js/data/campus-enero.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
-  assert.deepEqual(scripts.slice(-5),tail);
+  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
+  assert.deepEqual(scripts.slice(-6),tail);
   assert.ok(html.includes('id="view-inicio"'));
 });
 test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',()=>{
@@ -102,7 +108,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   const fakeRoot={innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
   const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
-  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/240/);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
@@ -110,6 +116,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   notes.value='prueba';notes.oninput();click('complete');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
   click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
+  click('week:4');assert.match(fakeRoot.innerHTML,/historia de usuario/);click('day:5');assert.match(fakeRoot.innerHTML,/5 preguntas/);
   click('view:record');assert.match(fakeRoot.innerHTML,/Seguimiento académico/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();

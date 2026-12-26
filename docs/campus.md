@@ -1,6 +1,6 @@
 # BaseAI University — QA & AI 2027
 
-Campus personalizado de aprendizaje con un itinerario de 40 semanas, 6 sesiones semanales y 2 horas por sesión (480 horas planificadas). Enero contiene 24 clases desarrolladas y 20 preguntas de control. Las semanas 5 a 40 disponen de una guía semanal, actividades progresivas y un control introductorio; el contenido diario de estas semanas se ampliará por bloques.
+Campus personalizado de aprendizaje con un itinerario de 40 semanas, 6 sesiones semanales y 2 horas por sesión (480 horas planificadas). Enero contiene 24 clases desarrolladas y 20 preguntas de control. Las semanas 5 a 40 disponen de guías semanales ampliadas, seis actividades específicas y controles de cinco preguntas con corrección. La teoría diaria de estos bloques se ampliará progresivamente con ejemplos técnicos y prácticas guiadas.
 
 ## Inicio local
 
@@ -18,7 +18,7 @@ Los cuatro laboratorios ofrecen una simulación local de acceso y notas con defe
 
 ## Evaluaciones
 
-Los controles de enero tienen cinco preguntas y corrección explicada. A partir de la semana 5 el control introductorio tiene una pregunta. El mínimo para aprobar es el 80 %, se mantiene la mejor nota y pueden repetirse intentos. El progreso de una práctica se registra manualmente en el cuaderno. Las notas no constituyen una certificación oficial.
+Los 40 controles tienen cinco preguntas (200 preguntas en total) y corrección explicada. El mínimo para aprobar es el 80 %, se mantiene la mejor nota y pueden repetirse intentos. El progreso de una práctica se registra manualmente en el cuaderno. Las notas no constituyen una certificación oficial.
 
 El expediente se guarda mediante almacenamiento local, por usuario si existe una sesión y por navegador en caso contrario. Existe exportación/importación JSON para respaldarlo o trasladarlo. No hay sincronización del nuevo expediente con el backend. Las notas de las cuatro semanas sustituidas de la versión inicial se archivan; las semanas posteriores conservan sus identificadores.
 
