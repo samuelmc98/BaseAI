@@ -32,6 +32,7 @@ window.BaseIA.App = {
       btn.classList.toggle('nav-active', btn.dataset.nav === view);
     });
 
+    if (view === 'inicio') window.BaseIA.Campus.render();
     if (view === 'academia') window.BaseIA.Academia.render();
     if (view === 'aprendizaje') window.BaseIA.Aprendizaje.render();
     if (view === 'laboratorio') window.BaseIA.Laboratorio.render();

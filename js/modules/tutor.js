@@ -65,6 +65,10 @@ window.BaseIA.Tutor = {
     const weak = window.BaseIA.Store.getWeakModules().map(m => m.id).join(', ') || 'Ninguno';
     const el = document.getElementById('tutor-context-summary');
     if (!el) return;
+    if (state.currentView === 'inicio') {
+      el.textContent = BaseIA.Campus.context();
+      return;
+    }
     el.innerHTML = `
       <div><strong>Vista:</strong> ${state.currentView} · <strong>Modo:</strong> ${state.tutorMode}</div>
       <div><strong>Career Path:</strong> ${window.BaseIA.CAREERS[state.selectedCareer].name}</div>
@@ -94,7 +98,7 @@ window.BaseIA.Tutor = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: text,
+          message: state.currentView === 'inicio' ? BaseIA.Campus.context() + '\nDa pistas sin resolver el ejercicio. Pregunta: ' + text : text,
           mode: state.tutorMode,
           current_view: state.currentView,
           career_path: window.BaseIA.CAREERS[state.selectedCareer].name,
