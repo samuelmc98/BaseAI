@@ -1,5 +1,7 @@
 window.BaseIA = window.BaseIA || {};
 
+window.BaseIA.STATIC_HOST = /\.github\.io$/i.test(window.location.hostname);
+
 window.BaseIA.API_BASE_URL = window.BaseIA.API_BASE_URL || 'http://localhost:8000';
 
 const STORAGE_KEY = 'baseia_state_v2';
@@ -63,6 +65,7 @@ window.BaseIA.Store = {
   },
 
   getAuthToken() {
+    if (window.BaseIA.STATIC_HOST) return null;
     return localStorage.getItem('baseia_jwt_token');
   },
 

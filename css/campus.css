@@ -78,3 +78,9 @@
 @media(max-width:700px){#view-inicio{padding:24px 12px 50px}#view-inicio .campus-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#view-inicio .campus-heading{gap:14px}#view-inicio .campus-resume{align-items:flex-start}#view-inicio .campus-layout{display:flex;flex-direction:column-reverse}#view-inicio :is(.campus-content,.campus-sidebar){width:100%}#view-inicio .lesson-banner{padding:20px}#view-inicio .campus-work{padding:17px}#view-inicio .campus-tabs{gap:5px}#view-inicio .campus-tabs button,#view-inicio .campus-lab-link{padding:9px 10px;font-size:13px}}
 
 .view-section.hidden{display:none!important}
+
+/* Static hosting does not have account, billing, advertising or API routes. */
+.static-campus #auth-header-btn,
+.static-campus #plan-toggle-btn,
+.static-campus #cookie-settings,
+.static-campus .ad-slot { display: none !important; }

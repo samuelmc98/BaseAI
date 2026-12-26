@@ -23,6 +23,11 @@ window.BaseIA.Tutor = {
     const statusEl = document.getElementById('tutor-status-banner');
     if (!statusEl) return;
 
+    if (BaseIA.STATIC_HOST) {
+      statusEl.className = 'bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-3 text-xs';
+      statusEl.textContent = 'El alojamiento gratuito no incluye una API de IA. Prepara una pregunta con el contexto de la clase y cópiala a tu asistente habitual. No se envía ningún dato automáticamente.';
+      return;
+    }
     const endpoint = this.getEndpoint();
     const healthUrl = endpoint.includes('localhost') ? 'http://localhost:8000/api/health' : endpoint;
 
@@ -79,6 +84,56 @@ window.BaseIA.Tutor = {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   },
 
+  buildStudyPrompt(question) {
+    const state = BaseIA.Store.state;
+    const context = state.currentView === 'inicio'
+      ? BaseIA.Campus.context()
+      : 'Sección: ' + state.currentView;
+    return [
+      'Actúa como tutor de QA Engineering e IA para una persona principiante en programación y pruebas.',
+      'Modo: ' + state.tutorMode,
+      context,
+      'Explica paso a paso, usa ejemplos pequeños, ofrece pistas antes de dar soluciones y comprueba mi comprensión.',
+      'Pregunta: ' + question
+    ].join('\n\n');
+  },
+
+  showStudyPrompt(question, box) {
+    const card = document.createElement('div');
+    card.className = 'bg-slate-100 border border-slate-200 text-slate-800 rounded-lg p-3 text-xs space-y-3';
+    const title = document.createElement('p');
+    title.textContent = 'Pregunta preparada · revisa y copia el texto';
+    const field = document.createElement('textarea');
+    field.readOnly = true;
+    field.rows = 7;
+    field.className = 'w-full p-2 border rounded bg-white text-xs';
+    field.setAttribute('aria-label', 'Pregunta contextual preparada');
+    field.value = this.buildStudyPrompt(question);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'bg-blue-600 text-white px-3 py-2 rounded';
+    copy.textContent = 'Copiar pregunta';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        copy.textContent = 'Copiada';
+      } catch {
+        field.focus();
+        field.select();
+        copy.textContent = 'Copia el texto seleccionado';
+      }
+    });
+    const link = document.createElement('a');
+    link.href = 'https://chatgpt.com/';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'inline-block ml-2 text-blue-700 underline';
+    link.textContent = 'Abrir ChatGPT';
+    card.append(title, field, copy, link);
+    box.append(card);
+    box.scrollTop = box.scrollHeight;
+  },
+
   async sendMessage(e) {
     e.preventDefault();
     const state = window.BaseIA.Store.state;
@@ -87,7 +142,12 @@ window.BaseIA.Tutor = {
     if (!text) return;
 
     const box = document.getElementById('tutor-messages');
-    box.innerHTML += `<div class="bg-blue-600 text-white rounded-lg p-3 ml-8 text-xs whitespace-pre-wrap">${this.escapeHtml(text)}</div>`;
+    box.insertAdjacentHTML('beforeend', `<div class="bg-blue-600 text-white rounded-lg p-3 ml-8 text-xs whitespace-pre-wrap">${this.escapeHtml(text)}</div>`);
+    if (BaseIA.STATIC_HOST) {
+      input.value = '';
+      this.showStudyPrompt(text, box);
+      return;
+    }
     const loadingId = `tutor-load-${Date.now()}`;
     box.innerHTML += `<div id="${loadingId}" class="bg-slate-100 border border-slate-200 text-slate-500 rounded-lg p-3 mr-6 text-xs font-mono">Consultando al Tutor IA (${state.tutorMode})...</div>`;
     input.value = '';

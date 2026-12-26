@@ -6,11 +6,15 @@ window.BaseIA.App = {
   async init() {
     const state = window.BaseIA.Store.load();
     document.getElementById('header-timer-display').textContent = this.formatTime(state.studySeconds);
-    if (state.cookieConsent === null) {
+    if (state.cookieConsent === null && !BaseIA.STATIC_HOST) {
       document.getElementById('cookie-banner').classList.remove('hidden');
     }
     this.updatePlanAndAds();
-    if (window.BaseIA.Auth) window.BaseIA.Auth.updateHeaderButton();
+    if (BaseIA.STATIC_HOST) {
+      document.body.classList.add('static-campus');
+      document.getElementById('tutor-architecture').textContent = 'Modo guía · sin servidor';
+      document.getElementById('tutor-submit').textContent = 'Preparar';
+    } else if (window.BaseIA.Auth) window.BaseIA.Auth.updateHeaderButton();
 
     if (window.BaseIA.Store.getAuthToken() && state.user) {
       await window.BaseIA.Store.syncFromBackend();
@@ -90,7 +94,7 @@ window.BaseIA.App = {
     const state = window.BaseIA.Store.state;
     const planBtn = document.getElementById('plan-toggle-btn');
     if (planBtn) planBtn.textContent = state.plan === 'pro' ? 'Plan: Pro' : 'Plan: Free';
-    const showAds = state.plan === 'free' && state.cookieConsent === true;
+    const showAds = !BaseIA.STATIC_HOST && state.plan === 'free' && state.cookieConsent === true;
     document.querySelectorAll('.ad-slot').forEach(el => el.classList.toggle('hidden', !showAds));
   }
 };

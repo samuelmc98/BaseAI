@@ -29,3 +29,9 @@ node --test tests/campus.test.cjs
 ```
 
 Las pruebas de Node cubren datos académicos, lógica de progreso, aprobación, persistencia simulada, cambio de perfil, migración y el código de ejecución del validador. No sustituyen una prueba de integración con un navegador real ni prueban las políticas CSP o la compatibilidad del iframe en iOS. Antes de publicar, probar en un navegador de escritorio y uno móvil, incluido Safari, el recorrido de una clase, un control, el laboratorio y la exportación/importación.
+
+## Publicación gratuita con GitHub Pages
+
+En GitHub, entra en Settings → Pages del repositorio. Selecciona **Deploy from a branch**, la rama **campus-qa-ia-2027** y **/(root)**; guarda. La dirección esperada para este repositorio es https://samuelmc98.github.io/BaseAI/. El archivo `.nojekyll` indica que se deben publicar los archivos estáticos directamente. Las futuras actualizaciones a esta rama se publicarán mediante GitHub Pages, sin consumir despliegues de Netlify.
+
+En el dominio github.io no se muestra el acceso a cuentas ni el plan de pago. El tutor prepara preguntas contextuales para copiar a una IA externa, sin enviar datos automáticamente ni requerir claves. El expediente se guarda en el navegador; GitHub Pages no sincroniza el progreso entre dispositivos. No se deben incluir contraseñas, datos de clientes ni código confidencial del trabajo en las actividades o consultas al tutor.

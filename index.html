@@ -228,7 +228,7 @@
     <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-950 text-white">
       <div>
         <div class="font-bold text-sm">Tutor IA Contextual</div>
-        <div class="text-[11px] font-mono text-slate-400">Arquitectura segura (Backend Proxy)</div>
+        <div id="tutor-architecture" class="text-[11px] font-mono text-slate-400">Arquitectura segura (Backend Proxy)</div>
       </div>
       <button onclick="BaseIA.Tutor.toggle(false)" class="text-slate-300 hover:text-white text-sm px-2 py-1">Cerrar ✕</button>
     </div>
@@ -251,7 +251,7 @@
 
     <form onsubmit="BaseIA.Tutor.sendMessage(event)" class="p-3 border-t border-slate-200 flex gap-2">
       <input id="tutor-input" type="text" required placeholder="Escribe tu duda o pega código..." class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Enviar</button>
+      <button id="tutor-submit" type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Enviar</button>
     </form>
   </aside>
 
@@ -283,7 +283,7 @@
         <a href="legal/privacidad.html" class="hover:text-slate-900 transition">Privacidad</a>
         <a href="legal/cookies.html" class="hover:text-slate-900 transition">Cookies</a>
         <a href="legal/terminos.html" class="hover:text-slate-900 transition">Términos de Uso y Venta</a>
-        <button onclick="document.getElementById('cookie-banner').classList.remove('hidden')" class="font-mono text-blue-600 hover:underline">
+        <button id="cookie-settings" onclick="document.getElementById('cookie-banner').classList.remove('hidden')" class="font-mono text-blue-600 hover:underline">
           Configurar Cookies
         </button>
       </div>
