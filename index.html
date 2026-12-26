@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BaseAI University · QA e IA</title>
+  <title>BaseAI University — QA &amp; AI 2027</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,14 +16,14 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-4">
         <button onclick="BaseIA.App.navigate('inicio')" class="font-mono font-bold text-lg tracking-tight text-slate-950 flex items-center gap-1.5">
-          <span>Base<span class="text-blue-600">IA</span></span>
-          <span class="text-[10px] uppercase bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">v2.1</span>
+          <span>Base<span class="text-blue-600">AI</span></span>
+          <span class="text-[10px] uppercase bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200">University</span>
         </button>
 
         <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
           <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Campus</button>
-          <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Academia IA</button>
-          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Progreso IA</button>
+          <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Biblioteca IA</button>
+          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Progreso IA extra</button>
           <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Laboratorio</button>
           <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Radar IA</button>
           <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Career Path</button>
@@ -53,8 +53,8 @@
     <!-- Menú móvil -->
     <div class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-medium">
       <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Campus</button>
-      <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Academia IA</button>
-      <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA</button>
+      <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Biblioteca IA</button>
+      <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA extra</button>
       <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Laboratorio</button>
       <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Radar IA</button>
       <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Career Path</button>
@@ -78,8 +78,8 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Itinerario Profesional · 10 Niveles</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Academia IA</h2>
-          <p class="text-sm text-slate-600 mt-1">Diferenciamos claramente entre contenido disponible, en desarrollo y próximamente.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Biblioteca IA</h2>
+          <p class="text-sm text-slate-600 mt-1">Material adicional del programa anterior. El itinerario personalizado y sus evaluaciones están en Campus.</p>
         </div>
         <div id="academia-review-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-xs px-4 py-2.5 rounded-lg flex items-center gap-2">
           <span class="font-bold">Repaso recomendado:</span>
@@ -96,7 +96,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Espacio Privado de Estudio</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Progreso IA</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Progreso de la biblioteca IA</h2>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="BaseIA.Store.exportJSON()" class="text-xs font-mono bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-3 py-2 rounded-lg transition">
@@ -277,7 +277,7 @@
 
   <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500 mt-10">
     <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
-      <span>© 2026 BaseIA — Plataforma de Ingeniería de IA</span>
+      <span>© BaseAI University — QA &amp; AI 2027</span>
       <div class="flex flex-wrap justify-center items-center gap-4">
         <a href="legal/aviso-legal.html" class="hover:text-slate-900 transition">Aviso Legal</a>
         <a href="legal/privacidad.html" class="hover:text-slate-900 transition">Privacidad</a>
@@ -303,6 +303,8 @@
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/modules/auth.js"></script>
   <script defer src="js/data/campus.js"></script>
+  <script defer src="js/data/campus-enero.js"></script>
+  <script defer src="js/modules/campus-state.js"></script>
   <script defer src="js/modules/campus.js"></script>
   <script defer src="js/app.js"></script>
 </body>

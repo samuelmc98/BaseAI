@@ -101,8 +101,8 @@ window.BaseIA.Tutor = {
           message: state.currentView === 'inicio' ? BaseIA.Campus.context() + '\nDa pistas sin resolver el ejercicio. Pregunta: ' + text : text,
           mode: state.tutorMode,
           current_view: state.currentView,
-          career_path: window.BaseIA.CAREERS[state.selectedCareer].name,
-          weak_modules: window.BaseIA.Store.getWeakModules().map(m => m.title)
+          career_path: state.currentView === 'inicio' ? 'QA Automation y AI Quality Engineering' : window.BaseIA.CAREERS[state.selectedCareer].name,
+          weak_modules: state.currentView === 'inicio' ? [] : window.BaseIA.Store.getWeakModules().map(m => m.title)
         })
       });
       const data = await resp.json();

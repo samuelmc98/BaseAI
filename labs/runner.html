@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Unique-origin sandbox iframe + local worker. The worker inherits the CSP of this blob creator. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ejecutor aislado</title>
+</head>
+<body>
+<script>
+'use strict';
+let active = null;
+const workerCode = `
+self.onmessage = ({data}) => {
+  try {
+    const build = new Function(data.source + '\\nreturn typeof valida === "function" ? valida : null;');
+    const valida = build();
+    if (typeof valida !== 'function') throw new Error('Define una función llamada valida.');
+    const results = data.cases.map(({value,expected},i) => {
+      try {
+        const actual=valida(value);
+        return (actual===expected?'PASA':'FALLA') + ' · Caso ' + (i+1) + ' · esperado ' + expected + ' · obtenido ' + String(actual).slice(0,100);
+      } catch(error) {
+        return 'FALLA · Caso ' + (i+1) + ' · ' + String(error.message).slice(0,200);
+      }
+    });
+    self.postMessage(results.join('\\n'));
+  } catch(error) { self.postMessage('Error: '+String(error.message).slice(0,300)); }
+};`;
+window.addEventListener('message',({source,data})=>{
+  if(source!==parent || data?.type!=='validate' || typeof data.source!=='string' || data.source.length>10000 || !Array.isArray(data.cases) || data.cases.length>12) return;
+  if(active) active.stop();
+  let worker,url,timer,stopped=false;
+  const stop=()=>{
+    if(stopped)return;
+    stopped=true;clearTimeout(timer);worker?.terminate();
+    if(url)URL.revokeObjectURL(url);
+    active=null;
+  };
+  const finish=output=>{
+    if(stopped)return;
+    stop();parent.postMessage({type:'validation-result',id:data.id,output},'*');
+  };
+  try{
+    url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+    worker=new Worker(url);active={stop};
+    worker.onmessage=e=>finish(String(e.data).slice(0,3000));
+    worker.onerror=()=>finish('El navegador no pudo ejecutar el código aislado.');
+    timer=setTimeout(()=>finish('Tiempo agotado. Comprueba bucles infinitos.'),1500);
+    worker.postMessage({source:data.source,cases:data.cases});
+  }catch(error){finish('Ejecución aislada no disponible. Usa los ejercicios de lectura de código.');}
+});
+</script>
+</body>
+</html>

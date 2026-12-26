@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratorio | BaseAI University</title>
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="lab-data.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <header class="top"><a href="../index.html">← BaseAI University</a><span>Entorno de prácticas</span></header>
+  <main>
+    <h1>Laboratorio de enero</h1>
+    <p>Datos ficticios y ejercicios locales. No introduzcas credenciales reales ni información del trabajo.</p>
+    <nav aria-label="Laboratorios">
+      <a href="?area=qa" data-tab="qa">QA manual</a>
+      <a href="?area=js" data-tab="js">JavaScript</a>
+      <a href="?area=web" data-tab="web">Web y API</a>
+      <a href="?area=ai" data-tab="ai">Evaluación IA</a>
+    </nav>
+    <section id="qa" hidden>
+      <div class="heading"><h2>Aplicación de acceso y notas</h2><label>Versión <select id="mode"><option value="reference">Referencia</option><option value="defects">Con incidencias intencionales</option></select></label></div>
+      <details open><summary>Requisitos y datos de prueba</summary>
+        <ul><li>El usuario <code>alumno@demo.test</code> y contraseña <code>Practica123</code> permiten acceder al panel.</li><li>La contraseña incorrecta, usuario desconocido o datos vacíos se rechazan con un mensaje.</li><li>Tras acceder se muestran las notas. Cerrar sesión vuelve al formulario.</li><li>Una nota debe tener de 1 a 100 caracteres después de quitar espacios de los extremos.</li><li>Las notas válidas se muestran una vez y persisten al recargar en este navegador. Se pueden eliminar.</li></ul>
+        <p>El modo con incidencias contiene defectos deliberados para tus informes. Ningún acceso es real.</p>
+      </details>
+      <div class="card">
+        <form id="login">
+          <h3>Acceso de demostración</h3>
+          <label>Correo de prueba<input name="email" type="text" autocomplete="off"></label>
+          <label>Contraseña de prueba<input name="password" type="text" autocomplete="off"></label>
+          <button type="submit">Entrar</button>
+          <p id="login-message" role="status"></p>
+        </form>
+        <div id="panel" hidden>
+          <div class="heading"><h3>Panel de notas</h3><button type="button" class="secondary" id="logout">Cerrar sesión</button></div>
+          <form id="notes-form">
+            <label>Nueva nota<textarea name="note" rows="3"></textarea></label>
+            <button type="submit">Guardar nota</button>
+            <p id="notes-message" role="status"></p>
+          </form>
+          <ul id="notes"></ul>
+          <button id="reset" type="button" class="secondary">Restablecer datos de práctica</button>
+        </div>
+      </div>
+    </section>
+    <section id="js" hidden>
+      <h2>JavaScript: lectura de código</h2>
+      <p>Predice el resultado y comprueba la expresión. Puedes practicar desde el móvil. Los ejemplos se ejecutan sin enviar datos a Internet.</p>
+      <div class="card">
+        <label>Ejercicio<select id="expression"></select></label>
+        <pre id="expression-code"></pre>
+        <label>Tu predicción<input id="prediction" placeholder="Ej.: 21"></label>
+        <button id="trace">Comprobar</button>
+        <p id="trace-result" role="status"></p>
+      </div>
+      <div class="card">
+        <h3>Escribe tu propio validador</h3>
+        <p>Completa la función para aceptar texto de 1 a 100 caracteres después de quitar espacios. Escribe true o false mediante <code>return</code>.</p>
+        <label>Código JavaScript<textarea id="code" rows="8" spellcheck="false" autocapitalize="off">function valida(texto) {
+  // Escribe tu solución aquí.
+  return false;
+}
+</textarea></label>
+        <button id="run">Ejecutar seis casos</button>
+        <pre id="code-output" role="status">Aún sin ejecutar.</pre>
+        <iframe id="isolated-runner" title="Entorno aislado de ejecución" src="runner.html" sandbox="allow-scripts" hidden></iframe>
+        <p class="muted">Si tu navegador bloquea la ejecución aislada, practica las expresiones de arriba y guarda el código en el cuaderno para ejecutarlo después en un ordenador.</p>
+      </div>
+    </section>
+    <section id="web" hidden>
+      <h2>Simulador de API</h2>
+      <p>Predice el código de estado y revisa el cuerpo. Son respuestas simuladas, no peticiones reales.</p>
+      <div class="card">
+        <label>Escenario<select id="request"></select></label>
+        <h3>Solicitud</h3>
+        <pre id="request-preview"></pre>
+        <label>Estado esperado<input id="http-prediction" inputmode="numeric" placeholder="200, 201…"></label>
+        <button id="send">Ver respuesta</button>
+        <p id="http-status" role="status"></p>
+        <pre id="http-response"></pre>
+        <p id="http-explanation"></p>
+      </div>
+    </section>
+    <section id="ai" hidden>
+      <h2>Comparar versiones de un asistente</h2>
+      <p>Salidas ficticias preparadas para aprender a evaluar. Revisa cada una contra la fuente y el criterio antes de consultar la corrección.</p>
+      <div class="card">
+        <label>Caso<select id="ai-case"></select></label>
+        <label>Versión<select id="ai-version"><option>A</option><option>B</option></select></label>
+        <div class="source"><strong>Fuente y criterio</strong><p id="ai-source"></p></div>
+        <h3>Pregunta</h3><p id="ai-question"></p>
+        <h3>Respuesta simulada</h3><pre id="ai-answer"></pre>
+        <label>Tu evaluación<select id="ai-verdict"><option value="">Selecciona un resultado</option><option value="pass">Pasa</option><option value="fail">Falla</option></select></label>
+        <button id="ai-check">Ver corrección</button>
+        <p id="ai-explanation" role="status"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

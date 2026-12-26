@@ -1,0 +1,61 @@
+window.BaseIA = window.BaseIA || {};
+window.BaseIA.CampusState = (() => {
+  const VERSION=2, DAYS=6, PASS=80;
+  const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{}});
+  const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
+  function clean(raw){
+    const value=empty();
+    if(!raw || typeof raw!=='object' || Array.isArray(raw))return value;
+    const sections=['notes','done','grades','attempts'];
+    for(const k of sections){
+      for(const [index,entry] of Object.entries(raw[k]||{})){
+        const limit=k==='done'||k==='notes'?total():total()/DAYS;
+        if(!validIndex(index,limit))continue;
+        if(k==='notes' && typeof entry==='string')value.notes[index]=entry.slice(0,20000);
+        if(k==='done' && entry===true)value.done[index]=true;
+        if(k==='grades' && Number.isFinite(entry)&&entry>=0&&entry<=100)value.grades[index]=entry;
+        if(k==='attempts' && Number.isInteger(entry)&&entry>=0)value.attempts[index]=Math.min(9999,entry);
+      }
+    }
+    for(const [i,n] of Object.entries(raw.archive||{})){
+      if(validIndex(i,24)&&typeof n==='string')value.archive[i]=n.slice(0,20000);
+    }
+    if(raw.version!==VERSION){
+      // Original weeks 1–4 have been replaced. Preserve their notes as an archive.
+      for(let i=0;i<24;i++){
+        if(value.notes[i])value.archive[i]=value.notes[i];
+        delete value.notes[i];delete value.done[i];
+      }
+      for(let i=0;i<4;i++){delete value.grades[i];delete value.attempts[i];}
+    }
+    return value;
+  }
+  function next(record){
+    for(let i=0;i<total();i++)if(!record.done[i])return {week:Math.floor(i/DAYS),day:i%DAYS};
+    return {week:total()/DAYS-1,day:DAYS-1,allDone:true};
+  }
+  function stats(record){
+    const sessions=Object.keys(record.done).length;
+    const totalSessions=total();
+    const exams=Object.values(record.grades).filter(g=>g>=PASS).length;
+    return {sessions,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
+  }
+  function complete(record,week,day){
+    const id=week*DAYS+day;
+    if(!Number.isInteger(week)||!Number.isInteger(day)||id<0||id>=total()||day<0||day>=DAYS)return 'Sesión incorrecta.';
+    if(!record.notes[id]?.trim())return 'Anota tu trabajo antes de completar la sesión.';
+    for(let d=0;d<day;d++)if(!record.done[week*DAYS+d])return 'Completa los días anteriores de esta semana.';
+    if(day===DAYS-1&&!(record.grades[week]>=PASS))return 'Supera el control semanal con un mínimo del 80 %.';
+    record.done[id]=true;return null;
+  }
+  function score(record,week,quiz,answers){
+    if(quiz.length===0||answers.length!==quiz.length||answers.some((a,i)=>!Number.isInteger(a)||a<0||a>=quiz[i][1].length))return null;
+    const correct=quiz.map((q,i)=>answers[i]===q[2]);
+    const grade=Math.round(correct.filter(Boolean).length/quiz.length*100);
+    record.grades[week]=Math.max(record.grades[week]??0,grade);
+    record.attempts[week]=(record.attempts[week]||0)+1;
+    return {grade,correct,answers};
+  }
+  return {VERSION,PASS,DAYS,empty,clean,next,stats,complete,score};
+})();

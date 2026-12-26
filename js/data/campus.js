@@ -1,39 +1,39 @@
 window.BaseIA.programa = [
   [
-    "Fundamentos web",
-    "Mapa de una sesión de estudio",
+    "Introducción a QA y AI Engineering",
+    "Dossier de enero: plan de pruebas, validador JavaScript y evaluación de IA",
     [
       [
-        "Cliente y servidor",
-        "El navegador pide recursos y representa la respuesta. Un botón puede cambiar de aspecto antes de que el servidor confirme el guardado.",
-        "Marca una clase, recarga y compara el estado. Dibuja el recorrido de los datos.",
-        "¿Qué aporta recargar tras guardar?",
-        "Evidencia de que el cambio sobrevive a la recarga",
-        "Prueba de sincronización entre dispositivos"
+        "QA desde cero",
+        "QA previene defectos y organiza la calidad. El testing contrasta el comportamiento observado con criterios claros. Aprende a diseñar casos, registrar evidencias y comunicar defectos.",
+        "Prueba el formulario del laboratorio QA. Entrega al menos 10 casos priorizados y dos informes verificables.",
+        "¿Qué define un caso de prueba?",
+        "Datos, pasos y resultado esperado",
+        "Únicamente una lista de botones"
       ],
       [
-        "HTML, CSS y DOM",
-        "HTML describe elementos, CSS su apariencia y JavaScript modifica el árbol de elementos o DOM. Un texto gris puede parecer inactivo aunque siga siendo pulsable.",
-        "Compara un botón desactivado y otro solo gris. Prueba teclado y ratón.",
-        "¿Qué determina el color?",
-        "CSS",
-        "HTTP"
+        "JavaScript desde cero",
+        "JavaScript representa valores, toma decisiones, repite tareas y agrupa lógica en funciones. Esta semana aprenderás a leer y escribir pequeños programas.",
+        "Construye un validador de notas con JavaScript y una tabla de seis casos de prueba.",
+        "¿Qué devuelve una función mediante return?",
+        "Un valor al código que la llamó",
+        "El resultado se guarda siempre en la consola"
       ],
       [
-        "Terminal y Git",
-        "La terminal ejecuta órdenes en una carpeta. Git conserva instantáneas locales. git status muestra cambios y git diff permite leer diferencias antes de añadirlas.",
-        "En una copia de prácticas crea notas.md, usa git init, git add notas.md y git commit -m \"Inicio\". Modifica una línea y revisa el cambio.",
-        "¿Qué muestra líneas modificadas sin preparar?",
-        "git diff",
-        "git init"
+        "Pruebas web y HTTP",
+        "HTML describe contenido, CSS su apariencia y JavaScript modifica el DOM. HTTP permite al cliente y al servidor intercambiar solicitudes y respuestas. Git conserva un historial verificable.",
+        "Analiza los formularios del laboratorio, diseña pruebas de interfaz y contrasta respuestas HTTP simuladas.",
+        "¿Qué aporta recargar después de guardar?",
+        "Evidencia de que el cambio sobrevive a esa recarga",
+        "Demuestra sincronización entre dispositivos"
       ],
       [
-        "IA como ayudante",
-        "Un modelo genera texto a partir del contexto. Una explicación convincente puede ser incorrecta. Define primero la evidencia que aceptarás.",
-        "Pide a Claude tres hipótesis sobre una nota perdida. Contrasta cada una con una observación y entrega el mapa.",
-        "¿Qué demuestra una hipótesis plausible?",
-        "Que merece comprobarse",
-        "Que ya conocemos la causa"
+        "Fundamentos de IA y evaluación",
+        "Un LLM predice secuencias de tokens. Puede generar respuestas útiles e incorrectas con apariencia similar. Una evaluación define casos, referencias y criterios verificables.",
+        "Evalúa un asistente con 20 preguntas ficticias y combina factualidad, formato, contexto y abstención.",
+        "¿Qué respalda una respuesta factual?",
+        "Evidencia verificable",
+        "Tono seguro"
       ]
     ]
   ],

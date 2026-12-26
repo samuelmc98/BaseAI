@@ -145,6 +145,9 @@ window.BaseIA.Auth = {
     window.BaseIA.App.updatePlanAndAds();
     this.updateHeaderButton();
     this.closeModal();
+    if (window.BaseIA.Store.state.currentView === 'inicio') {
+      window.BaseIA.Campus?.render();
+    }
   },
 
   updateHeaderButton() {

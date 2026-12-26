@@ -1,0 +1,144 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+function environment(){
+  const env={window:{},console};
+  env.window=env;
+  env.BaseIA={};
+  vm.createContext(env);
+  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/modules/campus-state.js']){
+    vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),env,{filename:name});
+  }
+  return env.BaseIA;
+}
+test('Academic structure: 40 weeks and 24 detailed January lessons',()=>{
+  const {programa,enero}=environment();
+  assert.equal(programa.length,10);
+  assert.equal(programa.flatMap(m=>m[2]).length,40);
+  assert.equal(enero.length,4);
+  assert.equal(enero.flatMap(w=>w.lessons).length,24);
+  for(const w of enero){
+    assert.equal(w.lessons.length,6);
+    assert.equal(w.quiz.length,5);
+    for(const l of w.lessons){
+      assert.ok(l.theory.length>=3&&l.objectives.length>=2&&l.tasks.length>=3&&l.deliverable&&l.hint);
+    }
+    for(const q of w.quiz){
+      assert.ok(q[0]&&q[1].length>=3&&Number.isInteger(q[2])&&q[2]>=0&&q[2]<q[1].length&&q[3]);
+      assert.equal(new Set(q[1]).size,q[1].length);
+    }
+  }
+});
+test('Completion requires notes, preceding days and a passing control',()=>{
+  const {CampusState:s}=environment(),r=s.empty();
+  assert.match(s.complete(r,0,0),/Anota/);
+  r.notes[1]='Mi trabajo';
+  assert.match(s.complete(r,0,1),/anteriores/);
+  for(let i=0;i<5;i++){r.notes[i]='Trabajo';assert.equal(s.complete(r,0,i),null);}
+  r.notes[5]='Proyecto';
+  assert.match(s.complete(r,0,5),/80/);
+  r.grades[0]=80;assert.equal(s.complete(r,0,5),null);
+  assert.equal(s.stats(r).sessions,6);
+  assert.equal(s.next(r).week,1);
+});
+test('Quiz rejects missing answers, gives explanation indices, and keeps best grade',()=>{
+  const {CampusState:s,enero}=environment(),r=s.empty(),q=enero[0].quiz;
+  assert.equal(s.score(r,0,q,[0]),null);
+  const right=q.map(x=>x[2]);
+  assert.equal(s.score(r,0,q,right).grade,100);
+  const wrong=q.map(x=>(x[2]+1)%x[1].length);
+  assert.equal(s.score(r,0,q,wrong).grade,0);
+  assert.equal(r.grades[0],100);assert.equal(r.attempts[0],2);
+});
+test('All 240 sessions complete and resume finds the next incomplete session',()=>{
+  const {CampusState:s,programa,enero}=environment(),r=s.empty();
+  for(let w=0;w<40;w++){
+    const q=w<4?enero[w].quiz:[['test',['pass','fail'],0,'reason']];
+    for(let d=0;d<6;d++){
+      const n=s.next(r);assert.equal(n.week,w);assert.equal(n.day,d);
+      r.notes[w*6+d]='Evidence';
+      if(d===5)s.score(r,w,q,q.map(x=>x[2]));
+      assert.equal(s.complete(r,w,d),null);
+    }
+  }
+  const stat=s.stats(r);
+  assert.equal(stat.sessions,240);assert.equal(stat.exams,40);assert.equal(stat.percent,100);assert.equal(stat.hours,480);
+  assert.equal(s.next(r).allDone,true);
+  const copy=s.clean(JSON.parse(JSON.stringify(r)));
+  assert.equal(s.stats(copy).percent,100);
+});
+test('Legacy notes are preserved and unchanged weeks retain progress',()=>{
+  const {CampusState:s}=environment();
+  const r=s.clean({done:{0:true,24:true},notes:{0:'Before',24:'After'},grades:{0:100,4:100}});
+  assert.equal(r.archive[0],'Before');assert.equal(r.notes[0],undefined);
+  assert.equal(r.done[0],undefined);assert.equal(r.done[24],true);assert.equal(r.notes[24],'After');
+  assert.equal(r.grades[0],undefined);assert.equal(r.grades[4],100);
+});
+test('Imported records drop invalid entries and protect storage shape',()=>{
+  const {CampusState:s}=environment();
+  const r=s.clean(JSON.parse('{"version":2,"done":{"0":true,"1":false,"240":true,"__proto__":true},"notes":{"0":"<script>test</script>","1":42},"grades":{"0":110,"1":80},"attempts":{"0":-1,"2":3}}'));
+  assert.equal(Object.keys(r.done).length,1);assert.equal(r.notes[1],undefined);
+  assert.equal(r.grades[0],undefined);assert.equal(r.grades[1],80);assert.equal(r.attempts[2],3);
+  assert.equal(r.notes[0],'<script>test</script>'); // Stored as text, never inserted as HTML.
+});
+test('Static HTML loads modules in dependency order and declarations exist',()=>{
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1]);
+  for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
+  const tail=['js/data/campus.js','js/data/campus-enero.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
+  assert.deepEqual(scripts.slice(-5),tail);
+  assert.ok(html.includes('id="view-inicio"'));
+});
+test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',()=>{
+  const notes={},elements={
+    '[data-notes]':notes,
+    '[data-storage]':{textContent:''},'.campus-content':{scrollIntoView(){}},
+    '[data-message]':{textContent:''}
+  };
+  let handlers={},storage={};
+  const fakeRoot={innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
+  const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
+  env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
+  env.BaseIA.Campus.render();
+  assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/240/);
+  const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
+  click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
+  notes.value='prueba';notes.oninput();click('complete');assert.match(fakeRoot.innerHTML,/Casos positivos/);
+  assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
+  click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
+  click('view:record');assert.match(fakeRoot.innerHTML,/Seguimiento académico/);
+  click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
+  env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();
+  assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.equal(notes.value,'');
+});
+test('Practice fixtures include boundaries, HTTP statuses and exact AI verdicts',()=>{
+  const env={window:{}};env.window=env;vm.createContext(env);
+  vm.runInContext(fs.readFileSync(path.join(root,'labs/lab-data.js'),'utf8'),env);
+  const f=env.LabData;
+  assert.equal(f.validation.length,6);
+  for(const {value,expected} of f.validation)
+    assert.equal(typeof value==='string'&&value.trim().length>=1&&value.trim().length<=100,expected);
+  assert.deepEqual([...new Set(f.cases.map(c=>c[2]))].sort(),[201,400,401,403,404,500]);
+  assert.equal(f.ai.length,4);
+  for(const item of f.ai)assert.equal(new Set(item[3].map(x=>x[1])).size,2);
+});
+test('Isolated runner worker source executes a correct and incorrect validator (VM only)',()=>{
+  const html=fs.readFileSync(path.join(root,'labs/runner.html'),'utf8');
+  const runner=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  // Capture worker content without launching a browser.
+  let workerSource;
+  const env={window:{addEventListener(){}},capture:(s)=>workerSource=s};
+  vm.createContext(env);vm.runInContext(runner+'\ncapture(workerCode);',env);
+  let output;
+  const worker={self:{postMessage:value=>{output=value}}};
+  vm.createContext(worker);vm.runInContext(workerSource,worker);
+  const cases=[{value:'',expected:false},{value:'a',expected:true},{value:null,expected:false}];
+  worker.self.onmessage({data:{source:'function valida(s){return typeof s==="string" && s.trim().length>=1 && s.trim().length<=100}',cases}});
+  assert.equal(output.split('\n').filter(l=>l.startsWith('PASA')).length,3);
+  worker.self.onmessage({data:{source:'function valida(){return true}',cases}});
+  assert.match(output,/FALLA/);
+});
