@@ -76,7 +76,6 @@ window.BaseIA.Tutor = {
     }
     el.innerHTML = `
       <div><strong>Vista:</strong> ${state.currentView} · <strong>Modo:</strong> ${state.tutorMode}</div>
-      <div><strong>Career Path:</strong> ${window.BaseIA.CAREERS[state.selectedCareer].name}</div>
       <div><strong>Módulos a repasar (&lt;70%):</strong> ${weak}</div>`;
   },
 
@@ -161,7 +160,7 @@ window.BaseIA.Tutor = {
           message: state.currentView === 'inicio' ? BaseIA.Campus.context() + '\nDa pistas sin resolver el ejercicio. Pregunta: ' + text : text,
           mode: state.tutorMode,
           current_view: state.currentView,
-          career_path: state.currentView === 'inicio' ? 'QA Automation y AI Quality Engineering' : window.BaseIA.CAREERS[state.selectedCareer].name,
+          career_path: state.currentView === 'inicio' ? 'QA Automation y AI Quality Engineering' : 'Inteligencia artificial',
           weak_modules: state.currentView === 'inicio' ? [] : window.BaseIA.Store.getWeakModules().map(m => m.title)
         })
       });

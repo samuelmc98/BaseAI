@@ -53,3 +53,11 @@ test('Loading a fresh local session needs no structuredClone and resets nested d
   store.load().labProjects.p1.code='changed';
   assert.notEqual(store.load().labProjects.p1.code,'changed');
 });
+
+test('Navigation exposes only the four active sections on desktop and mobile',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  const views=['inicio','academia','aprendizaje','laboratorio'];
+  assert.deepEqual([...html.matchAll(/data-nav="([^"]+)"/g)].map(m=>m[1]),views.concat(views));
+  assert.deepEqual([...html.matchAll(/id="view-([^"]+)"/g)].map(m=>m[1]),views);
+  assert.doesNotMatch(html,/radar|career/i);
+});

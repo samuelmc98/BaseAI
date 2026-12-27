@@ -25,6 +25,7 @@ window.BaseIA.App = {
   },
 
   navigate(view) {
+    if (!['inicio', 'academia', 'aprendizaje', 'laboratorio'].includes(view)) view = 'inicio';
     const state = window.BaseIA.Store.state;
     state.currentView = view;
 
@@ -40,8 +41,6 @@ window.BaseIA.App = {
     if (view === 'academia') window.BaseIA.Academia.render();
     if (view === 'aprendizaje') window.BaseIA.Aprendizaje.render();
     if (view === 'laboratorio') window.BaseIA.Laboratorio.render();
-    if (view === 'radar') window.BaseIA.Radar.render('Todos');
-    if (view === 'career') window.BaseIA.Career.render();
 
     window.BaseIA.Store.save(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });

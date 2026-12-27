@@ -11,7 +11,6 @@ window.BaseIA.Aprendizaje = {
     document.getElementById('kpi-progress-bar').style.width = `${pct}%`;
     document.getElementById('kpi-modules').textContent = `${passed} / ${allModules.length}`;
     document.getElementById('kpi-time').textContent = window.BaseIA.App.formatTime(state.studySeconds);
-    document.getElementById('kpi-career').textContent = window.BaseIA.CAREERS[state.selectedCareer].name;
     document.getElementById('personal-notes').value = state.notes || '';
 
     // Certificado Nivel 1

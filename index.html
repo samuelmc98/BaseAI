@@ -28,8 +28,6 @@
           <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Biblioteca IA</button>
           <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Progreso IA</button>
           <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Proyectos</button>
-          <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Radar IA</button>
-          <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Carrera</button>
         </nav>
       </div>
 
@@ -59,8 +57,6 @@
       <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Biblioteca IA</button>
       <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA</button>
       <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Proyectos</button>
-      <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Radar IA</button>
-      <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Carrera</button>
     </div>
   </header>
 
@@ -112,7 +108,7 @@
         </div>
       </div>
 
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid lg:grid-cols-3 gap-4 mb-6">
         <div class="bg-white border border-slate-200 p-5 rounded-xl">
           <div class="text-xs font-mono text-slate-500 uppercase">Dominio Nivel 1</div>
           <div id="kpi-progress" class="text-3xl font-extrabold text-slate-950 mt-1">0%</div>
@@ -129,11 +125,6 @@
           <div class="text-xs font-mono text-slate-500 uppercase">Tiempo de Estudio</div>
           <div id="kpi-time" class="text-3xl font-extrabold text-slate-950 mt-1 font-mono">00:00:00</div>
           <div class="text-xs text-slate-500 mt-2">Guardado en navegador</div>
-        </div>
-        <div class="bg-white border border-slate-200 p-5 rounded-xl">
-          <div class="text-xs font-mono text-slate-500 uppercase">Career Path Activo</div>
-          <div id="kpi-career" class="text-lg font-bold text-blue-700 mt-2">AI Engineer</div>
-          <button onclick="BaseIA.App.navigate('career')" class="text-xs text-slate-500 hover:text-blue-600 underline mt-1">Cambiar itinerario</button>
         </div>
       </div>
 
@@ -196,32 +187,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- VISTA 5: RADAR IA -->
-    <section id="view-radar" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Fuentes Técnicas Verificables</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Radar IA</h2>
-          <p class="text-sm text-slate-600 mt-1">Índice curado de fuentes primarias (modelos, investigación, PyTorch, RAG, agentes y desarrollo). No simula noticias en directo.</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5" id="radar-filters"></div>
-      </div>
-
-      <div id="radar-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- VISTA 6: CAREER PATH -->
-    <section id="view-career" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="mb-6">
-        <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Especialización Profesional</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Career Path</h2>
-        <p class="text-sm text-slate-600 mt-1">Elige tu perfil objetivo. Tu elección se conecta automáticamente con tu Dashboard y el contexto del Tutor IA.</p>
-      </div>
-
-      <div id="career-tabs" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
-      <div id="career-detail" class="bg-white border border-slate-200 rounded-2xl p-6"></div>
     </section>
 
   </main>
@@ -295,14 +260,10 @@
 
   <!-- Carga modular de scripts -->
   <script defer src="js/data/curriculum.js"></script>
-  <script defer src="js/data/radar.js"></script>
-  <script defer src="js/data/career.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/modules/academia.js"></script>
   <script defer src="js/modules/aprendizaje.js"></script>
   <script defer src="js/modules/laboratorio.js"></script>
-  <script defer src="js/modules/radar.js"></script>
-  <script defer src="js/modules/career.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/modules/auth.js"></script>
   <script defer src="js/data/campus.js"></script>
