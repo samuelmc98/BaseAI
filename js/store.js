@@ -6,7 +6,7 @@ window.BaseIA.API_BASE_URL = window.BaseIA.API_BASE_URL || 'http://localhost:800
 
 const STORAGE_KEY = 'baseia_state_v2';
 
-const defaultState = {
+function createDefaultState() { return {
   currentView: 'inicio',
   selectedLevel: 1,
   plan: 'free',
@@ -37,7 +37,7 @@ const defaultState = {
     }
   },
   activeLabId: 'p1'
-};
+}; }
 
 window.BaseIA.Store = {
   state: null,
@@ -47,9 +47,9 @@ window.BaseIA.Store = {
   load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      this.state = raw ? { ...structuredClone(defaultState), ...JSON.parse(raw) } : structuredClone(defaultState);
+      this.state = raw ? { ...createDefaultState(), ...JSON.parse(raw) } : createDefaultState();
     } catch {
-      this.state = structuredClone(defaultState);
+      this.state = createDefaultState();
     }
     return this.state;
   },
@@ -203,7 +203,7 @@ window.BaseIA.Store = {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        this.state = { ...structuredClone(defaultState), ...JSON.parse(reader.result) };
+        this.state = { ...createDefaultState(), ...JSON.parse(reader.result) };
         this.save();
         if (onSuccess) onSuccess();
         alert('Progreso restaurado correctamente.');

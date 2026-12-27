@@ -218,3 +218,14 @@ test('Static pages omit referrers and the practice page limits resources to loca
   for(const directive of ["default-src 'none'","connect-src 'none'","form-action 'none'","script-src 'self'","frame-src 'self'"])assert.ok(lab.includes(directive));
   assert.match(lab,/sandbox="allow-scripts"/);
 });
+test('The campus shell loads local scripts, stylesheets and Latin fonts',()=>{
+  const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+  assert.doesNotMatch(read('index.html'),/<(?:script|link)\b[^>]*(?:src|href)=["'](?:https?:)?\/\//i);
+  assert.match(read('index.html'),/css\/utilities\.css/);
+  const css=read('css/utilities.css');
+  assert.ok(css.includes('.hidden{display:none}'));
+  for(const name of ['inter','jetbrains-mono']){
+    assert.ok(css.includes('../assets/fonts/'+name+'.woff2'));
+    assert.equal(fs.readFileSync(path.join(root,'assets/fonts',name+'.woff2')).subarray(0,4).toString(),'wOF2');
+  }
+});

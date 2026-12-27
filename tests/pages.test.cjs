@@ -45,3 +45,11 @@ test('Netlify deployment retains the existing API integration',()=>{
   assert.equal(e.BaseIA.Store.getAuthToken(),'example-token');
   assert.equal(e.BaseIA.Tutor.getEndpoint(),'/.netlify/functions/tutor');
 });
+test('Loading a fresh local session needs no structuredClone and resets nested defaults',()=>{
+  const e=env('samuelmc98.github.io');
+  e.structuredClone=undefined;
+  e.localStorage.getItem=()=>null;
+  const store=e.BaseIA.Store;
+  store.load().labProjects.p1.code='changed';
+  assert.notEqual(store.load().labProjects.p1.code,'changed');
+});
