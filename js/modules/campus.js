@@ -137,10 +137,10 @@ window.BaseIA.Campus = (() => {
 
       </div>
       <section class="road" aria-label="Sesiones de la semana">
-        <div class="spread"><strong>Semana ${week+1} · ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
+        <div class="spread"><strong>Semana ${week+1} · Día ${day+1} de 6 — ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
         <div class="steps">${days.map((d,k)=>{
           const done=record.done[week*6+k], active=k===day&&view==='lesson';
-          return `<button data-action="step:${k}" class="${active?'selected ':''}${done?'passed':''}" ${active?'aria-current="step"':''}><span class="step-number">${done?'✓':k+1}</span><span>${d}</span>${done?'<span class="sr-only">Completada</span>':''}</button>`;
+          return `<button data-action="step:${k}" class="${active?'selected ':''}${done?'passed':''}" ${active?'aria-current="step"':''}><span class="step-number">${k+1}</span><span>${d}${done?' ✓':''}</span>${done?'<span class="sr-only">Completada</span>':''}</button>`;
         }).join('')}</div>
         <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.exams*100} XP</small></div>
       </section>
@@ -163,7 +163,7 @@ window.BaseIA.Campus = (() => {
         <aside class="campus-sidebar" aria-label="Asignaturas">
           <h2>Asignaturas</h2>
           ${plan.map(([title,,rows],m)=>`<details ${m===current().m?'open':''}><summary><span>${h(title)}</span><small>${coursePercent(m)}%</small></summary>
-            ${rows.map(([t],i)=>{const w=moduleStart(m)+i;return button((record.done[w*6+5]?'✓ ':'')+t,'week:'+w,w===week&&view==='lesson'?'selected':'',w===week&&view==='lesson'?'aria-current="page"':'')}).join('')}</details>`).join('')}
+            ${rows.map(([t],i)=>{const w=moduleStart(m)+i;return button((record.done[w*6+5]?'✓ ':'')+'Semana '+(w+1)+' · '+t,'week:'+w,w===week&&view==='lesson'?'selected':'',w===week&&view==='lesson'?'aria-current="page"':'')}).join('')}</details>`).join('')}
           <p class="campus-storage" role="status" data-storage>${h(storageMessage())}</p>
           <p class="muted">40 semanas de estudio, con margen para repaso y búsqueda de empleo. Calendario orientativo desde el 4 de enero.</p>
         </aside>
@@ -196,41 +196,42 @@ window.BaseIA.Campus = (() => {
       'Resume el trabajo, incluye los resultados y una limitación. '+(current().position===module[2].length-1?'Cierra el proyecto del bloque.':'Añade los avances al proyecto del bloque.')
     ];
     return `
+      <div class="lesson-position" role="status"><strong>Semana ${week+1} de ${weeks.length}</strong><strong>Día ${day+1} de 6</strong><span>${days[day]}</span></div>
       <header class="lesson-banner">
-        <p>Semana ${week+1} de ${weeks.length} · Día ${day+1} de 6 · ${dayDate(week,day)} (orientativo)</p>
+        <p>${dayDate(week,day)} (orientativo)</p>
         <h2>${h(title)}</h2><p>${h(module[0])} · ${h(topic)}</p>
       </header>
       <div class="campus-work">
-        <nav class="session-tabs" aria-label="Días de la semana">${days.map((d,i)=>button((record.done[week*6+i]?'✓ ':'')+d,'day:'+i,i===day?'selected':'',i===day?'aria-current="page"':'')).join('')}</nav>
+        <nav class="session-tabs" aria-label="Días de la semana">${days.map((d,i)=>`<button type="button" data-action="day:${i}" ${i===day?'class="selected" aria-current="step"':''}><b>Día ${i+1}${record.done[week*6+i]?' ✓':''}</b><span>${d}</span></button>`).join('')}</nav>
         <div class="session-time">30 min teoría · 60 min práctica · 20 min revisión · 10 min apuntes</div>
         ${unit?`
-          <h3>Objetivos de la clase</h3><ul>${unit.objectives.map(t=>'<li>'+h(t)+'</li>').join('')}</ul>
-          <h3>Teoría</h3>${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}
+          <section class="lesson-block goals"><h3>Objetivos de la clase</h3><ul>${unit.objectives.map(t=>'<li>'+h(t)+'</li>').join('')}</ul></section>
+          <section class="lesson-block theory"><h3>Teoría</h3>${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}</section>
           <div class="example"><strong>Ejemplo</strong><p>${h(unit.example)}</p>${unit.code?'<pre><code>'+h(unit.code)+'</code></pre>':''}</div>
           ${week===1&&day===3?'<section class="trace"><strong>Reto · Sigue el bucle a mano</strong><p>El validador acepta notas de 1 a 100 caracteres tras quitar espacios exteriores. Para este ejercicio imagina que acepta por error la cadena vacía. Para los dos casos de arriba, anota en tu cuaderno el valor de obtenido y de fallos después de cada vuelta.</p><details><summary>Comprobar mi razonamiento</summary>Primera vuelta: true frente a false, fallos sube a 1. Segunda: true frente a true, fallos sigue en 1. El contador no vuelve a cero porque se inicia antes del bucle. ¿Cómo cambiaría si movieras la inicialización dentro?</details></section>':''}
-          <h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol>
+          <section class="lesson-block exercise"><h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol></section>
           <details class="hint"><summary>Pista para cuando te atasques</summary><p>${h(unit.hint)}</p></details>
           ${unit.answer?`<details class="hint"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer)}</p></details>`:''}
           ${(week===5||week===6||week===7)?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
             ${[99,100,101,102].map(n=>`<label>${n} letras<input type="text" readonly style="display:block;width:100%;min-width:0;font:inherit;color:inherit;background:transparent" value="${'x'.repeat(n)}"></label>`).join('')}</details>`:''}
-          <h3>Entregable</h3><p>${h(unit.deliverable)}</p>
+          <section class="lesson-block delivery"><h3>Entregable</h3><p>${h(unit.deliverable)}</p></section>
           <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio ↗','class="primary" target="_blank" rel="noopener noreferrer"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
           <p class="muted">Proyecto semanal: ${h(detail.project)}</p>
         `:`
           <p class="session-status">Guía semanal · teoría, actividad diaria y control</p>
-          <h3>Conceptos</h3><p>${h(theory)}</p>${guide?'<p>'+h(guide.theory)+'</p>':''}
-          <h3>Práctica semanal</h3><p>${h(practice)}</p>
-          <h3>Actividad de hoy</h3><p>${h(guide?.tasks[day]||themed[day])}</p>
+          <section class="lesson-block theory"><h3>Conceptos</h3><p>${h(theory)}</p>${guide?'<p>'+h(guide.theory)+'</p>':''}</section>
+          <section class="lesson-block exercise"><h3>Práctica semanal</h3><p>${h(practice)}</p>
+          <h3>Actividad de hoy</h3><p>${h(guide?.tasks[day]||themed[day])}</p></section>
           ${week===4?'<section class="trace"><h3>'+notesWorkshop[day][0]+'</h3><p>'+notesWorkshop[day][1]+'</p><strong>Comprueba tu trabajo</strong><p>'+notesWorkshop[day][2]+'</p>'+link('labs/index.html?area=qa','Practicar con notas','class="primary"')+'</section>':''}
-          <h3>Proyecto del bloque</h3><p>${h(module[1])}</p>
+          <section class="lesson-block delivery"><h3>Proyecto del bloque</h3><p>${h(module[1])}</p></section>
           <p>${link(resources[m][1],resources[m][0],'target="_blank" rel="noopener noreferrer"')}</p>
         `}
-        <p role="status" data-save-state>${storageMessage()}</p>
+        <section class="lesson-block journal"><p role="status" data-save-state>${storageMessage()}</p>
         <label class="notes-label" for="campus-notes">Cuaderno de la sesión</label>
         <textarea id="campus-notes" maxlength="20000" rows="6" data-notes placeholder="Qué he aprendido, código, resultados, evidencias y dudas…"></textarea>
         <p class="muted">Guarda tus resultados en el cuaderno. La nota de práctica es autoevaluada; el control corrige conocimientos.</p>
-        ${button('Consultar al tutor IA','tutor','secondary')}
-        ${day===5?quizView():''}
+        ${button('Consultar al tutor IA','tutor','secondary')}</section>
+          ${day===5?quizView():''}
         <p data-message role="alert"></p>
         <div class="session-footer">
          ${id>0?button('← Sesión anterior','previous','secondary'):''}

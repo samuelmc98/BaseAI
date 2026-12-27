@@ -136,6 +136,8 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   for(let d=0;d<6;d++){
     click('day:'+d);
     assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.guias[w].detail.lessons[d].title));
+    assert.ok(fakeRoot.innerHTML.includes('Semana '+(w+1)+' de 40</strong><strong>Día '+(d+1)+' de 6'));
+    assert.match(fakeRoot.innerHTML,/class="lesson-block exercise"/);
     assert.match(fakeRoot.innerHTML,/Contrastar mi respuesta/);
     for(const n of [99,100,101,102])assert.ok(fakeRoot.innerHTML.includes('value="'+ 'x'.repeat(n)+'"'));
   }

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/utilities.css">
   <link rel="stylesheet" href="css/styles.css" />
 <link rel="stylesheet" href="css/campus.css">
-  <link rel="stylesheet" href="css/study.css?v=2">
+  <link rel="stylesheet" href="css/study.css?v=3">
 </head>
 <body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
 
@@ -52,7 +52,7 @@
     </div>
 
     <!-- Menú móvil -->
-    <div class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-medium">
+    <div role="navigation" aria-label="Principal" class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 text-xs font-medium">
       <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Campus</button>
       <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Biblioteca IA</button>
       <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA</button>
