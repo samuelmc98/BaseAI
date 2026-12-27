@@ -131,6 +131,17 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   for(let d=0;d<6;d++){
     click('step:'+d);assert.match(fakeRoot.innerHTML,/Practicar con notas/);
   }
+  for(const w of [5,6,7]){
+  click('week:'+w);
+  for(let d=0;d<6;d++){
+    click('day:'+d);
+    assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.guias[w].detail.lessons[d].title));
+    assert.match(fakeRoot.innerHTML,/Contrastar mi respuesta/);
+    for(const n of [99,100,101,102])assert.ok(fakeRoot.innerHTML.includes('value="'+ 'x'.repeat(n)+'"'));
+  }
+  assert.match(fakeRoot.innerHTML,/5 preguntas/);
+  assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.programa[1][2][w-4][3]));
+  }
   click('week:1');click('step:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   const before=storage['campus2027:local'],copy=env.BaseIA.CampusState.empty();

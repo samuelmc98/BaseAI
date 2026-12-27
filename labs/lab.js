@@ -17,7 +17,7 @@ function persist() {
   catch { $('notes-message').textContent='No se pudo guardar en el navegador.'; return false; }
 }
 function drawNotes() {
-  const list = $('notes'); list.replaceChildren();
+  const list = $('notes'); list.textContent = '';
   notes.forEach((note,i) => {
     const li = document.createElement('li'), text = document.createElement('span');
     text.textContent = note; li.append(text);

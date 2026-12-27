@@ -60,7 +60,7 @@ window.BaseIA.programa = [
       [
         "Exploración e incidencias",
         "Explora con una misión y tiempo limitado. Registra entorno, pasos, esperado, observado y frecuencia. La gravedad describe impacto y la prioridad indica urgencia.",
-        "Explora la edición de notas durante 20 minutos. Documenta una incidencia real o etiqueta claramente una simulación.",
+        "Explora la creación y eliminación de notas durante 20 minutos. Documenta una incidencia real o etiqueta claramente una simulación.",
         "¿Qué indica gravedad?",
         "Pérdida de datos",
         "Fecha prevista de arreglo"
