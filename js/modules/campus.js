@@ -95,6 +95,10 @@ window.BaseIA.Campus = (() => {
     });
   });
   const published=weeks.map((_,i)=>i).filter(w=>available[w]);
+  const readyCount=plan.map((mod,m)=>mod[2].filter((_,i)=>available[moduleStart(m)+i]).length);
+  function moduleLabel(m,title){
+    return readyCount[m]?h(title):'<span aria-hidden="true">🔒</span> '+h(title)+' <small>En preparación</small>';
+  }
   function nextLesson(){
     for(const w of published){
       const d=days.findIndex((_,i)=>!record.done[w*6+i]);
@@ -162,7 +166,7 @@ window.BaseIA.Campus = (() => {
       </div>
       <section class="road" aria-label="Sesiones de la semana">
         <div class="spread"><strong>Semana ${week+1} · Día ${day+1} de 6 — ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
-        <p class="muted">${published.length} de ${weeks.length} semanas disponibles · 🔒 En preparación</p>
+        <p class="muted">${published.length} de ${weeks.length} semanas disponibles · 🔒 ${weeks.length-published.length} en preparación</p>
         <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.exams*100} XP</small></div>
       </section>
       <h2 class="labTitle">Laboratorios</h2>
@@ -183,7 +187,7 @@ window.BaseIA.Campus = (() => {
       <div class="campus-layout">
         <aside class="campus-sidebar" aria-label="Asignaturas">
           <h2>Asignaturas</h2>
-          ${plan.map(([title,,rows],m)=>`<details ${m===current().m?'open':''}><summary><span>${h(title)}</span><small>${coursePercent(m)}%</small></summary>
+          ${plan.map(([title,,rows],m)=>`<details ${m===current().m?'open':''}><summary><span>${moduleLabel(m,title)}</span>${readyCount[m]?'<small>'+coursePercent(m)+'%</small>':''}</summary>
             ${rows.map((_,i)=>weekButton(moduleStart(m)+i,true)).join('')}</details>`).join('')}
           <p class="campus-storage" role="status" data-storage>${h(storageMessage())}</p>
           <p class="muted">40 semanas de estudio, con margen para repaso y búsqueda de empleo. Calendario orientativo desde el 4 de enero.</p>
@@ -268,9 +272,9 @@ window.BaseIA.Campus = (() => {
   function planView(){
     return `<header class="lesson-banner"><p>Plan académico · 2027</p><h2>Programa de estudios</h2><p>Dos especialidades conectadas: QA Automation e ingeniería de IA.</p></header>
     <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<section class="course-card">
-      <div class="course-heading"><h3>${h(name)}</h3><span>${coursePercent(m)}%</span></div>
+      <div class="course-heading"><h3>${moduleLabel(m,name)}</h3>${readyCount[m]?'<span>'+coursePercent(m)+'%</span>':''}</div>
       <p><strong>Proyecto:</strong> ${h(project)}</p>
-      <p class="muted">${rows.every((_,i)=>available[moduleStart(m)+i])?'24 clases completas · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
+      <p class="muted">${readyCount[m]?readyCount[m]*6+' clases completas · '+readyCount[m]*5+' preguntas de control':'Las clases de este bloque todavía no están disponibles.'}</p>
       <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
       <ul>${rows.map((_,i)=>`<li>${weekButton(moduleStart(m)+i)}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;

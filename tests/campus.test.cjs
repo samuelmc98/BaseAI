@@ -92,7 +92,7 @@ test('Imported records drop invalid entries and protect storage shape',()=>{
 });
 test('Static HTML loads modules in dependency order and declarations exist',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-  const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1]);
+  const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
   const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
   assert.deepEqual(scripts.slice(-6),tail);
@@ -129,6 +129,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   for(const view of ['plan','record']){
     click('view:'+view);
     const html=fakeRoot.innerHTML;
+    assert.equal((html.match(/<summary><span><span aria-hidden="true">🔒/g)||[]).length,8);
     assert.equal((html.match(/disabled class="[^"]*pending-week/g)||[]).length,64);
     for(const w of Array.from({length:32},(_,i)=>i+8)){
       assert.ok(!html.includes('data-action="week:'+w+'"'));
