@@ -67,31 +67,55 @@ window.BaseIA.Campus = (() => {
     let n=0;for(let i=start;i<start+length;i++)if(record.done[i])n++;
     return Math.round(n/length*100);
   }
+  let slate=false;
+  try { slate=localStorage.getItem('study-theme')==='slate'; } catch {}
   function draw(){
+    root.classList?.toggle('slate',slate);
     const stats=state.stats(record), next=state.next(record);
     root.innerHTML=`
-      <div class="campus-heading">
-        <div><p class="campus-kicker">BASEAI UNIVERSITY · QA &amp; AI 2027</p>
-        <h1>Tu campus personal</h1><p class="campus-subtitle">Ingeniería de calidad de software e inteligencia artificial</p></div>
-        <div class="campus-resume">${button(next.allDone?'Revisar última clase':'Continuar estudiando','resume','primary')}
-        <span>${next.allDone?'Itinerario completado':'Semana '+(next.week+1)+' · Día '+(next.day+1)}</span></div>
+      <div class="study-intro"><span>Aprende. Practica. Evoluciona.</span>
+        ${button('Tema: '+(slate?'Pizarra':'Claro'),'theme','theme-switch','aria-pressed="'+slate+'"')}
       </div>
-      <div class="campus-stats">
-        <div><span>Progreso del programa</span><strong>${stats.percent}%</strong><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso del programa"></progress></div>
-        <div><span>Sesiones completadas</span><strong>${stats.sessions}<em> / ${stats.totalSessions}</em></strong><span>6 sesiones semanales</span></div>
-        <div><span>Controles superados</span><strong>${stats.exams}<em> / ${stats.totalExams}</em></strong><span>Mínimo 80 %</span></div>
-        <div><span>Horas planificadas completadas</span><strong>${stats.hours}<em> / ${stats.totalSessions*2} h</em></strong><span>Estimación por sesiones</span></div>
+      <div class="hero">
+        <div><small>SEMANA ${next.week+1}  /  DÍA ${next.day+1}  ·  2 HORAS</small>
+        <h1>${h(BaseIA.enero[next.week]?.lessons[next.day].title || weeks[next.week].row[0])}</h1>
+        <p>${h(BaseIA.enero[next.week]?.lessons[next.day].objectives[0] || days[next.day])}</p>
+        ${button(next.allDone?'Repasar →':stats.sessions||Object.values(record.notes).some(Boolean)?'Continuar →':'Empezar clase →','resume','primary')}
+        </div>
+        <svg class="summit" viewBox="0 0 460 260" aria-hidden="true">
+<defs>
+<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#f8eeff"/><stop offset=".46" stop-color="#ac6eff"/><stop offset="1" stop-color="#5411cb"/></linearGradient>
+<linearGradient id="base"><stop stop-color="#281359"/><stop offset=".55" stop-color="#8758f9"/><stop offset="1" stop-color="#391790"/></linearGradient>
+<g id="isle"><path d="M-39 0L-16 -15H16L39 0V12L16 27H-16L-39 12Z" fill="url(#base)" stroke="#916cf6"/><path d="M-39 0L-16 -15H16L39 0L16 15H-16Z" fill="#352061" stroke="#d7bbff" stroke-width="1.5"/></g>
+</defs>
+<g fill="none" stroke="#ab93ff" opacity=".21"><path d="M0 192L330 27M60 252L450 57M180 252L450 117M55 104L365 259M150 91L460 246M280 96L460 186"/></g>
+<path d="M47 221L145 195L114 146L221 123L263 173L357 138" stroke="#5bf3d5" stroke-width="4" stroke-linejoin="round" fill="none"/>
+<use href="#isle" transform="translate(357 138) scale(1.7)"/>
+<path fill="url(#glass)" stroke="#e5cbff" d="M285 143L348 12L369 17L431 143L394 137L356 57L316 140Z"/>
+<path fill="#6427cc" d="M348 12L356 57L316 140Z"/><path fill="#b385ff" d="M348 12L369 17L431 143Z"/><path fill="#51efcd" d="M328 122L366 94L392 121L363 111Z"/>
+${[[47,221],[145,195],[114,146],[221,123],[263,173]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><use href="#isle"/><circle r="7" fill="'+(record.done[next.week*6+i]?'#51efcd':i===next.day?'#ffc864':'#b298ff')+'"/></g>').join('')}
+</svg>
+
       </div>
+      <section class="road" aria-label="Sesiones de la semana">
+        <div class="spread"><strong>Semana ${week+1} · ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
+        <div class="steps">${days.map((d,k)=>button((record.done[week*6+k]?'✓ ':'0'+(k+1)+' ')+d,'step:'+k,(k===day&&view==='lesson'?'selected ':'')+(record.done[week*6+k]?'passed':'') )).join('')}</div>
+        <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.exams*100} XP</small></div>
+      </section>
+      <h2 class="labTitle">Laboratorios</h2><nav class="lablinks" aria-label="Prácticas en línea">${["qa","js","web","ai"].map((key,i)=>link("labs/index.html?area="+key,["QA manual","JavaScript","Web y API","Evaluación IA"][i]+" ↗","target=_blank rel=noopener")).join("")}</nav>
+      <p class="study-meta">Formación independiente sin titulación universitaria. El expediente se guarda en este navegador. Exporta una copia para cambiar de dispositivo.</p>
+      <details class="awards"><summary>◆ Mis insignias · ${stats.exams} de 40</summary>Obtienes 100 XP y una insignia por cada control superado al 80 % o más. Repetirlo no suma puntos.
+      ${weeks.map((w,k)=>record.grades[k]>=80?'<p>◆ '+h(w.row[0])+'</p>':'').join('')}</details>
       <nav class="campus-tabs" aria-label="Secciones del campus">
         ${[['lesson','Aula virtual'],['plan','Plan de estudios'],['record','Mi expediente']].map(([key,title])=>button(title,'view:'+key,view===key?'selected':'',view===key?'aria-current="page"':'')).join('')}
-        ${link('labs/index.html','Laboratorios de enero','class="campus-lab-link"')}
+        ${link('labs/index.html','Todos los laboratorios','class="campus-lab-link"')}
       </nav>
       <div class="campus-layout">
         <aside class="campus-sidebar" aria-label="Asignaturas">
           <h2>Asignaturas</h2>
           ${plan.map(([title,,rows],m)=>`<details ${m===current().m?'open':''}><summary><span>${h(title)}</span><small>${coursePercent(m)}%</small></summary>
             ${rows.map(([t],i)=>{const w=moduleStart(m)+i;return button((record.done[w*6+5]?'✓ ':'')+t,'week:'+w,w===week&&view==='lesson'?'selected':'',w===week&&view==='lesson'?'aria-current="page"':'')}).join('')}</details>`).join('')}
-          <p class="campus-storage" data-storage>${saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador'}</p>
+          <p class="campus-storage" role="status" data-storage>${saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador'}</p>
           <p class="muted">40 semanas de estudio, con margen para repaso y búsqueda de empleo. Calendario orientativo desde el 4 de enero.</p>
         </aside>
         <article class="campus-content">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
@@ -103,6 +127,14 @@ window.BaseIA.Campus = (() => {
     }
     save();
   }
+  const notesWorkshop=[
+    ['Del requisito a la pregunta','«Guardar sin demora» no concreta un plazo. Pregunta desde qué acción se mide y qué cambio visible marca el final.','Reescribe dos requisitos indicando dato, acción y evidencia. Señala qué falta por confirmar.'],
+    ['Criterios observables','Dada una nota de una letra, cuando la guardo, entonces aparece una sola vez. No deduzcas que persiste hasta recargar.','Separa visualización y persistencia en dos comprobaciones. La edición es una propuesta de producto, no una función del laboratorio.'],
+    ['Decidir qué probar primero','Si desaparecen todas las notas, el daño puede ser alto aunque ocurra pocas veces. La frecuencia requiere datos.','Ordena tres riesgos. Justifica qué probarías si solo tuvieras diez minutos y qué quedaría sin cubrir.'],
+    ['Evaluar las sugerencias de IA','Una IA propone exigir una contraseña de doce caracteres. El requisito del laboratorio solo especifica un par de credenciales de prueba.','Pide a la IA dos casos con datos ficticios. Clasifica cada afirmación como requisito, hipótesis o contradicción y cita la regla.'],
+    ['Reproducir sin ayuda','Un espacio, una letra y otro espacio dejan una letra después del recorte. El resultado esperado es una nota válida.','Predice el resultado con una entrada formada solo por espacios. Prueba ambos casos en Referencia y registra lo observado.'],
+    ['Defender una decisión de calidad','Un informe útil distingue el comportamiento observado de las funciones pendientes de especificar.','Vincula cada caso a un riesgo y un criterio. Añade versión, evidencia, limitaciones y una decisión justificada sobre la entrega.']
+  ];
   function lesson(){
     const [topic,theory,practice]=current().row;
     const m=current().m, module=plan[m], detail=detailed(), unit=detail?.lessons[day], guide=BaseIA.guias?.[week];
@@ -127,6 +159,7 @@ window.BaseIA.Campus = (() => {
           <h3>Objetivos de la clase</h3><ul>${unit.objectives.map(t=>'<li>'+h(t)+'</li>').join('')}</ul>
           <h3>Teoría</h3>${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}
           <div class="example"><strong>Ejemplo</strong><p>${h(unit.example)}</p>${unit.code?'<pre><code>'+h(unit.code)+'</code></pre>':''}</div>
+          ${week===1&&day===3?'<section class="trace"><strong>Reto · Sigue el bucle a mano</strong><p>El validador acepta notas de 1 a 100 caracteres tras quitar espacios exteriores. Para este ejercicio imagina que acepta por error la cadena vacía. Para los dos casos de arriba, anota en tu cuaderno el valor de obtenido y de fallos después de cada vuelta.</p><details><summary>Comprobar mi razonamiento</summary>Primera vuelta: true frente a false, fallos sube a 1. Segunda: true frente a true, fallos sigue en 1. El contador no vuelve a cero porque se inicia antes del bucle. ¿Cómo cambiaría si movieras la inicialización dentro?</details></section>':''}
           <h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol>
           <details class="hint"><summary>Pista para cuando te atasques</summary><p>${h(unit.hint)}</p></details>
           <h3>Entregable</h3><p>${h(unit.deliverable)}</p>
@@ -137,6 +170,7 @@ window.BaseIA.Campus = (() => {
           <h3>Conceptos</h3><p>${h(theory)}</p>${guide?'<p>'+h(guide.theory)+'</p>':''}
           <h3>Práctica semanal</h3><p>${h(practice)}</p>
           <h3>Actividad de hoy</h3><p>${h(guide?.tasks[day]||themed[day])}</p>
+          ${week===4?'<section class="trace"><h3>'+notesWorkshop[day][0]+'</h3><p>'+notesWorkshop[day][1]+'</p><strong>Comprueba tu trabajo</strong><p>'+notesWorkshop[day][2]+'</p>'+link('labs/index.html?area=qa','Practicar con notas','class="primary"')+'</section>':''}
           <h3>Proyecto del bloque</h3><p>${h(module[1])}</p>
           <p>${link(resources[m][1],resources[m][0],'target="_blank" rel="noopener noreferrer"')}</p>
         `}
@@ -196,9 +230,19 @@ window.BaseIA.Campus = (() => {
     const action=e.target.closest('button[data-action]')?.dataset.action;
     if(!action)return;
     const [name,arg]=action.split(':');
+    if(name==='theme'){
+      slate=!slate;
+      root.classList.toggle('slate',slate);
+      const toggle=root.querySelector('.theme-switch');
+      toggle.textContent=slate?'Tema: Pizarra':'Tema: Claro';
+      toggle.setAttribute('aria-pressed',String(slate));
+      try { localStorage.setItem('study-theme',slate?'slate':'light'); } catch {}
+      return;
+    }
     if(name==='resume'){goNext();draw();scrollContent();return;}
-    if(name==='view'&&['lesson','plan','record'].includes(arg)){view=arg;lastQuiz=null;draw();return;}
+    if(name==='view'&&['lesson','plan','record'].includes(arg)){view=arg;lastQuiz=null;draw();scrollContent();return;}
     if(name==='week'){setWeek(Number(arg));return;}
+    if(name==='step'){if(!/^[0-5]$/.test(arg))return;day=Number(arg);view='lesson';lastQuiz=null;draw();scrollContent();return;}
     if(name==='day'){
       const n=Number(arg);if(n>=0&&n<6){day=n;lastQuiz=null;draw();}return;
     }

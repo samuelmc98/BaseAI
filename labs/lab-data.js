@@ -35,6 +35,8 @@ window.LabData = {
   ],
   validation:[
     {value:'',expected:false},{value:'   ',expected:false},{value:'a',expected:true},
-    {value:'x'.repeat(100),expected:true},{value:'x'.repeat(101),expected:false},{value:null,expected:false}
+    {value:'x'.repeat(100),expected:true},{value:'x'.repeat(101),expected:false},{value:null,expected:false},
+    {value:'  '+'x'.repeat(100)+'  ',expected:true},
+    {value:' '+ 'x'.repeat(101)+' ',expected:false}
   ]
 };

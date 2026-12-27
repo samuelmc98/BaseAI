@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Laboratorio | BaseAI University</title>
+  <title>Laboratorio | Base AI Study</title>
   <link rel="stylesheet" href="lab.css">
   <script defer src="lab-data.js"></script>
   <script defer src="lab.js"></script>
 </head>
 <body>
-  <header class="top"><a href="../index.html">← BaseAI University</a><span>Entorno de prácticas</span></header>
+  <header class="top"><a href="../index.html">← Base AI Study</a><span>Entorno de prácticas</span></header>
   <main>
-    <h1>Laboratorio de enero</h1>
+    <h1>Laboratorios de práctica</h1>
     <p>Datos ficticios y ejercicios locales. No introduzcas credenciales reales ni información del trabajo.</p>
     <nav aria-label="Laboratorios">
       <a href="?area=qa" data-tab="qa">QA manual</a>
@@ -28,8 +28,8 @@
       <div class="card">
         <form id="login">
           <h3>Acceso de demostración</h3>
-          <label>Correo de prueba<input name="email" type="text" autocomplete="off"></label>
-          <label>Contraseña de prueba<input name="password" type="text" autocomplete="off"></label>
+          <label>Correo de prueba<input name="email" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <label>Contraseña de prueba<input name="password" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
           <button type="submit">Entrar</button>
           <p id="login-message" role="status"></p>
         </form>
@@ -63,7 +63,7 @@
   return false;
 }
 </textarea></label>
-        <button id="run">Ejecutar seis casos</button>
+        <button id="run">Ejecutar ocho casos</button>
         <pre id="code-output" role="status">Aún sin ejecutar.</pre>
         <iframe id="isolated-runner" title="Entorno aislado de ejecución" src="runner.html" sandbox="allow-scripts" hidden></iframe>
         <p class="muted">Si tu navegador bloquea la ejecución aislada, practica las expresiones de arriba y guarda el código en el cuaderno para ejecutarlo después en un ordenador.</p>

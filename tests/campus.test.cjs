@@ -105,19 +105,30 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
     '[data-message]':{textContent:''}
   };
   let handlers={},storage={};
-  const fakeRoot={innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
+  const themes=[];
+  elements['.theme-switch']={setAttribute(){}};
+  const fakeRoot={classList:{toggle:(name,value)=>themes.push(value)},innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
   const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
   for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/240/);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
+  assert.match(fakeRoot.innerHTML,/Empezar clase/);
+  assert.equal((fakeRoot.innerHTML.match(/data-action="step:/g)||[]).length,6);
+  assert.equal((fakeRoot.innerHTML.match(/labs\/index.html\?area=/g)||[]).length,5);
+  click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
+  click('theme');assert.equal(storage['study-theme'],'light');assert.equal(themes.at(-1),false);
   click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
   notes.value='prueba';notes.oninput();click('complete');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
   click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
   click('week:4');assert.match(fakeRoot.innerHTML,/historia de usuario/);click('day:5');assert.match(fakeRoot.innerHTML,/5 preguntas/);
   click('view:record');assert.match(fakeRoot.innerHTML,/Seguimiento académico/);
+  for(let d=0;d<6;d++){
+    click('step:'+d);assert.match(fakeRoot.innerHTML,/Practicar con notas/);
+  }
+  click('week:1');click('step:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.equal(notes.value,'');
@@ -126,7 +137,8 @@ test('Practice fixtures include boundaries, HTTP statuses and exact AI verdicts'
   const env={window:{}};env.window=env;vm.createContext(env);
   vm.runInContext(fs.readFileSync(path.join(root,'labs/lab-data.js'),'utf8'),env);
   const f=env.LabData;
-  assert.equal(f.validation.length,6);
+  assert.equal(f.validation.length,8);
+  assert.ok(f.validation.some(t=>t.expected && t.value.length>100));
   for(const {value,expected} of f.validation)
     assert.equal(typeof value==='string'&&value.trim().length>=1&&value.trim().length<=100,expected);
   assert.deepEqual([...new Set(f.cases.map(c=>c[2]))].sort(),[201,400,401,403,404,500]);
@@ -148,4 +160,14 @@ test('Isolated runner worker source executes a correct and incorrect validator (
   assert.equal(output.split('\n').filter(l=>l.startsWith('PASA')).length,3);
   worker.self.onmessage({data:{source:'function valida(){return true}',cases}});
   assert.match(output,/FALLA/);
+});
+
+test('Study shell and labs use the new brand and local stylesheet',()=>{
+  const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+  assert.match(read('index.html'),/css\/study.css/);
+  assert.match(read('css/study.css'),/#view-inicio.slate/);
+  for(const p of ['index.html','labs/index.html']){
+    assert.match(read(p),/Base AI Study/);
+    assert.doesNotMatch(read(p),/University/i);
+  }
 });
