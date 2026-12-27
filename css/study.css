@@ -218,3 +218,11 @@ body>header.sticky .nav-btn.nav-active{background:#49309d!important;color:#fff!i
 #view-inicio .campus-sidebar summary{background:transparent}
 #view-inicio .campus-sidebar button:not(.selected){color:var(--text);background:var(--tile)}
 #view-inicio .campus-sidebar button:not(.selected):hover{background:var(--hero)}
+#view-inicio button.pending-week:disabled,
+#view-inicio .campus-sidebar button.pending-week:disabled{
+  cursor:not-allowed;background:var(--paper);color:var(--muted);
+  border:1px dashed var(--edge);text-align:left;box-shadow:none
+}
+#view-inicio .pending-week small{display:block;font-size:12px;margin:2px 0 0 1.5em;color:inherit}
+#view-inicio .session-tabs button:not(.selected):hover{background:var(--tile);color:var(--text)}
+#view-inicio .road .muted{margin:8px 0;font-size:14px}

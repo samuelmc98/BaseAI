@@ -85,8 +85,32 @@ window.BaseIA.Campus = (() => {
       if(node && node.textContent!==message)node.textContent=message;
     }
   }
+  // Availability depends on published material, never on a student's grades.
+  const available=weeks.map((_,w)=>{
+    const lessons=detailed(w)?.lessons;
+    return lessons?.length===days.length && days.every((_,d)=>{
+      const item=lessons[d];
+      return item?.title && item.objectives?.length && item.theory?.length &&
+        item.tasks?.length && !!item.deliverable;
+    });
+  });
+  const published=weeks.map((_,i)=>i).filter(w=>available[w]);
+  function nextLesson(){
+    for(const w of published){
+      const d=days.findIndex((_,i)=>!record.done[w*6+i]);
+      if(d!==-1)return {week:w,day:d};
+    }
+    return {week:published[0],day:0,allDone:true};
+  }
+  function weekButton(w,sidebar=false){
+    const label='Semana '+(w+1)+' · '+weeks[w].row[0];
+    const cls=sidebar?'':'course-link';
+    if(!available[w])return '<button type="button" disabled class="'+cls+' pending-week"><span aria-hidden="true">🔒</span> '+h(label)+' <small>En preparación</small></button>';
+    const active=sidebar&&w===week&&view==='lesson';
+    return button((record.done[w*6+5]?'✓ ':'')+label,'week:'+w,active?'selected':cls,active?'aria-current="page"':'');
+  }
   function goNext(){
-    const next=state.next(record);
+    const next=nextLesson();
     week=next.week;day=next.day;view='lesson';lastQuiz=null;
   }
   function render(){
@@ -94,7 +118,7 @@ window.BaseIA.Campus = (() => {
     draw();
   }
   function setWeek(index){
-    if(!Number.isInteger(index)||index<0||index>=weeks.length)return;
+    if(!Number.isInteger(index)||!available[index])return;
     week=index;day=days.findIndex((_,i)=>!record.done[week*6+i]);if(day<0)day=5;
     view='lesson';lastQuiz=null;draw();scrollContent();
   }
@@ -116,7 +140,7 @@ window.BaseIA.Campus = (() => {
   try { slate=localStorage.getItem('study-theme')==='slate'; } catch {}
   function draw(){
     root.classList?.toggle('slate',slate);
-    const stats=state.stats(record), next=state.next(record);
+    const stats=state.stats(record), next=nextLesson();
     const first=!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
     const topic=detailed(next.week)?.lessons[next.day];
     root.innerHTML=`
@@ -124,7 +148,7 @@ window.BaseIA.Campus = (() => {
         ${button('Tema: '+(slate?'Pizarra':'Claro'),'theme','theme-switch','aria-pressed="'+slate+'"')}
       </div>
       <div class="hero">
-        <div><small>${first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
+        <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
         <h1>${first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
         <p>${first?'Empieza desde cero. Prueba una aplicación, aprende a programar y evalúa respuestas de IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
@@ -138,10 +162,7 @@ window.BaseIA.Campus = (() => {
       </div>
       <section class="road" aria-label="Sesiones de la semana">
         <div class="spread"><strong>Semana ${week+1} · Día ${day+1} de 6 — ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
-        <div class="steps">${days.map((d,k)=>{
-          const done=record.done[week*6+k], active=k===day&&view==='lesson';
-          return `<button data-action="step:${k}" class="${active?'selected ':''}${done?'passed':''}" ${active?'aria-current="step"':''}><span class="step-number">${k+1}</span><span>${d}${done?' ✓':''}</span>${done?'<span class="sr-only">Completada</span>':''}</button>`;
-        }).join('')}</div>
+        <p class="muted">${published.length} de ${weeks.length} semanas disponibles · 🔒 En preparación</p>
         <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.exams*100} XP</small></div>
       </section>
       <h2 class="labTitle">Laboratorios</h2>
@@ -163,7 +184,7 @@ window.BaseIA.Campus = (() => {
         <aside class="campus-sidebar" aria-label="Asignaturas">
           <h2>Asignaturas</h2>
           ${plan.map(([title,,rows],m)=>`<details ${m===current().m?'open':''}><summary><span>${h(title)}</span><small>${coursePercent(m)}%</small></summary>
-            ${rows.map(([t],i)=>{const w=moduleStart(m)+i;return button((record.done[w*6+5]?'✓ ':'')+'Semana '+(w+1)+' · '+t,'week:'+w,w===week&&view==='lesson'?'selected':'',w===week&&view==='lesson'?'aria-current="page"':'')}).join('')}</details>`).join('')}
+            ${rows.map((_,i)=>weekButton(moduleStart(m)+i,true)).join('')}</details>`).join('')}
           <p class="campus-storage" role="status" data-storage>${h(storageMessage())}</p>
           <p class="muted">40 semanas de estudio, con margen para repaso y búsqueda de empleo. Calendario orientativo desde el 4 de enero.</p>
         </aside>
@@ -233,8 +254,9 @@ window.BaseIA.Campus = (() => {
         ${button('Consultar al tutor IA','tutor','secondary')}</section>
           ${day===5?quizView():''}
         <p data-message role="alert"></p>
+        ${day===5&&!available[week+1]?`<p class="muted">${published[published.indexOf(week)+1]===undefined?'Fin de las clases disponibles. Al continuar verás el plan de estudios.':'La siguiente semana disponible es la '+(published[published.indexOf(week)+1]+1)+'. Las intermedias están en preparación.'}</p>`:''}
         <div class="session-footer">
-         ${id>0?button('← Sesión anterior','previous','secondary'):''}
+         ${day>0||week!==published[0]?button('← Sesión anterior','previous','secondary'):''}
          ${button(record.done[id]?'Continuar →':'Completar sesión →','complete','primary')}
         </div>
         ${record.done[id]?'<p class="completed-label">✓ Sesión completada</p>':''}
@@ -259,7 +281,7 @@ window.BaseIA.Campus = (() => {
       <p><strong>Proyecto:</strong> ${h(project)}</p>
       <p class="muted">${m===0?'24 clases completas · 20 preguntas de control':m===1?'18 clases completas · 1 guía semanal · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
       <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
-      <ul>${rows.map(([name],i)=>`<li>${button('Semana '+(moduleStart(m)+i+1)+' · '+name,'week:'+(moduleStart(m)+i),'course-link')}</li>`).join('')}</ul>
+      <ul>${rows.map((_,i)=>`<li>${weekButton(moduleStart(m)+i)}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;
   }
   function recordView(){
@@ -275,7 +297,7 @@ window.BaseIA.Campus = (() => {
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         const grade=record.grades[w],done=days.filter((_,d)=>record.done[w*6+d]).length;
-        return `<div class="grade-row">${button('Semana '+(w+1)+' · '+row[0],'week:'+w,'course-link')}
+        return `<div class="grade-row">${weekButton(w)}
           <span>${done}/6</span><span class="${grade>=state.PASS?'pass':''}">${grade===undefined?'Pendiente':grade+'%'}</span></div>`;
       }).join('')}</div>
     </div>`;
@@ -296,19 +318,31 @@ window.BaseIA.Campus = (() => {
     if(name==='resume'){goNext();draw();scrollContent();return;}
     if(name==='view'&&['lesson','plan','record'].includes(arg)){view=arg;lastQuiz=null;draw();scrollContent();return;}
     if(name==='week'){setWeek(Number(arg));return;}
-    if(name==='step'){if(!/^[0-5]$/.test(arg))return;day=Number(arg);view='lesson';lastQuiz=null;draw();scrollContent();return;}
     if(name==='day'){
-      const n=Number(arg);if(n>=0&&n<6){day=n;lastQuiz=null;draw();}return;
+      if(view!=='lesson'||!/^[0-5]$/.test(arg)||day===Number(arg))return;
+      day=Number(arg);lastQuiz=null;draw();
+      root.querySelector('.session-tabs [aria-current]')?.focus?.({preventScroll:true});
+      return;
     }
     if(name==='tutor'){BaseIA.Tutor.toggle(true);return;}
-    if(name==='previous'){const id=week*6+day-1;if(id>=0){week=Math.floor(id/6);day=id%6;lastQuiz=null;draw();scrollContent();}return;}
-    if(name==='complete'){
+    if(name==='previous'&&view==='lesson'){
+      if(day>0)day--;
+      else if(week!==published[0]){week=published[published.indexOf(week)-1];day=5;}
+      else return;
+      lastQuiz=null;draw();scrollContent();return;
+    }
+    if(name==='complete'&&view==='lesson'){
       const error=state.complete(record,week,day);
       if(error){root.querySelector('[data-message]').textContent=error;return;}
-      save();const id=week*6+day+1;
-      if(id<weeks.length*6){week=Math.floor(id/6);day=id%6;lastQuiz=null;}
-      else goNext();
-      draw();scrollContent();return;
+      save();
+      if(day<5)day++;
+      else{
+        const following=published[published.indexOf(week)+1];
+        if(following===undefined)view='plan';
+        else week=following;
+        day=0;
+      }
+      lastQuiz=null;draw();scrollContent();return;
     }
     if(name==='export'){
       const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'});

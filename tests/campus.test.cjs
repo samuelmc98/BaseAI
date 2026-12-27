@@ -117,7 +117,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
   assert.match(fakeRoot.innerHTML,/Empezar clase/);
   assert.match(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);assert.match(fakeRoot.innerHTML,/Ver programa/);
-  assert.equal((fakeRoot.innerHTML.match(/data-action="step:/g)||[]).length,6);
+  assert.equal((fakeRoot.innerHTML.match(/data-action="day:/g)||[]).length,6);
   assert.equal((fakeRoot.innerHTML.match(/labs\/index.html\?area=/g)||[]).length,5);
   click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
   click('theme');assert.equal(storage['study-theme'],'light');assert.equal(themes.at(-1),false);
@@ -126,15 +126,25 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
   assert.doesNotMatch(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);
   click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
-  click('week:4');assert.match(fakeRoot.innerHTML,/historia de usuario/);click('day:5');assert.match(fakeRoot.innerHTML,/5 preguntas/);
-  click('view:record');assert.match(fakeRoot.innerHTML,/Seguimiento académico/);
-  for(let d=0;d<6;d++){
-    click('step:'+d);assert.match(fakeRoot.innerHTML,/Practicar con notas/);
+  for(const view of ['plan','record']){
+    click('view:'+view);
+    const html=fakeRoot.innerHTML;
+    assert.equal((html.match(/disabled class="[^"]*pending-week/g)||[]).length,66);
+    for(const w of [4,...Array.from({length:32},(_,i)=>i+8)]){
+      assert.ok(!html.includes('data-action="week:'+w+'"'));
+      click('week:'+w);assert.equal(fakeRoot.innerHTML,html);
+    }
   }
+  click('week:3');click('day:5');click('day:5');
+  assert.match(fakeRoot.innerHTML,/5 preguntas/);
+  click('week:5');click('previous');
+  assert.match(fakeRoot.innerHTML,/Semana 4 de 40<.*Día 6 de 6/);
   for(const w of [5,6,7]){
   click('week:'+w);
   for(let d=0;d<6;d++){
     click('day:'+d);
+    assert.equal((fakeRoot.innerHTML.match(/aria-current="step"/g)||[]).length,1);
+    assert.ok(!fakeRoot.innerHTML.includes('data-action="step:'));
     assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.guias[w].detail.lessons[d].title));
     assert.ok(fakeRoot.innerHTML.includes('Semana '+(w+1)+' de 40</strong><strong>Día '+(d+1)+' de 6'));
     assert.match(fakeRoot.innerHTML,/class="lesson-block exercise"/);
@@ -144,7 +154,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.match(fakeRoot.innerHTML,/5 preguntas/);
   assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.programa[1][2][w-4][3]));
   }
-  click('week:1');click('step:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
+  click('week:1');click('day:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   const before=storage['campus2027:local'],copy=env.BaseIA.CampusState.empty();
   copy.notes[0]='Copia';
@@ -163,6 +173,21 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   env.localStorage.setItem=write;
   click('resume');assert.equal(storage['campus2027:local'],before);
   await restore(copy);assert.equal(notes.value,'Copia');
+  const progress=env.BaseIA.CampusState.empty();
+  progress.notes[24]='Apunte conservado';
+  for(let i=0;i<23;i++)progress.done[i]=true;
+  progress.grades[3]=100;progress.notes[23]='Entrega';
+  await restore(progress);
+  click('complete');
+  assert.match(fakeRoot.innerHTML,/Semana 6 de 40<.*Día 1 de 6/);
+  click('resume');assert.match(fakeRoot.innerHTML,/Semana 6 de 40<.*Día 1 de 6/);
+  assert.equal(JSON.parse(storage['campus2027:local']).notes[24],'Apunte conservado');
+  for(let i=0;i<47;i++)progress.done[i]=true;
+  progress.notes[47]='Proyecto';progress.grades[7]=100;
+  await restore(progress);click('complete');
+  assert.match(fakeRoot.innerHTML,/Programa de estudios/);
+  click('resume');assert.match(fakeRoot.innerHTML,/CLASES DISPONIBLES COMPLETADAS/);
+  await restore(copy);
   const other=JSON.stringify({...copy,notes:{0:'Edición externa'}});
   storage['campus2027:local']=other;
   notes.value='Sin guardar';notes.oninput();
