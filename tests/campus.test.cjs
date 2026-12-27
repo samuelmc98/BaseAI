@@ -98,7 +98,7 @@ test('Static HTML loads modules in dependency order and declarations exist',()=>
   assert.deepEqual(scripts.slice(-6),tail);
   assert.ok(html.includes('id="view-inicio"'));
 });
-test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',()=>{
+test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',async()=>{
   const notes={},elements={
     '[data-notes]':notes,
     '[data-storage]':{textContent:''},'.campus-content':{scrollIntoView(){}},
@@ -132,6 +132,23 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   }
   click('week:1');click('step:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
+  const before=storage['campus2027:local'],copy=env.BaseIA.CampusState.empty();
+  copy.notes[0]='Copia';
+  let message='',prompt='';
+  env.alert=m=>message=m;
+  env.confirm=m=>{prompt=m;return false;};
+  const restore=async data=>handlers.change({target:{matches:()=>true,files:[{size:100,text:async()=>JSON.stringify(data)}]}});
+  await restore({...copy,notes:[]});
+  assert.match(message,/incompatibles/);assert.equal(prompt,'');
+  await restore(copy);assert.match(prompt,/Actual:.*\nCopia:/);
+  assert.equal(storage['campus2027:local'],before);
+  env.confirm=()=>true;
+  const write=env.localStorage.setItem;
+  env.localStorage.setItem=()=>{throw Error('quota')};
+  await restore(copy);assert.match(message,/Se mantiene/);
+  env.localStorage.setItem=write;
+  click('resume');assert.equal(storage['campus2027:local'],before);
+  await restore(copy);assert.equal(notes.value,'Copia');
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.equal(notes.value,'');
 });

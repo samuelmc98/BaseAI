@@ -233,9 +233,10 @@ window.BaseIA.Campus = (() => {
     return `<header class="lesson-banner"><p>Expediente local</p><h2>Seguimiento académico</h2><p>Resultados y entregas de tu propio itinerario.</p></header>
     <div class="campus-work">
       <p>${stats.sessions} sesiones completadas · ${stats.exams} controles superados. Las calificaciones pertenecen a los controles de conocimientos, no certifican el desempeño de los proyectos.</p>
+      <p>Este navegador guarda tus apuntes y resultados. Quien use el mismo perfil del navegador puede verlos. El archivo JSON incluye el cuaderno y los apuntes archivados sin cifrar. Guárdalo en privado.</p>
       <div class="practice-links">${button('Exportar progreso y cuaderno','export','primary')}${button('Importar una copia','import','secondary')}
       <input type="file" data-import accept="application/json,.json" hidden></div>
-      <p class="muted">Tu expediente se guarda por cuenta o en este navegador si no has iniciado sesión. Exporta una copia para moverlo a otro dispositivo. Importar reemplaza el progreso de este perfil.</p>
+      <p class="muted">Antes de importar, exporta tu progreso actual. La copia sustituirá los datos de este perfil en este navegador.</p>
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
@@ -299,11 +300,26 @@ window.BaseIA.Campus = (() => {
     const file=e.target.files[0];if(!file)return;
     try{
       if(file.size>6000000)throw new Error('Archivo demasiado grande.');
+      const key=storageKey;
       const raw=JSON.parse(await file.text());
-      if(raw?.version!==state.VERSION || typeof raw.notes!=='object'||!raw.notes||!raw.done||!raw.grades)throw new Error('Archivo de progreso incompatible.');
-      if(!confirm('¿Reemplazar el expediente local con esta copia?')){e.target.value='';return;}
-      record=state.clean(raw);save();goNext();draw();
-    }catch(error){alert('No se pudo importar: '+error.message);e.target.value='';}
+      if(key!==storageKey || key!==localKey())throw new Error('El perfil ha cambiado.');
+      if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
+      const candidate=state.clean(raw);
+      for(const field of ['notes','done','grades','attempts','archive']){
+        const section=raw[field];
+        if(section===undefined && ['attempts','archive'].includes(field))continue;
+        if(!section || typeof section!=='object' || Array.isArray(section) ||
+          Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
+          throw new Error('La copia contiene datos incompatibles. Conserva el original.');
+      }
+      const summary=r=>Object.keys(r.done).length+' sesiones completadas, '+Object.keys(r.grades).length+' controles y '+(Object.keys(r.notes).length+Object.keys(r.archive).length)+' apuntes';
+      if(!confirm('Actual: '+summary(record)+'\nCopia: '+summary(candidate)+'\n¿Sustituir el expediente local? Se perderán los cambios que no estén en la copia.'))return;
+      try{localStorage.setItem(key,JSON.stringify(candidate));}
+      catch{throw new Error('No se pudo guardar la copia. Se mantiene el expediente actual.');}
+      record=candidate;
+    }catch(error){alert('No se pudo importar: '+(error instanceof SyntaxError?'JSON no válido.':error.message));return;}
+    finally{e.target.value='';}
+    goNext();draw();
   });
   function context(){
     if(!record||storageKey!==localKey())return 'Campus QA e IA. Abre una clase para contextualizar.';
