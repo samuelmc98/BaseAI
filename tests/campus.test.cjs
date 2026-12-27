@@ -130,6 +130,15 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   for(let d=0;d<6;d++){
     click('step:'+d);assert.match(fakeRoot.innerHTML,/Practicar con notas/);
   }
+  click('week:5');
+  for(let d=0;d<6;d++){
+    click('day:'+d);
+    assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.guias[5].detail.lessons[d].title));
+    assert.match(fakeRoot.innerHTML,/Contrastar mi respuesta/);
+    for(const n of [99,100,101,102])assert.ok(fakeRoot.innerHTML.includes('value="'+ 'x'.repeat(n)+'"'));
+  }
+  assert.match(fakeRoot.innerHTML,/5 preguntas/);
+  assert.match(fakeRoot.innerHTML,/Qué pareja cruza el máximo/);
   click('week:1');click('step:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();

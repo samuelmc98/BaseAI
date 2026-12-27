@@ -1908,3 +1908,90 @@ window.BaseIA.guias = {
     ]
   }
 };
+
+// Se conserva el control original de la guía y la numeración del expediente.
+window.BaseIA.guias[5].detail = {
+  lab:'qa',
+  resource:['ISTQB · Fundamentos de pruebas','https://www.istqb.org/'],
+  project:'Ocho casos de notas en dos versiones y un informe reproducible. Usa datos ficticios. El laboratorio funciona desde el móvil.',
+  lessons:[
+    {
+      title:'Agrupa las entradas por comportamiento',
+      objectives:['Distinguir tres grupos de longitud y elegir un ejemplo de cada uno.'],
+      theory:['El editor admite de 1 a 100 caracteres después de quitar los espacios exteriores. Divide los datos en grupos que deberían comportarse igual. A esto lo llamamos partición de equivalencia.',
+      'Una nota vacía y una demasiado larga se rechazan por razones distintas. Comprobar solo la vacía dejaría sin probar la regla del máximo. Usa letras sencillas para aislar la longitud.'],
+      example:'«  Pan  » conserva tres letras. «Pan y sal» conserva nueve caracteres porque los espacios interiores cuentan.',
+      tasks:['En 15 minutos, clasifica una nota vacía, tres espacios, una x, 20 letras, 100 letras y 101 letras. Predice antes de probar.',
+      'Abre el laboratorio QA en Referencia. Entra con los datos de demostración que aparecen en sus requisitos. Prueba un representante por grupo y registra el mensaje y el cambio en la lista.',
+      'Sustituye cada representante por otro del mismo grupo cuando sea posible. Explica qué regla dejarías sin comprobar si solo probaras «Hola».'],
+      hint:'Cuenta lo que queda tras quitar los espacios de los extremos.',
+      answer:'Vacía y tres espacios quedan en cero. Las longitudes 1, 20 y 100 son válidas. 101 supera el máximo. El grupo de longitud cero admite distintas entradas originales.',
+      deliverable:'Tres grupos con regla, dato, predicción y observación.'
+    },
+    {
+      title:'Busca el punto exacto donde cambia la regla',
+      objectives:['Elegir los vecinos de cada límite y distinguir un máximo incluido de uno excluido.'],
+      theory:['En una frontera, cambiar una sola letra puede cambiar el resultado. Para el mínimo 1 compara 0, 1 y 2. Para el máximo 100 compara 99, 100 y 101.',
+      'Si una prueba con 99 pasa, todavía desconoces si 100 se acepta. Si 100 pasa, todavía desconoces si 101 se rechaza. Cada vecino responde a una pregunta distinta.'],
+      example:'En un cine que admite desde los 12 años, probar solo 13 no detectaría un error que excluyera a quienes tienen exactamente 12.',
+      tasks:['Dibuja seis filas en el cuaderno y escribe el resultado esperado para cada longitud sin abrir el laboratorio.',
+      'Copia las muestras largas de abajo. Para cero, deja el campo vacío. Para uno y dos usa x y xx. Prueba las seis en Referencia y vacía el campo entre intentos.',
+      'Imagina que la regla cambia a menos de 100. Señala la fila cuyo resultado debería cambiar y explica por qué.'],
+      hint:'¿Qué diferencia hay entre «hasta 100 inclusive» y «menos de 100»?',
+      answer:'Se aceptan 1, 2, 99 y 100. Se rechazan 0 y 101. Con el máximo exclusivo solo cambia 100 entre esas seis filas.',
+      deliverable:'Seis filas con longitud, esperado, observado y explicación del cambio de regla.'
+    },
+    {
+      title:'Compara dos versiones con los mismos datos',
+      objectives:['Ejecutar ocho casos por versión y localizar una diferencia reproducible.'],
+      theory:['El resultado esperado sale del requisito. La versión de referencia también es software y podría equivocarse. Anota tu predicción antes de mirar cualquiera de las dos versiones.',
+      'Para aislar el efecto de la versión conserva entrada, sesión iniciada y pasos. Cuenta cuántas notas se añaden en cada intento, aunque ya existan notas iguales.'],
+      example:'C03 · xx · espero una nota más · antes 3, después 4 · pasa. Si el mensaje dice «añadida» pero el total sigue en 3, investiga la discrepancia.',
+      tasks:['Numera C01 a C06 las longitudes 0, 1, 2, 99, 100 y 101 en ese orden. Añade C07 con tres espacios y C08 con una x entre dos espacios.',
+      'Ejecuta la serie en Referencia. Cambia a Con incidencias intencionales, vuelve a entrar y repite. Borra el contenido del campo después de cada rechazo.',
+      'Compara las dos columnas con tu predicción. Repite por separado cualquier diferencia y anota los pasos exactos.'],
+      hint:'Si un caso falla, repite primero el valor vecino que debería pasar.',
+      answer:'En ambos modos deberían aceptarse C02, C03, C04, C05 y C08. En la versión con incidencias C06 se acepta indebidamente. Si observas algo distinto conserva tu evidencia y revisa la longitud copiada.',
+      deliverable:'Ocho filas con resultado esperado y dos observaciones por fila. Marca lo que no hayas podido ejecutar.'
+    },
+    {
+      title:'Revisa una propuesta de IA sobre espacios',
+      objectives:['Detectar una premisa falsa y diseñar un contraejemplo sin depender de un asistente.'],
+      theory:['Una sugerencia puede sonar convincente y contradecir el requisito. Localiza primero la regla que presupone. Después elige una entrada que produzca resultados distintos bajo ambas interpretaciones.',
+      'Un campo de texto entrega texto. Escribir null introduce cuatro letras. No demuestra qué haría una función al recibir un valor nulo.'],
+      example:'Propuesta ficticia de IA «El editor elimina todos los espacios». Con «a b», conservar el espacio interior da tres caracteres y eliminarlo da dos. Ambas longitudes se aceptan, así que el mensaje por sí solo no distingue las reglas.',
+      tasks:['Evalúa otra afirmación ficticia «Una entrada de 102 caracteres siempre falla». Escribe tu predicción y justifícala.',
+      'Rodea la muestra de 100 letras con un espacio a cada lado. Compárala en Referencia con 102 letras sin espacios. Comprueba el texto guardado además del mensaje.',
+      'Escribe una corrección para la IA y diseña otra prueba que distinga un espacio interior de uno exterior.'],
+      hint:'La longitud que importa se mide después del recorte.',
+      answer:'Con dos espacios exteriores quedan 100 letras válidas. Con 102 letras quedan 102 y se rechaza. Para probar el interior usa 100 letras e inserta un espacio en medio. Quedan 101.',
+      deliverable:'Afirmación, contraejemplo, evidencia y regla corregida.'
+    },
+    {
+      title:'Combina sesión y contenido en una tabla de decisión',
+      objectives:['Diferenciar una acción inaccesible de una validación fallida.'],
+      theory:['Una tabla de decisión cruza condiciones con acciones esperadas. Aquí importan dos preguntas. ¿Se ve el panel de notas? ¿Es válida la longitud?',
+      'Si el panel está oculto, la interfaz no permite enviar una nota. En ese flujo la longitud es irrelevante. Agrupa las dos combinaciones sin sesión en una sola regla.'],
+      example:'En una tienda cerrada no puedes llegar a caja. Eso no demuestra que tu tarjeta haya sido rechazada.',
+      tasks:['Escribe las cuatro combinaciones de sesión abierta o cerrada y texto válido o inválido. Predice qué podrás observar.',
+      'En el laboratorio cierra la sesión de demostración. Registra qué controles ves. Vuelve a entrar y compara una x con tres espacios.',
+      'Reduce las cuatro filas a tres reglas. Justifica por qué una fila sin acceso al formulario no prueba la validación del texto.'],
+      hint:'Marca con un guion la condición que no cambia la acción.',
+      answer:'Sin sesión se ve el acceso y no se puede enviar la nota. Con sesión y texto válido se añade una nota. Con sesión y texto inválido aparece un error y el total no cambia.',
+      deliverable:'Tabla reducida de tres reglas y una limitación de lo comprobado desde la interfaz.'
+    },
+    {
+      title:'Convierte tus pruebas en una entrega de portfolio',
+      objectives:['Escribir un informe que otra persona pueda repetir y justificar una decisión de entrega.'],
+      theory:['Separa los datos observados de las posibles causas. Puedes demostrar que se guardó una nota fuera del límite sin conocer el código que produjo ese resultado.',
+      'Distingue casos diseñados de ejecuciones. Ocho casos repetidos en dos versiones son dieciséis ejecuciones previstas. Un caso sin ejecutar queda pendiente y no cuenta como aprobado.'],
+      example:'Plantilla · versión y navegador → estado inicial → dato exacto → pasos → esperado → observado → evidencia → impacto. Evita incluir correos reales o capturas con información personal.',
+      tasks:['Recupera las ocho filas del día 3. Cuenta por versión cuántas pasan, fallan o quedan pendientes. Comprueba que cada suma da ocho.',
+      'Elige una discrepancia y escribe el informe. Intenta reproducirla siguiendo únicamente tu texto. Si no encuentras diferencias, documenta lo probado sin inventar un fallo.',
+      'Propón una prueba para confirmar la corrección y otra para comprobar que una entrada válida sigue funcionando. Termina con el control semanal.'],
+      hint:'Un buen título identifica la acción, la condición y el efecto visible.',
+      answer:'Si reprodujiste el fallo del máximo, comprueba que 101 se rechaza tras corregirlo y que 100 sigue aceptándose. No des por corregida una versión que todavía no has probado.',
+      deliverable:'Ocho casos, resumen por versión, informe con evidencia y recomendación razonada para el portfolio.'
+    }
+  ]
+};

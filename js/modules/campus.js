@@ -28,9 +28,9 @@ window.BaseIA.Campus = (() => {
   const link=(url,label,attrs='')=>`<a href="${h(url)}" ${attrs}>${h(label)}</a>`;
   const moduleStart=m=>weeks.findIndex(w=>w.m===m);
   const current=()=>weeks[week];
-  const detailed=()=>BaseIA.enero?.[week];
+  const detailed=(w=week)=>BaseIA.enero?.[w] || BaseIA.guias?.[w]?.detail;
   const weekQuiz=()=>{
-    if(detailed())return detailed().quiz;
+    if(detailed()?.quiz)return detailed().quiz;
     const [,,,q,right,wrong]=current().row;
     return [[q,week%2?[wrong,right]:[right,wrong],week%2?1:0,'Repasa la explicación y contrasta el resultado con el criterio de la clase.'],...(BaseIA.guias?.[week]?.quiz||[])];
   };
@@ -87,7 +87,7 @@ window.BaseIA.Campus = (() => {
     root.classList?.toggle('slate',slate);
     const stats=state.stats(record), next=state.next(record);
     const first=!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
-    const topic=BaseIA.enero[next.week]?.lessons[next.day];
+    const topic=detailed(next.week)?.lessons[next.day];
     root.innerHTML=`
       <div class="study-intro"><span>Aprende. Practica. Evoluciona.</span>
         ${button('Tema: '+(slate?'Pizarra':'Claro'),'theme','theme-switch','aria-pressed="'+slate+'"')}
@@ -180,8 +180,11 @@ window.BaseIA.Campus = (() => {
           ${week===1&&day===3?'<section class="trace"><strong>Reto · Sigue el bucle a mano</strong><p>El validador acepta notas de 1 a 100 caracteres tras quitar espacios exteriores. Para este ejercicio imagina que acepta por error la cadena vacía. Para los dos casos de arriba, anota en tu cuaderno el valor de obtenido y de fallos después de cada vuelta.</p><details><summary>Comprobar mi razonamiento</summary>Primera vuelta: true frente a false, fallos sube a 1. Segunda: true frente a true, fallos sigue en 1. El contador no vuelve a cero porque se inicia antes del bucle. ¿Cómo cambiaría si movieras la inicialización dentro?</details></section>':''}
           <h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol>
           <details class="hint"><summary>Pista para cuando te atasques</summary><p>${h(unit.hint)}</p></details>
+          ${unit.answer?`<details class="hint"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer)}</p></details>`:''}
+          ${week===5?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
+            ${[99,100,101,102].map(n=>`<label>${n} letras<input type="text" readonly style="display:block;width:100%;min-width:0;font:inherit;color:inherit;background:transparent" value="${'x'.repeat(n)}"></label>`).join('')}</details>`:''}
           <h3>Entregable</h3><p>${h(unit.deliverable)}</p>
-          <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio','class="primary"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
+          <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio ↗','class="primary" target="_blank" rel="noopener noreferrer"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
           <p class="muted">Proyecto semanal: ${h(detail.project)}</p>
         `:`
           <p class="session-status">Guía semanal · teoría, actividad diaria y control</p>
@@ -223,7 +226,7 @@ window.BaseIA.Campus = (() => {
     <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<section class="course-card">
       <div class="course-heading"><h3>${h(name)}</h3><span>${coursePercent(m)}%</span></div>
       <p><strong>Proyecto:</strong> ${h(project)}</p>
-      <p class="muted">${m===0?'24 clases completas · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
+      <p class="muted">${m===0?'24 clases completas · 20 preguntas de control':m===1?'6 clases completas · 3 guías semanales · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
       <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
       <ul>${rows.map(([name],i)=>`<li>${button('Semana '+(moduleStart(m)+i+1)+' · '+name,'week:'+(moduleStart(m)+i),'course-link')}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;
