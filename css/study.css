@@ -151,3 +151,19 @@ body>header.sticky>div:last-child::-webkit-scrollbar{display:none}
 @media(max-width:470px){#view-inicio .step-number{margin-right:5px}}
 #view-inicio .lablinks a span{position:relative}
 #view-inicio .lablinks a span:after{content:'';position:absolute;right:-1px;top:-1px;width:11px;height:2px;background:currentColor;transform:rotate(-45deg);transform-origin:right center}
+
+/* Keep both sides of the contrast pair together, including touch hover. */
+#view-inicio .steps button.selected,
+#view-inicio .steps button:hover,
+#view-inicio .steps button:focus-visible,
+#view-inicio .theme-switch:hover {
+  background: var(--hero);
+  color: var(--text);
+  border-color: var(--pop);
+}
+#view-inicio .steps button.selected {font-weight: 750}
+#view-inicio .session-tabs button.selected,
+#view-inicio .campus-sidebar button.selected {
+  color: #fff;
+  background: var(--cta);
+}
