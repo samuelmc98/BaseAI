@@ -196,14 +196,6 @@ window.BaseIA.Campus = (() => {
       notes.oninput=()=>{record.notes[id]=notes.value;save();};
     }
   }
-  const notesWorkshop=[
-    ['Del requisito a la pregunta','«Guardar sin demora» no concreta un plazo. Pregunta desde qué acción se mide y qué cambio visible marca el final.','Reescribe dos requisitos indicando dato, acción y evidencia. Señala qué falta por confirmar.'],
-    ['Criterios observables','Dada una nota de una letra, cuando la guardo, entonces aparece una sola vez. No deduzcas que persiste hasta recargar.','Separa visualización y persistencia en dos comprobaciones. La edición es una propuesta de producto, no una función del laboratorio.'],
-    ['Decidir qué probar primero','Si desaparecen todas las notas, el daño puede ser alto aunque ocurra pocas veces. La frecuencia requiere datos.','Ordena tres riesgos. Justifica qué probarías si solo tuvieras diez minutos y qué quedaría sin cubrir.'],
-    ['Evaluar las sugerencias de IA','Una IA propone exigir una contraseña de doce caracteres. El requisito del laboratorio solo especifica un par de credenciales de prueba.','Pide a la IA dos casos con datos ficticios. Clasifica cada afirmación como requisito, hipótesis o contradicción y cita la regla.'],
-    ['Reproducir sin ayuda','Un espacio, una letra y otro espacio dejan una letra después del recorte. El resultado esperado es una nota válida.','Predice el resultado con una entrada formada solo por espacios. Prueba ambos casos en Referencia y registra lo observado.'],
-    ['Defender una decisión de calidad','Un informe útil distingue el comportamiento observado de las funciones pendientes de especificar.','Vincula cada caso a un riesgo y un criterio. Añade versión, evidencia, limitaciones y una decisión justificada sobre la entrega.']
-  ];
   function lesson(){
     const [topic,theory,practice]=current().row;
     const m=current().m, module=plan[m], detail=detailed(), unit=detail?.lessons[day], guide=BaseIA.guias?.[week];
@@ -233,7 +225,7 @@ window.BaseIA.Campus = (() => {
           <section class="lesson-block exercise"><h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol></section>
           <details class="hint"><summary>Pista para cuando te atasques</summary><p>${h(unit.hint)}</p></details>
           ${unit.answer?`<details class="hint"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer)}</p></details>`:''}
-          ${(week===5||week===6||week===7)?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
+          ${(week>=4&&week<=7)?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
             ${[99,100,101,102].map(n=>`<label>${n} letras<input type="text" readonly style="display:block;width:100%;min-width:0;font:inherit;color:inherit;background:transparent" value="${'x'.repeat(n)}"></label>`).join('')}</details>`:''}
           <section class="lesson-block delivery"><h3>Entregable</h3><p>${h(unit.deliverable)}</p></section>
           <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio ↗','class="primary" target="_blank" rel="noopener noreferrer"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
@@ -243,7 +235,6 @@ window.BaseIA.Campus = (() => {
           <section class="lesson-block theory"><h3>Conceptos</h3><p>${h(theory)}</p>${guide?'<p>'+h(guide.theory)+'</p>':''}</section>
           <section class="lesson-block exercise"><h3>Práctica semanal</h3><p>${h(practice)}</p>
           <h3>Actividad de hoy</h3><p>${h(guide?.tasks[day]||themed[day])}</p></section>
-          ${week===4?'<section class="trace"><h3>'+notesWorkshop[day][0]+'</h3><p>'+notesWorkshop[day][1]+'</p><strong>Comprueba tu trabajo</strong><p>'+notesWorkshop[day][2]+'</p>'+link('labs/index.html?area=qa','Practicar con notas','class="primary"')+'</section>':''}
           <section class="lesson-block delivery"><h3>Proyecto del bloque</h3><p>${h(module[1])}</p></section>
           <p>${link(resources[m][1],resources[m][0],'target="_blank" rel="noopener noreferrer"')}</p>
         `}
@@ -279,7 +270,7 @@ window.BaseIA.Campus = (() => {
     <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<section class="course-card">
       <div class="course-heading"><h3>${h(name)}</h3><span>${coursePercent(m)}%</span></div>
       <p><strong>Proyecto:</strong> ${h(project)}</p>
-      <p class="muted">${m===0?'24 clases completas · 20 preguntas de control':m===1?'18 clases completas · 1 guía semanal · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
+      <p class="muted">${rows.every((_,i)=>available[moduleStart(m)+i])?'24 clases completas · 20 preguntas de control':'4 guías semanales · 24 prácticas · 20 preguntas de control'}</p>
       <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
       <ul>${rows.map((_,i)=>`<li>${weekButton(moduleStart(m)+i)}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;

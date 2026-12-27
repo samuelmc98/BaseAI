@@ -129,8 +129,8 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   for(const view of ['plan','record']){
     click('view:'+view);
     const html=fakeRoot.innerHTML;
-    assert.equal((html.match(/disabled class="[^"]*pending-week/g)||[]).length,66);
-    for(const w of [4,...Array.from({length:32},(_,i)=>i+8)]){
+    assert.equal((html.match(/disabled class="[^"]*pending-week/g)||[]).length,64);
+    for(const w of Array.from({length:32},(_,i)=>i+8)){
       assert.ok(!html.includes('data-action="week:'+w+'"'));
       click('week:'+w);assert.equal(fakeRoot.innerHTML,html);
     }
@@ -138,8 +138,8 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   click('week:3');click('day:5');click('day:5');
   assert.match(fakeRoot.innerHTML,/5 preguntas/);
   click('week:5');click('previous');
-  assert.match(fakeRoot.innerHTML,/Semana 4 de 40<.*Día 6 de 6/);
-  for(const w of [5,6,7]){
+  assert.match(fakeRoot.innerHTML,/Semana 5 de 40<.*Día 6 de 6/);
+  for(const w of [4,5,6,7]){
   click('week:'+w);
   for(let d=0;d<6;d++){
     click('day:'+d);
@@ -179,9 +179,14 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   progress.grades[3]=100;progress.notes[23]='Entrega';
   await restore(progress);
   click('complete');
-  assert.match(fakeRoot.innerHTML,/Semana 6 de 40<.*Día 1 de 6/);
-  click('resume');assert.match(fakeRoot.innerHTML,/Semana 6 de 40<.*Día 1 de 6/);
+  assert.match(fakeRoot.innerHTML,/Semana 5 de 40<.*Día 1 de 6/);
+  click('resume');assert.match(fakeRoot.innerHTML,/Semana 5 de 40<.*Día 1 de 6/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[24],'Apunte conservado');
+  assert.equal(notes.value,'Apunte conservado');
+  for(let i=0;i<29;i++)progress.done[i]=true;
+  progress.grades[4]=100;progress.notes[29]='Entrega de riesgos';
+  await restore(progress);click('complete');
+  assert.match(fakeRoot.innerHTML,/Semana 6 de 40<.*Día 1 de 6/);
   for(let i=0;i<47;i++)progress.done[i]=true;
   progress.notes[47]='Proyecto';progress.grades[7]=100;
   await restore(progress);click('complete');
