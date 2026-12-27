@@ -113,6 +113,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/240/);
+  assert.equal(storage['campus2027:local'],undefined);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
   assert.match(fakeRoot.innerHTML,/Empezar clase/);
   assert.match(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);assert.match(fakeRoot.innerHTML,/Ver programa/);
@@ -149,6 +150,17 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   env.localStorage.setItem=write;
   click('resume');assert.equal(storage['campus2027:local'],before);
   await restore(copy);assert.equal(notes.value,'Copia');
+  const other=JSON.stringify({...copy,notes:{0:'Edición externa'}});
+  storage['campus2027:local']=other;
+  notes.value='Sin guardar';notes.oninput();
+  assert.match(elements['[data-storage]'].textContent,/otra pestaña/);
+  await restore(copy);
+  assert.equal(storage['campus2027:local'],other);
+  storage['campus2027:2']='{';
+  env.BaseIA.Store.state.user={id:2};env.BaseIA.Campus.render();
+  notes.value='Temporal';notes.oninput();click('view:record');
+  assert.match(fakeRoot.innerHTML,/No se pudo leer/);
+  assert.equal(storage['campus2027:2'],'{');
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.equal(notes.value,'');
 });
@@ -198,4 +210,11 @@ test('Landing page assets match the relative routes used on Pages',()=>{
     assert.ok(fs.statSync(path.join(root,asset)).size>0);
   }
   assert.equal(fs.readFileSync(path.join(root,'assets/ruta.webp')).toString('ascii',8,12),'WEBP');
+});
+test('Static pages omit referrers and the practice page limits resources to local files',()=>{
+  const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+  for(const p of ['index.html','labs/index.html'])assert.match(read(p),/name="referrer" content="no-referrer"/);
+  const lab=read('labs/index.html');
+  for(const directive of ["default-src 'none'","connect-src 'none'","form-action 'none'","script-src 'self'","frame-src 'self'"])assert.ok(lab.includes(directive));
+  assert.match(lab,/sandbox="allow-scripts"/);
 });

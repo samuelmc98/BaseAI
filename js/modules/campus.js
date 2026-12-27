@@ -35,19 +35,50 @@ window.BaseIA.Campus = (() => {
     return [[q,week%2?[wrong,right]:[right,wrong],week%2?1:0,'Repasa la explicación y contrasta el resultado con el criterio de la clase.'],...(BaseIA.guias?.[week]?.quiz||[])];
   };
   function localKey(){const u=BaseIA.Store.state.user;return 'campus2027:'+(u?.id??u?.email??'local');}
+  let snapshot, readFailed;
+  const conflict='El expediente cambió en otra pestaña. Exporta esta sesión antes de recargar.';
+  function validatedCopy(raw){
+    if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
+    const candidate=state.clean(raw);
+    for(const field of ['notes','done','grades','attempts','archive']){
+      const section=raw[field];
+      if(section===undefined && ['attempts','archive'].includes(field))continue;
+      if(!section || typeof section!=='object' || Array.isArray(section) ||
+        Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
+        throw new Error('La copia contiene datos incompatibles. Conserva el original.');
+    }
+    return candidate;
+  }
   function load(){
     storageKey=localKey();
+    readFailed=false;saveError=false;
     try{
-      const data=localStorage.getItem(storageKey);
-      record=state.clean(data?JSON.parse(data):null);
-    }catch{record=state.empty();}
+      snapshot=localStorage.getItem(storageKey);
+      if(snapshot==null){record=state.empty();return;}
+      const raw=JSON.parse(snapshot);
+      if(raw && (raw.version===1 || raw.version===undefined) && raw.notes && raw.done){
+        validatedCopy({...raw,version:state.VERSION,grades:raw.grades??{}});
+        record=state.clean(raw);
+      }else record=validatedCopy(raw);
+    }catch{record=state.empty();readFailed=true;}
   }
   function storageMessage(){
-    return saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador';
+    if(readFailed)return 'No se pudo leer el expediente. Los cambios son temporales. Exporta tus apuntes antes de salir.';
+    if(saveError)return saveError;
+    return snapshot==null?'El progreso se guardará en este navegador':'Guardado en este navegador';
+  }
+  function persist(candidate){
+    if(readFailed)throw new Error('No se pudo leer el original. No se ha sustituido.');
+    if(storageKey!==localKey() || localStorage.getItem(storageKey)!==snapshot)
+      throw new Error(conflict);
+    const data=JSON.stringify(candidate);
+    localStorage.setItem(storageKey,data);
+    snapshot=data;
+    saveError=false;
   }
   function save(){
-    try{localStorage.setItem(storageKey,JSON.stringify(record));saveError=false;}
-    catch{saveError=true;}
+    try{persist(record);}
+    catch(error){saveError=error?.message===conflict?conflict:'No se pudo guardar. Exporta una copia.';}
     const indicator=root.querySelector('[data-storage]');
     const message=storageMessage();
     for(const node of [indicator,root.querySelector('[data-save-state]')]){
@@ -133,7 +164,7 @@ window.BaseIA.Campus = (() => {
           <h2>Asignaturas</h2>
           ${plan.map(([title,,rows],m)=>`<details ${m===current().m?'open':''}><summary><span>${h(title)}</span><small>${coursePercent(m)}%</small></summary>
             ${rows.map(([t],i)=>{const w=moduleStart(m)+i;return button((record.done[w*6+5]?'✓ ':'')+t,'week:'+w,w===week&&view==='lesson'?'selected':'',w===week&&view==='lesson'?'aria-current="page"':'')}).join('')}</details>`).join('')}
-          <p class="campus-storage" role="status" data-storage>${saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador'}</p>
+          <p class="campus-storage" role="status" data-storage>${h(storageMessage())}</p>
           <p class="muted">40 semanas de estudio, con margen para repaso y búsqueda de empleo. Calendario orientativo desde el 4 de enero.</p>
         </aside>
         <article tabindex="-1" class="campus-content">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
@@ -143,7 +174,6 @@ window.BaseIA.Campus = (() => {
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{record.notes[id]=notes.value;save();};
     }
-    save();
   }
   const notesWorkshop=[
     ['Del requisito a la pregunta','«Guardar sin demora» no concreta un plazo. Pregunta desde qué acción se mide y qué cambio visible marca el final.','Reescribe dos requisitos indicando dato, acción y evidencia. Señala qué falta por confirmar.'],
@@ -303,19 +333,11 @@ window.BaseIA.Campus = (() => {
       const key=storageKey;
       const raw=JSON.parse(await file.text());
       if(key!==storageKey || key!==localKey())throw new Error('El perfil ha cambiado.');
-      if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
-      const candidate=state.clean(raw);
-      for(const field of ['notes','done','grades','attempts','archive']){
-        const section=raw[field];
-        if(section===undefined && ['attempts','archive'].includes(field))continue;
-        if(!section || typeof section!=='object' || Array.isArray(section) ||
-          Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
-          throw new Error('La copia contiene datos incompatibles. Conserva el original.');
-      }
+      const candidate=validatedCopy(raw);
       const summary=r=>Object.keys(r.done).length+' sesiones completadas, '+Object.keys(r.grades).length+' controles y '+(Object.keys(r.notes).length+Object.keys(r.archive).length)+' apuntes';
       if(!confirm('Actual: '+summary(record)+'\nCopia: '+summary(candidate)+'\n¿Sustituir el expediente local? Se perderán los cambios que no estén en la copia.'))return;
-      try{localStorage.setItem(key,JSON.stringify(candidate));}
-      catch{throw new Error('No se pudo guardar la copia. Se mantiene el expediente actual.');}
+      try{persist(candidate);}
+      catch(error){if(readFailed || error?.message===conflict)throw error;throw new Error('No se pudo guardar la copia. Se mantiene el expediente actual.');}
       record=candidate;
     }catch(error){alert('No se pudo importar: '+(error instanceof SyntaxError?'JSON no válido.':error.message));return;}
     finally{e.target.value='';}
