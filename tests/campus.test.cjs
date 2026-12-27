@@ -115,6 +115,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/240/);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
   assert.match(fakeRoot.innerHTML,/Empezar clase/);
+  assert.match(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);assert.match(fakeRoot.innerHTML,/Ver programa/);
   assert.equal((fakeRoot.innerHTML.match(/data-action="step:/g)||[]).length,6);
   assert.equal((fakeRoot.innerHTML.match(/labs\/index.html\?area=/g)||[]).length,5);
   click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
@@ -122,6 +123,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
   notes.value='prueba';notes.oninput();click('complete');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
+  assert.doesNotMatch(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);
   click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
   click('week:4');assert.match(fakeRoot.innerHTML,/historia de usuario/);click('day:5');assert.match(fakeRoot.innerHTML,/5 preguntas/);
   click('view:record');assert.match(fakeRoot.innerHTML,/Seguimiento académico/);
@@ -170,4 +172,13 @@ test('Study shell and labs use the new brand and local stylesheet',()=>{
     assert.match(read(p),/Base AI Study/);
     assert.doesNotMatch(read(p),/University/i);
   }
+});
+test('Landing page assets match the relative routes used on Pages',()=>{
+  const shell=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const campus=fs.readFileSync(path.join(root,'js/modules/campus.js'),'utf8');
+  for(const [text,asset] of [[shell,'assets/mark.svg'],[campus,'assets/ruta.webp']]){
+    assert.ok(text.includes(asset));
+    assert.ok(fs.statSync(path.join(root,asset)).size>0);
+  }
+  assert.equal(fs.readFileSync(path.join(root,'assets/ruta.webp')).toString('ascii',8,12),'WEBP');
 });

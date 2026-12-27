@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Aprende QA e inteligencia artificial en español con clases, ejercicios de JavaScript, laboratorios y controles de autoevaluación.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <title>Base AI Study · QA e inteligencia artificial</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +15,7 @@
 </head>
 <body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
 
+  <a class="skip-study" href="#main-study">Saltar al contenido</a>
   <!-- HEADER GLOBAL (Botón Tutor IA conservado arriba a la derecha) -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -25,10 +27,10 @@
         <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
           <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Campus</button>
           <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Biblioteca IA</button>
-          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Progreso IA extra</button>
-          <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Laboratorio</button>
+          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Progreso IA</button>
+          <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Proyectos</button>
           <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Radar IA</button>
-          <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Career Path</button>
+          <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Carrera</button>
         </nav>
       </div>
 
@@ -56,10 +58,10 @@
     <div class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 overflow-x-auto text-xs font-medium">
       <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Campus</button>
       <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Biblioteca IA</button>
-      <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA extra</button>
-      <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Laboratorio</button>
+      <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA</button>
+      <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Proyectos</button>
       <button data-nav="radar" onclick="BaseIA.App.navigate('radar')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Radar IA</button>
-      <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Career Path</button>
+      <button data-nav="career" onclick="BaseIA.App.navigate('career')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Carrera</button>
     </div>
   </header>
 
@@ -70,7 +72,7 @@
     </div>
   </div>
 
-  <main class="flex-1 w-full">
+  <main id="main-study" tabindex="-1" class="flex-1 w-full">
 
     <!-- VISTA 1: INICIO / TIENDA -->
     <section id="view-inicio" class="view-section"></section>
@@ -155,7 +157,7 @@
             <h3 class="text-lg font-bold text-slate-950 mt-1">Certificado Nivel 1: Fundamentos de Python</h3>
             <p class="text-xs text-slate-600 mt-2">
               Criterio de obtención: superar los 3 módulos del Nivel 1 con una calificación mínima del <strong>70 %</strong> en cada evaluación.
-              <br><span class="text-slate-400">Nota: Documento interno de seguimiento de BaseIA; no constituye una titulación oficial externa.</span>
+              <br><span class="text-slate-400">Nota: Documento interno de seguimiento de Base AI Study; no constituye una titulación oficial externa.</span>
             </p>
           </div>
           <div class="mt-5 flex items-center justify-between">
@@ -270,7 +272,7 @@
   <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <span class="font-bold text-sm text-slate-950">Cuenta BaseIA (Free / Pro)</span>
+        <span class="font-bold text-sm text-slate-950">Cuenta Base AI Study (Free / Pro)</span>
         <button onclick="BaseIA.Auth.closeModal()" class="text-slate-400 hover:text-slate-700 text-sm">Cerrar ✕</button>
       </div>
       <div id="auth-modal-body" class="p-5"></div>

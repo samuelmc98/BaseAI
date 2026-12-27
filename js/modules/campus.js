@@ -3,6 +3,12 @@ window.BaseIA.Campus = (() => {
   const state=BaseIA.CampusState;
   const root=document.getElementById('view-inicio');
   const weeks=plan.flatMap((mod,m)=>mod[2].map((row,position)=>({row,m,position})));
+  const labIcons=[
+    '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M8 12l3 3 5-6"/>',
+    '<rect x="2" y="2" width="20" height="20" rx="4"/><text x="5" y="17" fill="currentColor" stroke="none" font-size="12" font-weight="700">JS</text>',
+    '<path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10zM20 2v5M17.5 4.5h5"/>'
+  ];
   const days=['Aprender','Diseñar','Practicar','Contrastar','Repetir','Entregar'];
   const resources=[
     ['ISTQB · fundamentos de testing','https://www.istqb.org/'],
@@ -36,11 +42,17 @@ window.BaseIA.Campus = (() => {
       record=state.clean(data?JSON.parse(data):null);
     }catch{record=state.empty();}
   }
+  function storageMessage(){
+    return saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador';
+  }
   function save(){
     try{localStorage.setItem(storageKey,JSON.stringify(record));saveError=false;}
     catch{saveError=true;}
     const indicator=root.querySelector('[data-storage]');
-    if(indicator)indicator.textContent=saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador';
+    const message=storageMessage();
+    for(const node of [indicator,root.querySelector('[data-save-state]')]){
+      if(node && node.textContent!==message)node.textContent=message;
+    }
   }
   function goNext(){
     const next=state.next(record);
@@ -56,7 +68,9 @@ window.BaseIA.Campus = (() => {
     view='lesson';lastQuiz=null;draw();scrollContent();
   }
   function scrollContent(){
-    root.querySelector('.campus-content')?.scrollIntoView({block:'start',behavior:'smooth'});
+    const pane=root.querySelector('.campus-content');
+    pane?.focus?.({preventScroll:true});
+    pane?.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }
   function dayDate(w,d){
     const date=new Date(Date.UTC(2027,0,4+w*7+d));
@@ -72,38 +86,42 @@ window.BaseIA.Campus = (() => {
   function draw(){
     root.classList?.toggle('slate',slate);
     const stats=state.stats(record), next=state.next(record);
+    const first=!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
+    const topic=BaseIA.enero[next.week]?.lessons[next.day];
     root.innerHTML=`
       <div class="study-intro"><span>Aprende. Practica. Evoluciona.</span>
         ${button('Tema: '+(slate?'Pizarra':'Claro'),'theme','theme-switch','aria-pressed="'+slate+'"')}
       </div>
       <div class="hero">
-        <div><small>SEMANA ${next.week+1}  /  DÍA ${next.day+1}  ·  2 HORAS</small>
-        <h1>${h(BaseIA.enero[next.week]?.lessons[next.day].title || weeks[next.week].row[0])}</h1>
-        <p>${h(BaseIA.enero[next.week]?.lessons[next.day].objectives[0] || days[next.day])}</p>
-        ${button(next.allDone?'Repasar →':stats.sessions||Object.values(record.notes).some(Boolean)?'Continuar →':'Empezar clase →','resume','primary')}
+        <div><small>${first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
+        <h1>${first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
+        <p>${first?'Empieza desde cero. Prueba una aplicación, aprende a programar y evalúa respuestas de IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
+        <div class="hero-actions">
+          ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
+          ${button('Ver programa','view:plan','secondary')}
         </div>
-        <svg class="summit" viewBox="0 0 460 260" aria-hidden="true">
-<defs>
-<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#f8eeff"/><stop offset=".46" stop-color="#ac6eff"/><stop offset="1" stop-color="#5411cb"/></linearGradient>
-<linearGradient id="base"><stop stop-color="#281359"/><stop offset=".55" stop-color="#8758f9"/><stop offset="1" stop-color="#391790"/></linearGradient>
-<g id="isle"><path d="M-39 0L-16 -15H16L39 0V12L16 27H-16L-39 12Z" fill="url(#base)" stroke="#916cf6"/><path d="M-39 0L-16 -15H16L39 0L16 15H-16Z" fill="#352061" stroke="#d7bbff" stroke-width="1.5"/></g>
-</defs>
-<g fill="none" stroke="#ab93ff" opacity=".21"><path d="M0 192L330 27M60 252L450 57M180 252L450 117M55 104L365 259M150 91L460 246M280 96L460 186"/></g>
-<path d="M47 221L145 195L114 146L221 123L263 173L357 138" stroke="#5bf3d5" stroke-width="4" stroke-linejoin="round" fill="none"/>
-<use href="#isle" transform="translate(357 138) scale(1.7)"/>
-<path fill="url(#glass)" stroke="#e5cbff" d="M285 143L348 12L369 17L431 143L394 137L356 57L316 140Z"/>
-<path fill="#6427cc" d="M348 12L356 57L316 140Z"/><path fill="#b385ff" d="M348 12L369 17L431 143Z"/><path fill="#51efcd" d="M328 122L366 94L392 121L363 111Z"/>
-${[[47,221],[145,195],[114,146],[221,123],[263,173]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><use href="#isle"/><circle r="7" fill="'+(record.done[next.week*6+i]?'#51efcd':i===next.day?'#ffc864':'#b298ff')+'"/></g>').join('')}
-</svg>
+        <p class="up-next">${first?'Primera clase · Qué hace un QA · 2 horas':stats.percent+' % del itinerario completado'}</p>
+        </div>
+        <img class="summit" src="assets/ruta.webp" width="960" height="640" fetchpriority="high" alt="">
 
       </div>
       <section class="road" aria-label="Sesiones de la semana">
         <div class="spread"><strong>Semana ${week+1} · ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
-        <div class="steps">${days.map((d,k)=>button((record.done[week*6+k]?'✓ ':'0'+(k+1)+' ')+d,'step:'+k,(k===day&&view==='lesson'?'selected ':'')+(record.done[week*6+k]?'passed':'') )).join('')}</div>
+        <div class="steps">${days.map((d,k)=>{
+          const done=record.done[week*6+k], active=k===day&&view==='lesson';
+          return `<button data-action="step:${k}" class="${active?'selected ':''}${done?'passed':''}" ${active?'aria-current="step"':''}><span class="step-number">${done?'✓':k+1}</span><span>${d}</span>${done?'<span class="sr-only">Completada</span>':''}</button>`;
+        }).join('')}</div>
         <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.exams*100} XP</small></div>
       </section>
-      <h2 class="labTitle">Laboratorios</h2><nav class="lablinks" aria-label="Prácticas en línea">${["qa","js","web","ai"].map((key,i)=>link("labs/index.html?area="+key,["QA manual","JavaScript","Web y API","Evaluación IA"][i]+" ↗","target=_blank rel=noopener")).join("")}</nav>
-      <p class="study-meta">Formación independiente sin titulación universitaria. El expediente se guarda en este navegador. Exporta una copia para cambiar de dispositivo.</p>
+      <h2 class="labTitle">Laboratorios</h2>
+      <nav class="lablinks" aria-label="Prácticas en línea">${['qa','js','web','ai'].map((key,i)=>
+        `<a href="labs/index.html?area=${key}" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${labIcons[i]}</svg>${['QA manual','JavaScript','Web y API','Evaluación IA'][i]}<span aria-hidden="true"></span></a>`).join('')}</nav>
+      <details class="awards"><summary>Cómo estudiar y guardar tu progreso</summary>
+        <h3>¿Por dónde empiezo?</h3><p>Abre la primera clase o elige una de las 40 semanas del plan. Cada semana tiene seis sesiones y un control. Puedes probar los laboratorios por separado.</p>
+        <h3>¿Puedo cambiar de dispositivo?</h3><p>Tu expediente se guarda en este navegador. Exporta una copia desde Mi expediente e impórtala en el otro dispositivo. Importar sustituye los datos locales.</p>
+        ${button('Ir a mi expediente','view:record','secondary')}
+        <h3>¿Qué acreditan las insignias?</h3><p>Reflejan tus controles aprobados en esta formación independiente. No son una titulación oficial.</p>
+      </details>
       <details class="awards"><summary>◆ Mis insignias · ${stats.exams} de 40</summary>Obtienes 100 XP y una insignia por cada control superado al 80 % o más. Repetirlo no suma puntos.
       ${weeks.map((w,k)=>record.grades[k]>=80?'<p>◆ '+h(w.row[0])+'</p>':'').join('')}</details>
       <nav class="campus-tabs" aria-label="Secciones del campus">
@@ -118,7 +136,7 @@ ${[[47,221],[145,195],[114,146],[221,123],[263,173]].map(([x,y],i)=>'<g transfor
           <p class="campus-storage" role="status" data-storage>${saveError?'No se pudo guardar. Exporta una copia.':'Guardado en este navegador'}</p>
           <p class="muted">40 semanas de estudio, con margen para repaso y búsqueda de empleo. Calendario orientativo desde el 4 de enero.</p>
         </aside>
-        <article class="campus-content">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
+        <article tabindex="-1" class="campus-content">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
       </div>`;
     if(view==='lesson'){
       const id=week*6+day,notes=root.querySelector('[data-notes]');
@@ -174,6 +192,7 @@ ${[[47,221],[145,195],[114,146],[221,123],[263,173]].map(([x,y],i)=>'<g transfor
           <h3>Proyecto del bloque</h3><p>${h(module[1])}</p>
           <p>${link(resources[m][1],resources[m][0],'target="_blank" rel="noopener noreferrer"')}</p>
         `}
+        <p role="status" data-save-state>${storageMessage()}</p>
         <label class="notes-label" for="campus-notes">Cuaderno de la sesión</label>
         <textarea id="campus-notes" maxlength="20000" rows="6" data-notes placeholder="Qué he aprendido, código, resultados, evidencias y dudas…"></textarea>
         <p class="muted">Guarda tus resultados en el cuaderno. La nota de práctica es autoevaluada; el control corrige conocimientos.</p>
