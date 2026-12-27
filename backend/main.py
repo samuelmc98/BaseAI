@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 
 from database import init_db, get_db, User, UserModuleProgress
+from campus_backup import router as campus_router
 from auth import (
     hash_password,
     verify_password,
@@ -30,13 +31,14 @@ init_db()
 logger = logging.getLogger("baseia.api")
 
 app = FastAPI(title="BaseIA API", version="1.2.0")
+app.include_router(campus_router)
 
 # 1. Cabeceras de seguridad HTTP
 app.add_middleware(SecurityHeadersMiddleware)
 
 # 2. CORS seguro (sin wildcard '*' si allow_credentials=True)
-raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,null")
-origins = [o.strip() for o in raw_origins.split(",") if o.strip() and o.strip() != "*"]
+raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000")
+origins = [o.strip() for o in raw_origins.split(",") if o.strip() and o.strip() not in ("*", "null")]
 
 app.add_middleware(
     CORSMiddleware,

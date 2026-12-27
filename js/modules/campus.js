@@ -228,6 +228,46 @@ window.BaseIA.Campus = (() => {
       <ul>${rows.map(([name],i)=>`<li>${button('Semana '+(moduleStart(m)+i+1)+' · '+name,'week:'+(moduleStart(m)+i),'course-link')}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;
   }
+  function canBackup(){
+    return !BaseIA.STATIC_HOST && BaseIA.Store.state.user?.id && BaseIA.Store.getAuthToken?.();
+  }
+  async function transfer(upload){
+    const status=root.querySelector('[data-transfer]');
+    if(!status||!canBackup()||storageKey!==localKey())return;
+    const token=BaseIA.Store.getAuthToken(), key=storageKey;
+    const snapshot=JSON.stringify(record);
+    const valid=()=>key===localKey() && token===BaseIA.Store.getAuthToken() && status.isConnected;
+    const endpoint=BaseIA.API_BASE_URL+'/api/campus/backup';
+    const headers={Authorization:'Bearer '+token};
+    const controls=root.querySelectorAll('[data-transfer-button]');
+    controls.forEach(b=>b.disabled=true);
+    status.textContent='Consultando la copia…';
+    try{
+      const response=await fetch(endpoint,{headers,cache:'no-store'});
+      if(!response.ok)throw Error('No se pudo consultar la copia. Comprueba tu sesión.');
+      const remote=await response.json();
+      if(!valid())return;
+      if(JSON.stringify(record)!==snapshot)throw Error('El expediente cambió. Vuelve a intentarlo.');
+      if(!Number.isInteger(remote.revision)||remote.revision<0)throw Error('Versión no reconocida.');
+      if(!upload&&!remote.record)throw Error('Aún no hay una copia en tu cuenta.');
+      const count=Object.keys(remote.record?.done||{}).length;
+      const decision=upload?'Subir tus apuntes y progreso a tu cuenta y sustituir la copia remota':'Sustituir tus apuntes y progreso locales con la copia de tu cuenta';
+      if(!confirm(decision+'? Sesiones locales: '+Object.keys(record.done).length+'. En tu cuenta: '+count+'. Revisión: '+remote.revision+'.')){
+        status.textContent='Operación cancelada.';return;
+      }
+      if(upload){
+        const result=await fetch(endpoint,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({revision:remote.revision,record})});
+        if(!result.ok)throw Error(result.status===409?'La copia ha cambiado en otro dispositivo. Revisa antes de guardar.':'No se pudo subir la copia.');
+        if(valid())status.textContent='Copia subida a tu cuenta.';
+      }else{
+        if(remote.record.version!==state.VERSION||!remote.record.notes||!remote.record.done||!remote.record.grades)throw Error('Copia incompatible.');
+        const incoming=state.clean(remote.record);
+        localStorage.setItem(key,JSON.stringify(incoming));
+        record=incoming;saveError=false;goNext();draw();scrollContent();
+      }
+    }catch(error){if(valid())status.textContent=error.message||'No se pudo completar la operación.';}
+    finally{controls.forEach(b=>b.disabled=false);}
+  }
   function recordView(){
     const stats=state.stats(record);
     return `<header class="lesson-banner"><p>Expediente local</p><h2>Seguimiento académico</h2><p>Resultados y entregas de tu propio itinerario.</p></header>
@@ -237,6 +277,10 @@ window.BaseIA.Campus = (() => {
       <input type="file" data-import accept="application/json,.json" hidden></div>
       <p class="muted">Tu expediente se guarda por cuenta o en este navegador si no has iniciado sesión. Exporta una copia para moverlo a otro dispositivo. Importar reemplaza el progreso de este perfil.</p>
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
+      ${canBackup()?`<section class="trace"><h3>Copia de mi cuenta</h3>
+        <p>La copia incluye el cuaderno y las calificaciones. No se envía automáticamente. Exporta una copia local antes de sustituir datos.</p>
+        <div class="practice-links">${button('Subir copia','upload','secondary','data-transfer-button')}${button('Restaurar copia','restore','secondary','data-transfer-button')}</div>
+        <p role="status" data-transfer></p></section>`:''}
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         const grade=record.grades[w],done=days.filter((_,d)=>record.done[w*6+d]).length;
@@ -275,6 +319,7 @@ window.BaseIA.Campus = (() => {
       else goNext();
       draw();scrollContent();return;
     }
+    if(name==='upload'||name==='restore'){transfer(name==='upload');return;}
     if(name==='export'){
       const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');

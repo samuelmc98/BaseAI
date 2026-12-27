@@ -74,3 +74,10 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+class CampusBackup(Base):
+    __tablename__ = "campus_backups"
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    revision = Column(Integer, nullable=False)
+    record = Column(JSON, nullable=False)
