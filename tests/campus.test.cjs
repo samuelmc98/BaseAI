@@ -506,3 +506,46 @@ test('Stock workshop requires both validated results after reload, independently
     assert.equal(t.delivered(0,r.notes[0],r.stockReport),stockReport===receipt);
   }
 });
+test('Week 1 rejects handwritten case labels, including after reload',()=>{
+ const {Taller:t,CampusState:s,enero}=environment();
+ for(let d=0;d<6;d++){
+   const labels=Array.from({length:4},(_,i)=>'TC-'+(d+1)+'.'+(i+1)).concat(enero[0].lessons[d].report);
+   const note=labels.map(label=>label+' · x').join('\n');
+   const record=s.clean({...s.empty(),notes:{[d]:note}});
+   assert.equal(t.delivered(d,note,record.workshops[d]),false);
+   if(d)assert.equal(t.delivered(d,note,'PP'),false);
+ }
+});
+test('Week 1 keeps each workshop report separate from editable notes and other days',()=>{
+ const {Taller:t,CampusState:s,enero}=environment();
+ let record=s.empty();
+ for(let d=0;d<6;d++){
+   const fields={},nodes={},note={value:'Apuntes'};
+   const node=k=>nodes[k]??={hidden:true,querySelector:()=>node(k+'p')};
+   const get=k=>fields[k]??={name:k,focus(){},value:'',checkValidity:()=>true};
+   const form={elements:{namedItem:get},querySelector:node,querySelectorAll:()=>[]};
+   t.bind({querySelector:k=>k==='[data-lab]'?form:note},0,d,r=>{record.workshops[d]=r;});
+   const act=stage=>form.onclick({target:{closest:()=>({dataset:{stage}})}});
+   const prices=[49.99,50,50.01];
+   [89.99,90,90.01].forEach((n,i)=>{get('new'+i).valueAsNumber=n;get('free'+i).value=i===2?'1':'0';});
+   get('qty').valueAsNumber=3;
+   const rows=Array.from({length:[2,3,3,4,3,1][d]},(_,i)=>{
+     const price=d===5?30:prices[i];
+     get('p'+i).valueAsNumber=price;
+     const r=t.qaCase(d,i,price,3);
+     get('total'+i).valueAsNumber=[25,55,63.75,41][i];
+     get('e'+i).value=String(r.expected);
+     get('e'+i).valueAsNumber=r.expected/100;
+     return r;
+   });
+   act('run');rows.forEach((r,i)=>get('v'+i).value=r.pass?'0':'1');
+   act('judge');act('save');assert.equal(record.workshops[d],undefined);
+   enero[0].lessons[d].report.forEach((_,i)=>get('r'+i).value='Respuesta de prueba');
+   act('save');record.notes[d]=note.value;
+   record=s.clean(JSON.parse(JSON.stringify(record)));
+   const proof=record.workshops[d];
+   assert.ok(t.delivered(d,record.notes[d]+'\nMás notas',proof),String(d));
+   assert.equal(t.delivered(d,'Texto sin informe',proof),false);
+   if(d)assert.equal(t.delivered(d,note.value,record.workshops[d-1]),false);
+ }
+});

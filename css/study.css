@@ -9,7 +9,7 @@
 #view-inicio :is(.campus-content,.campus-sidebar,.lesson-banner,.campus-tabs button,.campus-lab-link,.session-tabs button,.session-time,.hint,.course-card,.session-status,.secondary,fieldset,.example,textarea,.campus-sidebar summary,.campus-sidebar button){background:var(--tile);color:var(--text);border-color:var(--edge)}
 #view-inicio .lesson-banner{background:var(--hero)}#view-inicio :is(.lesson-banner h2,.lesson-banner p,.campus-work p,.grade-row,.example strong,legend,.campus-sidebar h2,.campus-sidebar small){color:var(--text)}
 #view-inicio :is(.muted,.campus-storage,.campus-sidebar p){color:var(--muted)}
-#view-inicio :is(button.primary,a.primary,button.selected,button:hover,.campus-tabs button.selected){background:var(--cta);color:white}
+#view-inicio :is(button.primary,a.primary,button.selected,button:hover,.campus-tabs button.selected){background:var(--cta);color:var(--cta-ink)}
 #view-inicio button{min-height:44px}#view-inicio pre{white-space:pre-wrap;background:#10152b;color:#effaff;padding:16px;border-radius:12px}
 #view-inicio .feedback.fail{background:#ffede7;color:#8a2519}#view-inicio .feedback.pass{background:#dcfdec;color:#145539}
 @media(max-width:700px){.steps button{flex:1 1 29%;font-size:12px!important;padding:5px!important}.orbit{top:12px;width:21%}.hero>div:first-child{max-width:100%}.hero h1{max-width:80%}.hero small{font-size:10px}.road{padding:12px}.spread{gap:4px}progress{min-width:80px}}

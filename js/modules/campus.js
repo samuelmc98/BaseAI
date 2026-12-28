@@ -41,9 +41,9 @@ window.BaseIA.Campus = (() => {
   function validatedCopy(raw){
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
-    for(const field of ['notes','done','grades','attempts','archive','retos']){
+    for(const field of ['notes','done','grades','attempts','archive','retos','workshops']){
       const section=raw[field];
-      if(section===undefined && ['attempts','archive','retos'].includes(field))continue;
+      if(section===undefined && ['attempts','archive','retos','workshops'].includes(field))continue;
       if(!section || typeof section!=='object' || Array.isArray(section) ||
         Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
         throw new Error('La copia contiene datos incompatibles. Conserva el original.');
@@ -172,13 +172,13 @@ window.BaseIA.Campus = (() => {
     if(to==='review'){
       const box=root.querySelector('[data-review-summary]');
       const note=record.notes[week*6+day]||'';
-      const saved=week===0?BaseIA.Taller.delivered(day,note,record.stockReport):!!note.trim();
+      const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):!!note.trim();
       const complete=root.querySelector('[data-action="complete"]');
       const ready=saved||record.done[week*6+day];
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
-      if(box)box.innerHTML=(saved||record.done[week*6+day]?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Falta guardar el informe en la práctica.':'Añade tu trabajo al cuaderno desde la práctica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      if(box)box.innerHTML=(saved||record.done[week*6+day]?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':'Añade tu trabajo al cuaderno desde la práctica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
@@ -233,7 +233,7 @@ window.BaseIA.Campus = (() => {
       const menu=root.querySelector('[data-days]');
       if(menu)menu.open=!!window.matchMedia?.('(min-width: 860px)').matches;
       BaseIA.Taller.bind(root,week,day,receipt=>{
-        if(week===0&&day===0)record.stockReport=receipt;
+        if(week===0)record.workshops[day]=receipt;
         notes.oninput();
         if(!readFailed&&!saveError)switchPane('review');
         else root.querySelector('[data-feedback]').textContent=storageMessage();
@@ -266,7 +266,7 @@ window.BaseIA.Campus = (() => {
   }
   function lesson(){
     const detail=detailed(),unit=detail.lessons[day],id=week*6+day;
-    const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.stockReport):!!record.notes[id]?.trim();
+    const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.workshops[day]??record.stockReport):!!record.notes[id]?.trim();
     const [question,concept,reason,example]=BaseIA.lecturas[id];
     const next=followingClass();
     const destination=next?(next.w===week?'clase '+(next.d+1):'semana '+(next.w+1)):'programa';
@@ -539,7 +539,7 @@ window.BaseIA.Campus = (() => {
         root.querySelector('[data-message]').textContent='Sustituye los puntos de la plantilla por tus respuestas antes de continuar.';
         return;
       }
-      if(week===0&&!record.done[day]&&draft.trim()&&!BaseIA.Taller.delivered(day,draft,record.stockReport)){
+      if(week===0&&!record.done[day]&&draft.trim()&&!BaseIA.Taller.delivered(day,draft,record.workshops[day]??record.stockReport)){
         root.querySelector('[data-message]').textContent='Ejecuta los casos, comprueba los veredictos y guarda el informe de esta práctica antes de completar la sesión.';
         return;
       }

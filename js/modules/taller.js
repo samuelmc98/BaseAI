@@ -182,7 +182,7 @@ window.BaseIA.Taller = (() => {
     }
     // Only the validated workshop can issue a receipt, including on retry.
     feedback.textContent=duplicate?'El informe ya está en el cuaderno.':'Informe añadido al cuaderno.';
-    onSaved?.(results.map(r=>r.pass?'P':'F').join(''));
+    onSaved?.(report);
    }
   };
  }
@@ -313,9 +313,11 @@ window.BaseIA.Taller = (() => {
    };
  }
  function delivered(d,note,receipt){
-   if(d===0)return !!note.trim() && receipt===qaDays[0][4].map((_,i)=>qaCase(0,i).pass?'P':'F').join('');
-   return qaDays[d][3]&&qaDays[d][4].every((_,i)=>note.includes('TC-'+(d+1)+'.'+(i+1)+' · '))&&
-     BaseIA.enero[0].lessons[d].report.every(label=>note.includes(label+' · '));
+   // Preserve the receipt issued by the first stock workshop release.
+   if(d===0 && typeof receipt==='string' && /^[PF]{2}$/.test(receipt))return !!note.trim() && receipt===qaDays[0][4].map((_,i)=>qaCase(0,i).pass?'P':'F').join('');
+   if(typeof receipt!=='string'||!receipt.startsWith(qaDays[d][1]+'\n')||!note.includes(receipt))return false;
+   return qaDays[d][4].every((_,i)=>receipt.includes('TC-'+(d+1)+'.'+(i+1)+' · '))&&
+     BaseIA.enero[0].lessons[d].report.every(label=>receipt.includes(label+' · '));
  }
  return {html,bind,simulate,advance,api,activity,qaCase,delivered};
 })();

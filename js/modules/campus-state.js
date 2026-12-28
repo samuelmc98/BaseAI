@@ -2,13 +2,19 @@ window.BaseIA = window.BaseIA || {};
 window.BaseIA.CampusState = (() => {
   const VERSION=2, DAYS=6, PASS=80;
   const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
-  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{}});
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{}});
   const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
   function clean(raw){
     const value=empty();
     if(!raw || typeof raw!=='object' || Array.isArray(raw))return value;
     if(raw.version===VERSION && typeof raw.stockReport==='string' && /^[PF]{2}$/.test(raw.stockReport))
       value.stockReport=raw.stockReport;
+    if(raw.version===VERSION){
+      for(const [key,report] of Object.entries(raw.workshops||{})){
+        if(validIndex(key,DAYS) && typeof report==='string' && report.length<=20000 && report.trim())
+          value.workshops[key]=report;
+      }
+    }
     const sections=['notes','done','grades','attempts'];
     for(const k of sections){
       for(const [index,entry] of Object.entries(raw[k]||{})){
