@@ -112,7 +112,7 @@ window.BaseIA.Taller = (() => {
  function qaHtml(d,h){
   const [title,rule,label,opts,items]=qaDays[d];
   const choose=(key,caption,list)=>'<label>'+caption+'<select name="'+key+'"><option value="">Elige…</option>'+list.map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select></label>';
-  const amount=(key,caption)=>'<label>'+caption+'<input type="number" step="0.01" min="0.01" max="100000" name="'+key+'"></label>';
+  const amount=(key,caption)=>'<label>'+caption+'<input type="number" step="0.01" min="0.01" max="'+(key==='e0'?340000:100000)+'" name="'+key+'"></label>';
   const transfer=d===5?'<fieldset><legend>Cambio de requisito · solo diseño</legend><p>Para una campaña futura se proponen portes gratuitos solo por encima de 90 €. Elige tres subtotales consecutivos al céntimo que distingan esta regla de «desde 90 €». Escríbelos en cualquier orden. Esta campaña todavía no se ejecuta en B.</p>'+[0,1,2].map(i=>amount('new'+i,'Subtotal '+(i+1)+' (€)')+choose('free'+i,'Portes previstos',['5 €','Gratis'])).join('')+'</fieldset>':'';
   const cards=items.map(([p,n=1,flag],i)=>'<fieldset><legend>TC-'+(d+1)+'.'+(i+1)+' · '+(d<3?'A':'B')+'</legend>'+
    (p===null?amount('p'+i,d===1?['Justo por debajo (€)','En el límite (€)','Justo por encima (€)'][i]:'Precio unitario (€)'):'<p>'+n+' × '+money(Math.round(p*100))+(flag?' con cupón':' sin cupón')+'</p>')+
@@ -300,5 +300,9 @@ window.BaseIA.Taller = (() => {
     add(inputs.join(' · ')+' → '+simulate(w,v));
    };
  }
- return {html,bind,simulate,advance,api,activity,qaCase};
+ function delivered(d,note){
+   return qaDays[d][3]&&qaDays[d][4].every((_,i)=>note.includes('TC-'+(d+1)+'.'+(i+1)+' · '))&&
+     BaseIA.enero[0].lessons[d].report.every(label=>note.includes(label+' · '));
+ }
+ return {html,bind,simulate,advance,api,activity,qaCase,delivered};
 })();

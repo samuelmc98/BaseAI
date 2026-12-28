@@ -148,8 +148,11 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.equal(JSON.parse(storage['campus2027:local']).retos[0],'resuelto');
   notes.value='prueba';notes.oninput();click('worksheet');
   assert.equal(notes.value,'prueba');
-  click('complete');assert.match(fakeRoot.innerHTML,/<pre[^>]*>prueba<\/pre>/);assert.match(fakeRoot.innerHTML,/Casos positivos/);
-  assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
+  click('complete');assert.match(elements['[data-message]'].textContent,/guarda el informe/);
+  const delivery=['prueba','TC-1.1 · ejemplo','TC-1.2 · ejemplo',...env.BaseIA.enero[0].lessons[0].report.map(x=>x+' · motivo')].join('\n');
+  notes.value=delivery;notes.oninput();
+  click('complete');assert.ok(fakeRoot.innerHTML.includes(delivery));assert.match(fakeRoot.innerHTML,/Casos positivos/);
+  assert.equal(JSON.parse(storage['campus2027:local']).notes[0],delivery);
   assert.doesNotMatch(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);
   click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
   for(const view of ['plan','record']){
@@ -417,4 +420,12 @@ test('A learner must predict before observing and judge before reporting, withou
  for(let i=0;i<3;i++)get('r'+i).value='Justificación';
  act('save');act('save');assert.ok(note.value.startsWith('Anterior'));
  assert.equal(note.value.split('FALLA').length,2);
+});
+
+test('Week 1 accepts high valid totals and requires a report for the active session',()=>{
+ const {Taller:t}=environment();
+ assert.match(t.html(0,5,String),/max="340000" name="e0"/);
+ assert.equal(t.qaCase(5,0,50000,3).expected,12750000);
+ assert.equal(t.qaCase(5,0,100000,4).pass,true);
+ assert.equal(t.delivered(0,'x'),false);
 });

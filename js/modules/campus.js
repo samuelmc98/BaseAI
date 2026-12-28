@@ -275,8 +275,8 @@ window.BaseIA.Campus = (() => {
           ${day?`<details class="hint"><summary>Consultar mis apuntes anteriores</summary>
             ${detail.lessons.slice(0,day).map((prior,i)=>`<details><summary>Día ${i+1} · ${h(prior.title)}</summary><pre style="white-space:pre-wrap">${h(record.notes[week*6+i]||'Sin apuntes')}</pre></details>`).join('')}
           </details>`:''}
-          <p>${week===0?"Si guardaste el informe en el ejercicio, ya está aquí. La plantilla es opcional para trabajar a mano.":"Inserta la plantilla antes de copiar evidencias o escribe libremente. Sustituye los puntos por tus respuestas."}</p>
-          ${button('Insertar plantilla','worksheet','secondary')}
+          <p>${week===0?"Si guardaste el informe en el ejercicio, ya está aquí. Para completar la sesión necesitas el informe del laboratorio.":"Inserta la plantilla antes de copiar evidencias o escribe libremente. Sustituye los puntos por tus respuestas."}</p>
+          ${week===0?'':button('Insertar plantilla','worksheet','secondary')}
           <p role="status" data-sheet-message></p>
           <p><strong>Antes de completar</strong> · ${h(unit.review)}</p>`:''}
         <label class="notes-label" for="campus-notes">Cuaderno de la sesión</label>
@@ -401,6 +401,10 @@ window.BaseIA.Campus = (() => {
       const sheet=worksheet(), draft=record.notes[week*6+day]||'';
       if(sheet && draft.trim() && sheet.split('\n').some(line=>draft.split('\n').some(row=>row.trim()===line))){
         root.querySelector('[data-message]').textContent='Sustituye los puntos de la plantilla por tus respuestas antes de continuar.';
+        return;
+      }
+      if(week===0&&!record.done[day]&&draft.trim()&&!BaseIA.Taller.delivered(day,draft)){
+        root.querySelector('[data-message]').textContent='Ejecuta los casos, comprueba los veredictos y guarda el informe de esta práctica antes de completar la sesión.';
         return;
       }
       const error=state.complete(record,week,day);
