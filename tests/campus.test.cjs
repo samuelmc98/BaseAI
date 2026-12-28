@@ -122,7 +122,21 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
   click('theme');assert.equal(storage['study-theme'],'light');assert.equal(themes.at(-1),false);
   click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
-  notes.value='prueba';notes.oninput();click('complete');assert.match(fakeRoot.innerHTML,/Casos positivos/);
+  notes.focus=()=>{};
+  elements['[data-sheet-message]']={};
+  for(let day=0;day<6;day++){
+    click('day:'+day);
+    assert.match(fakeRoot.innerHTML,/Prepara tu entrega/);
+    click('worksheet');
+    assert.equal(notes.value.split('…').length-1,[3,10,8,11,5,4][day]);
+    click('complete');
+    assert.match(elements['[data-message]'].textContent,/plantilla/);
+    notes.value='';notes.oninput();
+  }
+  click('day:0');
+  notes.value='prueba';notes.oninput();click('worksheet');
+  assert.equal(notes.value,'prueba');
+  click('complete');assert.match(fakeRoot.innerHTML,/<pre[^>]*>prueba<\/pre>/);assert.match(fakeRoot.innerHTML,/Casos positivos/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],'prueba');
   assert.doesNotMatch(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);
   click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);
