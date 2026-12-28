@@ -120,13 +120,13 @@ window.BaseIA.Taller = (() => {
    (opts.length?choose('e'+i,label,opts):amount('e0',label))+
    (d===3?amount('total'+i,'Total esperado (€)'):'')+
    '<div hidden data-observed="'+i+'"><p></p>'+choose('v'+i,'Tu veredicto',['Pasa','Falla'])+'</div></fieldset>').join('');
-  return '<section class="workshop"><small>'+h(projects[0][0])+' · VERSIÓN '+(d<3?'A':'B')+'</small><h3>'+title+'</h3><p>'+rule+'</p><form data-lab><div class="daily"><strong>1 · Define el esperado</strong>'+transfer+cards+
-   '<button type="button" data-stage="run">Ejecutar pruebas</button><button type="button" data-stage="reset">Rediseñar casos</button><p role="status" data-result-msg></p>'+
+  return '<section class="workshop"><small>'+h(projects[0][0])+' · VERSIÓN '+(d<3?'A':'B')+'</small><h3>'+title+'</h3><p>'+rule+'</p><form data-lab><div class="daily"><strong>1 · ¿Qué debería pasar?</strong>'+transfer+cards+
+   '<button type="button" data-stage="run">Ejecutar pruebas</button><button type="button" data-stage="reset">Cambiar datos</button><p role="status" data-result-msg></p>'+
    '<div hidden data-verdict><strong>2 · Compara cada resultado con la regla</strong><p>Marca Pasa o Falla en cada caso. Un rechazo previsto cuenta como prueba superada.</p><button type="button" data-stage="judge">Comprobar veredictos</button></div>'+
-   '<div hidden data-report><strong>3 · Documenta tu decisión</strong>'+BaseIA.enero[0].lessons[d].report.map((q,i)=>'<label>'+h(q)+'<textarea rows="3" maxlength="1200" name="r'+i+'"></textarea></label>').join('')+
-   '<p>La corrección automática cubre los casos. Revisa tú el razonamiento con la rúbrica. Guarda antes de cambiar de día.</p><button type="button" data-stage="save">Guardar informe en el cuaderno</button></div><p role="status" data-feedback></p></div></form></section>';
+   '<div hidden data-report><details class="fold"><summary>Consultar resultados</summary><pre data-recap></pre></details><strong>3 · Escribe tu informe</strong>'+BaseIA.enero[0].lessons[d].report.map((q,i)=>'<label>'+h(q)+'<textarea rows="3" maxlength="1200" name="r'+i+'"></textarea></label>').join('')+
+   '<p>Los casos ya están corregidos. Explica tu decisión con tus propias palabras.</p><button type="button" data-stage="save">Guardar y revisar →</button></div><p role="status" data-feedback></p></div></form></section>';
  }
- function qaBind(root,form,d){
+ function qaBind(root,form,d,onSaved){
   const [,rule,,options,items]=qaDays[d],field=k=>form.elements.namedItem(k),q=s=>form.querySelector(s);
   const msg=q('[data-result-msg]'),feedback=q('[data-feedback]'),show=(s,b)=>q(s).hidden=!b;
   let results=[];
@@ -161,6 +161,8 @@ window.BaseIA.Taller = (() => {
    if(action==='judge'){
     const bad=results.findIndex((r,i)=>field('v'+i).value!==(r.pass?'0':'1'));
     if(bad!==-1){feedback.textContent='Revisa TC-'+(d+1)+'.'+(bad+1)+'. ¿Coinciden el esperado y lo observado?';field('v'+bad).focus();return;}
+    const recap=q('[data-recap]');
+    if(recap)recap.textContent=results.map(r=>r.label+' · '+r.observed+' · '+(r.pass?'PASA':'FALLA')).join('\n');
     show('[data-report]',true);show('[data-verdict]',false);results.forEach((_,i)=>field('v'+i).disabled=true);msg.textContent='Veredictos correctos. Completa el informe.';field('r0').focus();return;
    }
    if(action==='save'){
@@ -170,7 +172,7 @@ window.BaseIA.Taller = (() => {
     const notes=root.querySelector('[data-notes]');
     if(notes.value.includes(report)){feedback.textContent='El informe ya está en el cuaderno.';return;}
     if(notes.value.length+report.length+2>20000){feedback.textContent='Falta espacio en el cuaderno. Exporta una copia antes de editar.';return;}
-    notes.value=[notes.value,report].filter(Boolean).join('\n\n');notes.oninput();feedback.textContent='Informe añadido. Revisa el estado de guardado del cuaderno.';
+    notes.value=[notes.value,report].filter(Boolean).join('\n\n');notes.oninput();feedback.textContent='Informe añadido al cuaderno.';onSaved?.();
    }
   };
  }
@@ -209,10 +211,10 @@ window.BaseIA.Taller = (() => {
   const ref=w===4&&d===0?'<details><summary>Consultar la política tras formular tus preguntas</summary>'+h(rules[w])+'</details>':'<p>'+h(rules[w])+'</p>';
   return '<section class="workshop"><small>'+h(projects[w][0])+' · DÍA '+(d+1)+'</small><h3>'+h(title)+'</h3>'+intro+ref+'<form data-lab>'+(free?lab+doc:doc+lab)+'</form><pre role="status" data-log>Los resultados aparecerán aquí.</pre>'+act('Copiar evidencia al cuaderno')+'</section>';
  }
- function bind(root,w,d){
+ function bind(root,w,d,onSaved){
    const form=root.querySelector('[data-lab]');
    if(!form)return;
-   if(w===0)return qaBind(root,form,d);
+   if(w===0)return qaBind(root,form,d,onSaved);
    const log=root.querySelector('[data-log]'),box=form.closest('section'),history=[];
    let current=0,left=2,staged=null,run=0;
    const add=line=>{if(history.length>=80)history.shift();history.push(line);log.textContent=history.slice(-6).join('\n');};
