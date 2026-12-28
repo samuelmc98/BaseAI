@@ -112,6 +112,9 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
   for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
+  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/data-pane="learn"/);
   assert.equal(storage['campus2027:local'],undefined);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
@@ -249,10 +252,16 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.equal(storage['campus2027:local'],other);
   storage['campus2027:2']='{';
   env.BaseIA.Store.state.user={id:2};env.BaseIA.Campus.render();
+  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
   notes.value='Temporal';notes.oninput();click('view:record');
   assert.match(fakeRoot.innerHTML,/No se pudo leer/);
   assert.equal(storage['campus2027:2'],'{');
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();
+  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.equal(notes.value,'');
 });
 test('Practice fixtures include boundaries, HTTP statuses and exact AI verdicts',()=>{
