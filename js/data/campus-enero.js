@@ -1,7 +1,7 @@
 window.BaseIA.enero = [
 {
   goal: 'Diseñar pruebas manuales y comunicar resultados con evidencias.',
-  project: '10 casos de prueba del acceso al campus y 2 informes de incidencias reproducibles.',
+  project: '10 casos de acceso y notas del laboratorio y 2 informes de incidencias reproducibles.',
   resource: ['ISTQB · Certified Tester Foundation Level','https://www.istqb.org/certifications/certified-tester-foundation-level'],
   lab: 'qa',
   lessons: [
@@ -14,8 +14,10 @@ window.BaseIA.enero = [
         'Ejemplo en tu trabajo: antes de pedir a Claude que pruebe un inicio de sesión, especifica los datos permitidos, qué debería pasar y qué evidencia demuestra que se ha iniciado sesión. Un clic correcto no equivale por sí solo a una prueba pasada.'
       ],
       example:'Requisito: una contraseña incorrecta no concede acceso. Observado: aparece el mensaje «Datos incorrectos» y no se muestra el panel. Resultado: pasa este caso. Alcance: no demuestra que todos los mecanismos de autenticación sean seguros.',
-      tasks:['Lee los requisitos del laboratorio Acceso. Clasifica los criterios en funcionales y de calidad.','Ejecuta un acceso correcto y otro incorrecto. Anota esperado, observado y resultado.','Explica con tus palabras qué comprobarías antes de encargar esta tarea a Claude.'],
-      deliverable:'Dos casos ejecutados y una explicación breve de QA, testing y riesgo.',
+      tasks:["Abre el laboratorio en otra pestaña. Selecciona Referencia y lee los requisitos. Antes de pulsar Entrar, escribe qué debería pasar con los datos correctos y con una contraseña equivocada.", "Caso A1. Usa alumno@demo.test y Practica123. Pulsa Entrar. Anota qué pantalla ves y cierra la sesión si aparece el panel.", "Caso A2. Repite con el mismo correo y Error123. Copia el mensaje y apunta si ves el panel. Un rechazo previsto cuenta como prueba superada.", "Vuelve al cuaderno. Explica qué aclararías antes de probar (QA), qué comprobaste (testing) y qué daño causaría aceptar una contraseña errónea (riesgo)."],
+      deliverable:"Dos fichas de acceso y una reflexión. En cada ficha compara tu predicción con lo que viste.",
+      worksheet:["A1 · Esperaba / vi / pasa o falla y por qué", "A2 · Esperaba / mensaje y panel / veredicto", "QA / testing / riesgo"],
+      review:"¿Podría otra persona distinguir lo que predijiste de lo que realmente observaste?",
       hint:'Un resultado esperado se define antes de ejecutar. Si no sabes qué debería ocurrir, escribe una pregunta al responsable del producto.'
     },
     {
@@ -26,9 +28,11 @@ window.BaseIA.enero = [
         'Las particiones de equivalencia agrupan entradas que deberían comportarse de forma parecida. Con una contraseña de mínimo 8 caracteres puedes separar longitud inferior a 8 y longitud válida. Los valores límite 7, 8 y 9 ayudan a encontrar errores de comparación.',
         'Una prueba positiva busca un uso válido; una negativa permite comprobar el tratamiento de datos inválidos. En ambos casos un test pasa cuando coincide el resultado con el criterio, incluso si el comportamiento esperado es mostrar un error.'
       ],
-      example:'TC-03 | Precondición: sesión cerrada | Datos: usuario demo y contraseña errónea | Acción: pulsar Entrar | Esperado: mensaje de error y panel oculto.',
-      tasks:['Define al menos 8 casos del acceso; incluye campos vacíos, datos correctos, incorrectos y espacios.','Para el formulario de notas, diseña límites de 0, 1, 100 y 101 caracteres.','Prioriza cada caso por impacto y frecuencia hipotética. Ejecuta cuatro casos.'],
-      deliverable:'Tabla de casos con ID, datos, pasos, esperado, observado, estado y prioridad.',
+      example:'Ejemplo de ficha en otra aplicación: C1 | cesta vacía | añadir un libro | esperaba 1 artículo | vi 1 | pasa | alta porque impide comprar si falla.',
+      tasks:["Recupera A1 y A2 del día 1. Añade A3 correo desconocido, A4 correo vacío, A5 contraseña vacía y A6 cerrar sesión tras entrar. Cambia solo el dato indicado respecto a A1.", "Para N1 a N4 entra con A1. Diseña cuatro intentos de Guardar nota con 0, 1, 100 y 101 letras. Usa el campo vacío, una x y las muestras de abajo. Escribe qué debería ocurrir antes de probar.", "En Referencia ejecuta A3, A4, A5, A6 y las cuatro pruebas de notas. Anota el mensaje o el cambio visible. Si no puedes ejecutar algo, escribe «bloqueado» y el motivo.", "Ordena los diez casos por prioridad alta, media o baja. Justifica cada decisión por el daño posible y la frecuencia que supones."],
+      deliverable:"Diez fichas en el cuaderno de hoy. Usa A1–A6 para acceso y N1–N4 para notas.",
+      worksheet:['A1','A2','A3','A4','A5','A6','N1','N2','N3','N4'].map(id=>id+' · datos / acción / esperado / observado / estado / prioridad y motivo'),
+      review:"¿Hay seis casos de acceso y cuatro de notas? ¿Has distinguido un rechazo correcto de un fallo?",
       hint:'Una contraseña incorrecta que se rechaza correctamente es un caso pasado. Una entrada válida que se rechaza es un posible defecto.'
     },
     {
@@ -40,8 +44,10 @@ window.BaseIA.enero = [
         'No todos los comportamientos inesperados son errores confirmados. Si el requisito es ambiguo, registra una observación o pregunta. Si no logras repetir el fallo, indica las condiciones y la frecuencia.'
       ],
       example:'BUG-01 · Acceso con contraseña incorrecta. Entorno: laboratorio local, modo con incidencias. Pasos: introducir datos de prueba, usar contraseña incorrecta y pulsar Entrar. Esperado: rechazo. Observado: el panel aparece. Impacto: acceso indebido en la simulación.',
-      tasks:['Activa el modo con incidencias del laboratorio y reproduce un incumplimiento.','Vuelve a ejecutar el caso en la versión de referencia. Comprueba qué cambia.','Redacta dos informes y adjunta una breve evidencia textual.'],
-      deliverable:'Dos informes con gravedad razonada, entorno y pasos reproducibles.',
+      tasks:["Selecciona Con incidencias intencionales. Ejecuta A2 con Error123. Anota si el panel aparece. Cierra sesión si es necesario.", "Entra con A1 y repite N4 con la muestra de 101 letras. Comprueba si se añade una nota nueva. Cuenta las notas antes y después.", "Cambia a Referencia. Repite ambas pruebas con los mismos datos. Al cambiar de versión volverás al formulario. Registra las diferencias.", "Escribe un informe por cada incumplimiento reproducido. Si no se reproduce, documenta tu observación y revisa la versión y los datos."],
+      deliverable:"Dos informes comparando las mismas entradas en ambas versiones. Incluye una evidencia textual por informe.",
+      worksheet:['A2','N4'].flatMap(id=>['título y navegador','pasos numerados y esperado','observado en cada versión y evidencia','gravedad y prioridad razonadas'].map(field=>id+' · '+field)),
+      review:"¿Puede un compañero repetir cada prueba sin preguntarte qué datos usaste?",
       hint:'Describe «el panel aparece» en lugar de «el servidor tiene un bug». En este laboratorio los fallos son intencionales y los datos son ficticios.'
     },
     {
@@ -53,8 +59,10 @@ window.BaseIA.enero = [
         'Una suite basada en riesgos prioriza primero fallos de mayor impacto como pérdida de datos, permisos o flujos críticos. Repetir pruebas sin criterio suele consumir tiempo y dejar huecos.'
       ],
       example:'Release: corrección del acceso. Smoke: entrar y salir. Confirmación: reproducir el fallo anterior. Regresión: probar datos inválidos, campos vacíos, sesión cerrada y navegación.',
-      tasks:['Selecciona tres casos de smoke y cinco de regresión de tu tabla.','Cambia del modo con incidencias al modo de referencia. Ejecuta el conjunto.','Registra qué defectos quedan confirmados como corregidos en esta simulación.'],
-      deliverable:'Suite de smoke y regresión con resultados de ambos modos.',
+      tasks:["Abre tus diez casos del día 2. Reserva A2 y N4 para confirmar los dos fallos. Elige tres de los ocho restantes para comprobar lo esencial (smoke) y deja cinco para regresión. Explica tu elección.", "Ejecuta primero los tres esenciales en ambas versiones. Si algo te impide continuar, registra qué quedó bloqueado.", "Repite A2 y N4 y después los otros cinco casos en ambas versiones. Al cambiar de versión vuelve a entrar si la prueba requiere el panel.", "Compara con los informes del día 3. Indica qué fallos se reproducen solo en la versión con incidencias y qué pruebas respaldan tu conclusión."],
+      deliverable:"Diez filas con resultados de ambas versiones y una conclusión por incidencia.",
+      worksheet:[...['A1','A2','A3','A4','A5','A6','N1','N2','N3','N4'].map(id=>id+' · grupo y motivo / con incidencias / referencia / veredicto'),'Conclusión sobre A2 y N4'],
+      review:"¿Has separado las dos confirmaciones de los tres casos esenciales y los cinco de regresión?",
       hint:'Primero verifica el motivo del cambio y después los flujos que pueden haber quedado afectados.'
     },
     {
@@ -66,8 +74,10 @@ window.BaseIA.enero = [
         'Si utilizas herramientas en el trabajo, sigue las políticas de tu empresa. Usa únicamente los entornos y datos de prueba autorizados. En este curso no hace falta compartir código ni datos confidenciales.'
       ],
       example:'Instrucción: prueba los casos TC-01 y TC-03 en el laboratorio de acceso. Para cada uno registra pasos, resultado esperado, observado y evidencia. Si no puedes comprobar un resultado, marca «bloqueado». No inventes capturas.',
-      tasks:['Explora el laboratorio de notas durante 20 minutos con una misión escrita.','Construye un prompt para que la IA revise tres casos sin proporcionar los resultados de antemano.','Compara sus sugerencias con el requisito y documenta qué aceptarías y qué no.'],
-      deliverable:'Carta de exploración, dos observaciones y prompt con criterios de prueba.',
+      tasks:["En Referencia entra con A1. Escribe tu misión antes de empezar. Por ejemplo, averiguar si los espacios exteriores alteran el límite de una nota.", "Durante 20 minutos prueba variaciones. Empieza con tres espacios y después una x entre espacios. Anota dos observaciones, aunque todo funcione.", "Redacta una petición para que una IA revise tres casos sin conocer los resultados. Incluye el requisito, las entradas y el formato de respuesta. Usa solo datos ficticios.", "Contrasta una sugerencia con el requisito y con una prueba. Si no usas IA, evalúa esta propuesta simulada «Una nota con tres espacios debe guardarse porque tiene tres caracteres»."],
+      deliverable:"Misión, dos observaciones, petición de revisión y una decisión justificada.",
+      worksheet:["Misión y tiempo", "Entrada / acción / evidencia 1", "Entrada / acción / evidencia 2", "Petición con tres casos", "Sugerencia / requisito / acepto o descarto y motivo"],
+      review:"¿Queda claro qué observaste tú y qué era solo una sugerencia?",
       hint:'Evita «pruébalo todo». Una misión acotada y un criterio de salida ayudan a evaluar el trabajo del agente.'
     },
     {
@@ -79,8 +89,10 @@ window.BaseIA.enero = [
         'Revisa tus informes como si fueras el desarrollador que debe arreglarlos. ¿Puedes repetir el problema con los datos que entregas? ¿Está separado el impacto de la causa supuesta?'
       ],
       example:'Resumen de prueba: 10 casos diseñados, 8 ejecutados, 6 pasados, 2 fallados, 2 pendientes. Los dos fallados corresponden a incidencias simuladas. El acceso correcto se considera de alto impacto.',
-      tasks:['Consolida 10 casos con estados coherentes y dos informes.','Repite un caso de forma independiente, sin recurrir a la IA.','Completa el control de cinco preguntas y revisa los fallos.'],
-      deliverable:'Dossier de QA listo para revisar con un tutor, con enlaces o evidencias textuales.',
+      tasks:["Repasa los apuntes anteriores. Reúne A1–A6 y N1–N4 con su prioridad y estado en Referencia. Puedes citar el día y el ID de cada ficha para evitar copiarla.", "Vincula los dos informes del día 3 con sus pruebas de confirmación. Resume cuántos casos pasaron, fallaron o quedaron bloqueados o pendientes.", "Repite un caso sin IA y sin mirar el resultado anterior. Escribe tu predicción, ejecuta la prueba y compara con tus apuntes.", "Revisa el dossier y pulsa Corregir control después de responder las cinco preguntas. Necesitas cuatro aciertos. Si fallas, lee las explicaciones y vuelve a intentarlo."],
+      deliverable:"Dossier en el cuaderno con diez casos, dos informes y una repetición independiente. El control se corrige aparte.",
+      worksheet:["Casos / prioridad / estado / ubicación", "Totales en Referencia", "Informe 1 y 2 / confirmaciones", "Repetición / predicción / evidencia / conclusión"],
+      review:"¿Los estados suman diez? ¿Se pueden localizar los dos informes y la evidencia de tu repetición?",
       hint:'No confundas los resultados de una prueba de práctica con defectos de una empresa real.'
     }
   ],

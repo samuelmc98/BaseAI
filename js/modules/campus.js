@@ -200,6 +200,9 @@ window.BaseIA.Campus = (() => {
       notes.oninput=()=>{record.notes[id]=notes.value;save();};
     }
   }
+  function worksheet(){
+    return detailed()?.lessons[day]?.worksheet?.map(label=>label+': …').join('\n')||'';
+  }
   function lesson(){
     const [topic,theory,practice]=current().row;
     const m=current().m, module=plan[m], detail=detailed(), unit=detail?.lessons[day], guide=BaseIA.guias?.[week];
@@ -229,8 +232,8 @@ window.BaseIA.Campus = (() => {
           <section class="lesson-block exercise"><h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol></section>
           <details class="hint"><summary>Pista para cuando te atasques</summary><p>${h(unit.hint)}</p></details>
           ${unit.answer?`<details class="hint"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer)}</p></details>`:''}
-          ${(week>=4&&week<=7)?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
-            ${[99,100,101,102].map(n=>`<label>${n} letras<input type="text" readonly style="display:block;width:100%;min-width:0;font:inherit;color:inherit;background:transparent" value="${'x'.repeat(n)}"></label>`).join('')}</details>`:''}
+          ${((week>=4&&week<=7)||(week===0&&[1,2,3,5].includes(day)))?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
+            ${(week===0?[100,101]:[99,100,101,102]).map(n=>`<label>${n} letras<input type="text" readonly style="display:block;width:100%;min-width:0;font:inherit;color:inherit;background:transparent" value="${'x'.repeat(n)}"></label>`).join('')}</details>`:''}
           <section class="lesson-block delivery"><h3>Entregable</h3><p>${h(unit.deliverable)}</p></section>
           <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio ↗','class="primary" target="_blank" rel="noopener noreferrer"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
           <p class="muted">Proyecto semanal: ${h(detail.project)}</p>
@@ -243,6 +246,15 @@ window.BaseIA.Campus = (() => {
           <p>${link(resources[m][1],resources[m][0],'target="_blank" rel="noopener noreferrer"')}</p>
         `}
         <section class="lesson-block journal"><p role="status" data-save-state>${storageMessage()}</p>
+        ${unit?.worksheet?`
+          <h3>Prepara tu entrega</h3>
+          ${day?`<details class="hint"><summary>Consultar mis apuntes anteriores</summary>
+            ${detail.lessons.slice(0,day).map((prior,i)=>`<details><summary>Día ${i+1} · ${h(prior.title)}</summary><pre style="white-space:pre-wrap">${h(record.notes[week*6+i]||'Sin apuntes')}</pre></details>`).join('')}
+          </details>`:''}
+          <p>Escribe aquí al volver del laboratorio. Puedes usar la plantilla o tu propio formato. Sustituye los puntos por tus respuestas.</p>
+          ${button('Insertar plantilla','worksheet','secondary')}
+          <p role="status" data-sheet-message></p>
+          <p><strong>Antes de completar</strong> · ${h(unit.review)}</p>`:''}
         <label class="notes-label" for="campus-notes">Cuaderno de la sesión</label>
         <textarea id="campus-notes" maxlength="20000" rows="6" data-notes placeholder="Qué he aprendido, código, resultados, evidencias y dudas…"></textarea>
         <p class="muted">Guarda tus resultados en el cuaderno. La nota de práctica es autoevaluada; el control corrige conocimientos.</p>
@@ -326,7 +338,23 @@ window.BaseIA.Campus = (() => {
       else return;
       lastQuiz=null;draw();scrollContent();return;
     }
+    if(name==='worksheet'&&view==='lesson'&&worksheet()){
+      const notes=root.querySelector('[data-notes]');
+      if(notes.value.trim()){
+        root.querySelector('[data-sheet-message]').textContent='Tu cuaderno ya tiene contenido. Se conserva tal cual.';
+        return;
+      }
+      notes.value=worksheet();
+      notes.oninput();
+      notes.focus();
+      return;
+    }
     if(name==='complete'&&view==='lesson'){
+      const sheet=worksheet(), draft=record.notes[week*6+day]||'';
+      if(sheet && draft.trim() && sheet.split('\n').some(line=>draft.split('\n').some(row=>row.trim()===line))){
+        root.querySelector('[data-message]').textContent='Sustituye los puntos de la plantilla por tus respuestas antes de continuar.';
+        return;
+      }
       const error=state.complete(record,week,day);
       if(error){root.querySelector('[data-message]').textContent=error;return;}
       save();
