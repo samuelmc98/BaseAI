@@ -415,10 +415,15 @@ window.BaseIA.Campus = (() => {
         root.querySelector('[data-message]').textContent='Ejecuta los casos, comprueba los veredictos y guarda el informe de esta práctica antes de completar la sesión.';
         return;
       }
+      const sessionId=week*6+day, alreadyDone=record.done[sessionId];
       const error=state.complete(record,week,day);
       if(error){root.querySelector('[data-message]').textContent=error;const exam=root.querySelector('[data-exam]');if(exam&&record.notes[week*6+day]?.trim()&&!(record.grades[week]>=80)){exam.open=true;exam.scrollIntoView?.({block:'start'});}return;}
       save();
-      if(saveError||readFailed){root.querySelector('[data-message]').textContent=storageMessage();return;}
+      if(saveError||readFailed){
+        if(!alreadyDone)delete record.done[sessionId];
+        root.querySelector('[data-message]').textContent=storageMessage();
+        return;
+      }
       if(day<5)day++;
       else{
         const following=published[published.indexOf(week)+1];

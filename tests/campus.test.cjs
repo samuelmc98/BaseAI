@@ -160,6 +160,15 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   click('complete');assert.match(elements['[data-message]'].textContent,/guarda el informe/);
   const delivery=['prueba','TC-1.1 · ejemplo','TC-1.2 · ejemplo',...env.BaseIA.enero[0].lessons[0].report.map(x=>x+' · motivo')].join('\n');
   notes.value=delivery;notes.oninput();
+  const normalWrite=env.localStorage.setItem;
+  env.localStorage.setItem=()=>{throw Error('quota');};
+  click('complete');
+  assert.match(elements['[data-message]'].textContent,/No se pudo guardar/);
+  click('resume');
+  assert.match(fakeRoot.innerHTML,/Día 1\/6/);
+  assert.equal(notes.value,delivery);
+  assert.equal(JSON.parse(storage['campus2027:local']).done[0],undefined);
+  env.localStorage.setItem=normalWrite;
   click('complete');assert.ok(fakeRoot.innerHTML.includes(delivery));assert.match(fakeRoot.innerHTML,/Casos positivos/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],delivery);
   assert.doesNotMatch(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);
