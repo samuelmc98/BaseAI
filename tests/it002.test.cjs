@@ -18,7 +18,7 @@ function tab(storage){
     localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v}};
   env.window=env;
   vm.createContext(env);
-  for(const file of ['data/campus','data/campus-enero','data/campus-guias','data/practicas','modules/taller','modules/campus-state','modules/campus']){
+  for(const file of ['data/campus','data/campus-enero','data/campus-guias','data/lecturas','data/practicas','modules/taller','modules/campus-state','modules/campus']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+file+'.js'),'utf8'),env);
   }
   env.BaseIA.Campus.render();

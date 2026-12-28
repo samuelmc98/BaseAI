@@ -9,7 +9,7 @@ function environment(){
   env.window=env;
   env.BaseIA={};
   vm.createContext(env);
-  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js']){
+  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js']){
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),env,{filename:name});
   }
   return env.BaseIA;
@@ -94,8 +94,8 @@ test('Static HTML loads modules in dependency order and declarations exist',()=>
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
-  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
-  assert.deepEqual(scripts.slice(-8),tail);
+  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
+  assert.deepEqual(scripts.slice(-9),tail);
   assert.ok(html.includes('id="view-inicio"'));
 });
 test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',async()=>{
@@ -110,7 +110,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   const fakeRoot={classList:{toggle:(name,value)=>themes.push(value)},innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
   const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
-  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/class="hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
@@ -119,6 +119,14 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.equal(storage['campus2027:local'],undefined);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
   assert.doesNotMatch(fakeRoot.innerHTML,/Prepara tu entrega|El progreso se guardará|Laboratorios adicionales/);
+  assert.match(fakeRoot.innerHTML,/aseguramiento de la calidad/);
+  assert.match(fakeRoot.innerHTML,/Completar y pasar a la clase 2/);
+  assert.match(fakeRoot.innerHTML,/Siguiente clase · Día 2/);
+  click('next');
+  assert.match(fakeRoot.innerHTML,/Casos positivos/);
+  assert.equal(storage['campus2027:local'],undefined);
+  click('previous');
+  assert.match(fakeRoot.innerHTML,/Qué hace un QA/);
   const panes=['learn','lab','review'].map(pane=>({dataset:{pane},hidden:pane!=='learn'}));
   fakeRoot.querySelectorAll=sel=>sel==='[data-pane]'?panes:[];
   notes.value='borrador';
@@ -455,4 +463,13 @@ test('Week 1 accepts high valid totals and requires a report for the active sess
  assert.equal(t.qaCase(5,0,50000,3).expected,12750000);
  assert.equal(t.qaCase(5,0,100000,4).pass,true);
  assert.equal(t.delivered(0,'x'),false);
+});
+test('Each available class has its own explanatory reading and worked example',()=>{
+  const {lecturas}=environment();
+  assert.equal(lecturas.length,48);
+  for(const [question,concept,reason,example] of lecturas){
+    assert.match(question,/^¿.+\?$/);
+    for(const text of [concept,reason,example])assert.ok(text.length>65,text);
+  }
+  for(const k of [0,1,2,3])assert.equal(new Set(lecturas.map(r=>r[k])).size,48);
 });

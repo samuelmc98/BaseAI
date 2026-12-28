@@ -167,12 +167,16 @@ window.BaseIA.Campus = (() => {
   }
   function switchPane(to,move=true){
     if(view!=='lesson'||!['learn','lab','review'].includes(to))return;
+    const nextButton=root.querySelector('.next-class');
+    if(nextButton)nextButton.hidden=false;
     if(to==='review'){
       const box=root.querySelector('[data-review-summary]');
       const note=record.notes[week*6+day]||'';
       const saved=week===0?BaseIA.Taller.delivered(day,note):!!note.trim();
       const complete=root.querySelector('[data-action="complete"]');
-      if(complete)complete.hidden=!saved&&!record.done[week*6+day];
+      const ready=saved||record.done[week*6+day];
+      if(complete)complete.hidden=!ready;
+      if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
       if(box)box.innerHTML=(saved||record.done[week*6+day]?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Falta guardar el informe en la práctica.':'Añade tu trabajo al cuaderno desde la práctica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
@@ -203,7 +207,7 @@ window.BaseIA.Campus = (() => {
         <img class="summit" src="assets/ruta.webp" width="960" height="640" fetchpriority="high" alt="">
 
       </div>
-      <p class="save-warning" role="alert" data-storage>${h(storageMessage())}</p>
+      <p class="save-warning" role="alert" tabindex="-1" data-storage>${h(storageMessage())}</p>
       <div class="road">${journey(stats)}${button('Ver progreso','view:record','secondary')}</div>`;
       return;
     }
@@ -212,7 +216,7 @@ window.BaseIA.Campus = (() => {
         ${[['lesson','Aula'],['plan','Programa'],['record','Progreso']].map(([key,title])=>button(title,'view:'+key,'',view===key?'aria-current="page"':'')).join('')}
         ${button(slate?'Claro':'Oscuro','theme','theme-switch','aria-label="Tema oscuro" aria-pressed="'+slate+'"')}
       </nav>
-      <p class="save-warning" role="alert" data-storage>${h(storageMessage())}</p>
+      <p class="save-warning" role="alert" tabindex="-1" data-storage>${h(storageMessage())}</p>
       ${view!=='lesson'?`<div class="back-class">${button(next.allDone?'Repasar clases':'Continuar · Semana '+(next.week+1)+' / Día '+(next.day+1),'resume','primary')}</div>`:''}
       <div class="desk ${view==='lesson'?'classroom':''}">
         ${view==='lesson'?`<aside class="week-index">
@@ -243,9 +247,24 @@ window.BaseIA.Campus = (() => {
   function worksheet(){
     return detailed()?.lessons[day]?.worksheet?.map(label=>label+': …').join('\n')||'';
   }
+  function followingClass(){
+    const w=day<5?week:published[published.indexOf(week)+1];
+    if(w===undefined)return null;
+    const d=(day+1)%6;
+    return {w,d,title:detailed(w).lessons[d].title.split(' · ')[0]};
+  }
+  function advance(){
+    const next=followingClass();
+    if(!next)view='plan';
+    else {week=next.w;day=next.d;}
+    lastQuiz=null;draw();scrollContent();
+  }
   function lesson(){
     const detail=detailed(),unit=detail.lessons[day],id=week*6+day;
     const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||''):!!record.notes[id]?.trim();
+    const [question,concept,reason,example]=BaseIA.lecturas[id];
+    const next=followingClass();
+    const destination=next?(next.w===week?'clase '+(next.d+1):'semana '+(next.w+1)):'programa';
     const [main,...sub]=unit.title.split(' · ');
     const earlier=day?`<details class="fold"><summary>Consultar días anteriores</summary>${detail.lessons.slice(0,day).map((prior,i)=>`<details><summary>Día ${i+1} · ${h(prior.title)}</summary><pre>${h(record.notes[week*6+i]||'Sin apuntes')}</pre></details>`).join('')}</details>`:'';
     return `
@@ -257,18 +276,19 @@ window.BaseIA.Campus = (() => {
       </header>
       <nav class="flow-steps" aria-label="Secciones de la clase">${[['learn','Aprende'],['lab','Practica'],['review','Revisa']].map(([key,label],i)=>button(label,'pane:'+key,'','aria-pressed="'+(i===0)+'"')).join('')}</nav>
       <section data-pane="learn">
-        <div class="focus-box"><small>EL ENCARGO</small><p>${h(week===0?unit.objectives[0]:unit.tasks[0])}</p></div>
-        <h2>${week===0?'Cómo abordarlo':'Idea clave'}</h2>
-        ${unit.theory.slice(0,week===0?2:1).map(t=>'<p>'+h(t)+'</p>').join('')}
-        <div class="flow-example"><b>Ejemplo</b> ${h(unit.example)}</div>
-        <div class="flow-actions">${button(saved?'Revisar mi trabajo →':'Ir a la práctica →',saved?'pane:review':'pane:lab','primary')}</div>
-        <details class="fold"><summary>Objetivo y material de apoyo</summary><p>${h(unit.objectives[1])}</p>
-        ${week?unit.theory.slice(1).map(t=>'<p>'+h(t)+'</p>').join(''):''}
-        <p>${h(detail.project)}</p>${link(detail.resource[1],detail.resource[0]+' ↗','target="_blank" rel="noopener noreferrer"')}</details>
+        <div class="reading">
+          <h2>${h(question)}</h2>
+          <p>${h(concept)}</p><p>${h(reason)}</p>
+          <aside class="worked"><h3>Ejemplo explicado</h3><p>${h(example)}</p></aside>
+          <details class="fold"><summary>Profundizar en el tema</summary>
+          ${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}
+          ${link(detail.resource[1],detail.resource[0]+' ↗','target="_blank" rel="noopener noreferrer"')}</details>
+        </div>
+        <div class="flow-actions">${button('Ir a la práctica →','pane:lab','primary')}${saved?button('Revisar mi trabajo','pane:review','secondary'):''}</div>
       </section>
       <section data-pane="lab" hidden>
         <div class="lab-brief"><p>${h(unit.tasks[0])}</p>
-        <details class="fold"><summary>Pasos y pista</summary><ol>${unit.tasks.slice(1).map(t=>'<li>'+h(t)+'</li>').join('')}</ol><p>${h(unit.hint)}</p></details></div>
+        <details class="fold"><summary>Pasos y pista</summary><ol>${unit.tasks.slice(1).map(t=>'<li>'+h(t)+'</li>').join('')}</ol><p>${h(unit.hint)}</p><p><strong>Ejemplo de la actividad</strong> ${h(unit.example)}</p></details></div>
         ${earlier}
         ${BaseIA.Taller.html(week,day,h)}
         <details class="fold notes-fold" data-notebook><summary><span data-note-label>${record.notes[id]?'Ver mis apuntes':'Añadir apuntes'}</span> <small data-note-status></small></summary>
@@ -284,8 +304,12 @@ window.BaseIA.Campus = (() => {
         <details class="fold"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer||unit.hint)}</p><p>${h(unit.review)}</p></details>
         ${day===5?`<details class="fold" data-exam ${lastQuiz?'open':''}><summary>Control semanal · ${record.grades[week]>=80?'Aprobado':'Mínimo 80 %'}</summary>${quizView()}</details>${button('Descargar dossier semanal','dossier','secondary')}`:''}
         <p data-message role="alert" tabindex="-1"></p>
-        <div class="flow-actions">${button('Volver a practicar','pane:lab','secondary')}${button(record.done[id]?'Continuar →':day===5?'Terminar semana':'Completar clase →','complete','primary')}</div>
+        <div class="flow-actions">${button('Volver a practicar','pane:lab','secondary')}${button(!next?(record.done[id]?'Ver programa':'Completar y ver programa'):record.done[id]?'Ir a la '+destination+' →':'Completar y pasar a la '+destination+' →','complete','primary')}</div>
       </section>
+      <nav class="lesson-pager" aria-label="Navegar entre clases">
+        ${id?button('← Anterior','previous','secondary'):''}
+        ${next?`<button type="button" class="secondary next-class" data-action="next"><strong>Siguiente clase · ${next.w===week?"Día "+(next.d+1):"Semana "+(next.w+1)} →</strong><span>${h(next.title)}</span></button>`:button('Volver al programa','view:plan','secondary')}
+      </nav>
     </div>`;
   }
   function quizView(){
@@ -327,13 +351,13 @@ window.BaseIA.Campus = (() => {
   function audit(a=answers()){
     const n=a.length, score=a.filter((v,i)=>v===(checks[i][2]!==checks[i][3])).length;
     const item=checks[n];
-    return `<section class="course-card" data-audit data-progress="${a.map(Number).join('')}" tabindex="-1" aria-label="Integridad de datos">
+    return `<section class="audit-panel" data-audit data-progress="${a.map(Number).join('')}" tabindex="-1" aria-label="Integridad de datos">
       <h3>HTTP 400 · ¿Se conservaron los datos?</h3>
       <p>La API rechaza cada solicitud con un 400. El contrato exige que ningún campo cambie. Compara el registro inicial con una consulta posterior.</p>
       <p role="status">${n} de 6 resueltos · ${score} aciertos · Objetivo 5/6</p>
       ${item?`<h4>Caso ${n+1} · ${item[0]}</h4><p>${item[1]} → HTTP 400</p>
-        <p><strong>Antes</strong> · ${item[2]}<br><strong>Después</strong> · ${item[3]}</p>
-        ${button('Se conservan','audit:same','secondary')} ${button('Hay un cambio','audit:changed','primary')}`
+        <div class="audit-pair"><p><strong>Antes</strong>${item[2]}</p><p><strong>Después</strong>${item[3]}</p></div>
+        <div class="audit-actions">${button('Se conservan','audit:same','secondary')} ${button('Hay un cambio','audit:changed','primary')}</div>`
         :`<h4>${score>=5?'Práctica superada':'Repasa los casos y vuelve a intentarlo'}</h4>
         ${button('Repetir práctica','audit:reset','secondary')}`}
       <p data-audit-error role="alert"></p>
@@ -344,8 +368,12 @@ window.BaseIA.Campus = (() => {
   }
   function planView(){
     return `<header class="lesson-banner"><p>Plan académico · 2027</p><h2>Programa de estudios</h2><p>Dos especialidades conectadas: QA Automation e ingeniería de IA.</p></header>
-    <details class="fold"><summary>Laboratorios adicionales</summary><nav class="lablinks">${['qa','js','web','ai'].map((key,i)=>link('labs/index.html?area='+key,['QA','JavaScript','Web','IA'][i],'target="_blank" rel="noopener"')).join('')}</nav></details>
-    <details class="fold" data-http><summary>Práctica · HTTP 400 e integridad de datos</summary>${audit()}</details>
+    <div class="resources">
+      <details class="resource"><summary><span>Laboratorios adicionales<small>Explora cuatro entornos de práctica</small></span></summary>
+        <nav class="lab-grid" aria-label="Laboratorios adicionales">${['qa','js','web','ai'].map((key,i)=>`<a href="labs/index.html?area=${key}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${labIcons[i]}</svg>${['QA','JavaScript','Web','IA'][i]} ↗</a>`).join('')}</nav>
+      </details>
+      <details class="resource" data-http><summary><span>Práctica · HTTP 400 e integridad de datos<small>6 casos · Compara los registros antes y después</small></span></summary>${audit()}</details>
+    </div>
     <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<details class="course-card" ${m===current().m?'open':''}><summary>${moduleLabel(m,name)}</summary>
       <div class="course-heading">${readyCount[m]?'<span>'+coursePercent(m)+'%</span>':''}</div>
       <p><strong>Proyecto:</strong> ${h(project)}</p>
@@ -478,6 +506,11 @@ window.BaseIA.Campus = (() => {
       return;
     }
     if(name==='tutor'){BaseIA.Tutor.toggle(true);return;}
+    if(name==='next'&&view==='lesson'){
+      if(saveError||readFailed){root.querySelector('[data-storage]')?.focus?.();return;}
+      if(followingClass())advance();
+      return;
+    }
     if(name==='previous'&&view==='lesson'){
       if(day>0)day--;
       else if(week!==published[0]){week=published[published.indexOf(week)-1];day=5;}
@@ -514,14 +547,7 @@ window.BaseIA.Campus = (() => {
         root.querySelector('[data-message]').textContent=storageMessage();
         return;
       }
-      if(day<5)day++;
-      else{
-        const following=published[published.indexOf(week)+1];
-        if(following===undefined)view='plan';
-        else week=following;
-        day=0;
-      }
-      lastQuiz=null;draw();scrollContent();return;
+      advance();return;
     }
     if(name==='export'){
       const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'});
