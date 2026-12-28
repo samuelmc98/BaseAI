@@ -302,7 +302,7 @@ window.BaseIA.Campus = (() => {
   function audit(a=answers()){
     const n=a.length, score=a.filter((v,i)=>v===(checks[i][2]!==checks[i][3])).length;
     const item=checks[n];
-    return `<section class="course-card" data-audit tabindex="-1" aria-label="Integridad de datos">
+    return `<section class="course-card" data-audit data-progress="${a.map(Number).join('')}" tabindex="-1" aria-label="Integridad de datos">
       <h3>HTTP 400 · ¿Se conservaron los datos?</h3>
       <p>La API rechaza cada solicitud con un 400. El contrato exige que ningún campo cambie. Compara el registro inicial con una consulta posterior.</p>
       <p role="status">${n} de 6 resueltos · ${score} aciertos · Objetivo 5/6</p>
@@ -353,6 +353,13 @@ window.BaseIA.Campus = (() => {
       const panel=root.querySelector('[data-audit]');
       if(arg!=='open'){
         const a=answers();
+        if(panel.dataset.progress!==a.map(Number).join('')){
+          panel.outerHTML=audit(a);
+          const fresh=root.querySelector('[data-audit]');
+          fresh.querySelector('[data-audit-error]').textContent='La práctica cambió en otra pestaña. Revisa el caso actual. No se registró tu acción.';
+          fresh.focus();
+          return;
+        }
         if(arg==='reset')a.length=0;
         else if(a.length<checks.length)a.push(arg==='changed');
         try{
