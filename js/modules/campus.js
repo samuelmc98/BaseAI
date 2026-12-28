@@ -269,14 +269,50 @@ window.BaseIA.Campus = (() => {
        <p data-quiz-message role="status">${lastQuiz?lastQuiz.grade+' % · '+(lastQuiz.grade>=state.PASS?'Control superado.':'Repasa y vuelve a intentarlo.'):''}</p>
       </form></section>`;
   }
+  // IT-002 · BR-006. Casos y textos originales. Solo consulta metodológica
+  // (28/12/2026): https://fullstackopen.com/en/part4/testing_the_backend/
+  const checks=[
+    ['Plazas','Reservar −2 plazas','Libres: 8','Libres: 10','La resta de una cantidad negativa aumentó las plazas. El rechazo debía dejar 8.'],
+    ['Etiqueta','Guardar un título vacío','Título: Norte','Título: Norte','Se conservó el título original. El campo vacío no se guardó.'],
+    ['Borrador','Cambiar a una fecha imposible','Versión: 3','Versión: 4','Aunque la fecha no aparezca, la versión avanzó. También hay que revisar los metadatos.'],
+    ['Equipo','Añadir un alias duplicado','Ana y Leo','Ana y Leo','Siguen las mismas dos personas y no hay duplicados.'],
+    ['Saldo','Canjear 90 puntos sin saldo suficiente','Puntos: 40','Puntos: 40','No hubo descuento parcial. Los 40 puntos siguen disponibles.'],
+    ['Turnos','Asignar un turno sin hora','A: Luz · B: Sol','A: Luz · B: Luz','Hay dos turnos en ambos casos, pero B cambió de persona. Contar filas no basta.']
+  ];
+  function auditKey(){return localKey()+':it002:v1';}
+  function answers(){
+    try{
+      const a=JSON.parse(localStorage.getItem(auditKey()));
+      if(Array.isArray(a)&&a.length<=checks.length&&a.every(v=>typeof v==='boolean'))return a;
+    }catch{}
+    return [];
+  }
+  function audit(a=answers()){
+    const n=a.length, score=a.filter((v,i)=>v===(checks[i][2]!==checks[i][3])).length;
+    const item=checks[n];
+    return `<section class="course-card" data-audit tabindex="-1" aria-label="Integridad de datos">
+      <h3>HTTP 400 · ¿Se conservaron los datos?</h3>
+      <p>La API rechaza cada solicitud con un 400. El contrato exige que ningún campo cambie. Compara el registro inicial con una consulta posterior.</p>
+      <p role="status">${n} de 6 resueltos · ${score} aciertos · Objetivo 5/6</p>
+      ${item?`<h4>Caso ${n+1} · ${item[0]}</h4><p>${item[1]} → HTTP 400</p>
+        <p><strong>Antes</strong> · ${item[2]}<br><strong>Después</strong> · ${item[3]}</p>
+        ${button('Se conservan','audit:same','secondary')} ${button('Hay un cambio','audit:changed','primary')}`
+        :`<h4>${score>=5?'Práctica superada':'Repasa los casos y vuelve a intentarlo'}</h4>
+        ${button('Repetir práctica','audit:reset','secondary')}`}
+      <p data-audit-error role="alert"></p>
+      ${a.map((v,i)=>{const [title,,before,after,why]=checks[i];
+        return `<p><strong>${i+1} · ${title} · ${v===(before!==after)?'Correcto':'Revisa'}</strong><br>${why}</p>`;
+      }).reverse().join('')}
+    </section>`;
+  }
   function planView(){
     return `<header class="lesson-banner"><p>Plan académico · 2027</p><h2>Programa de estudios</h2><p>Dos especialidades conectadas: QA Automation e ingeniería de IA.</p></header>
-    <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<section class="course-card">
+    <div class="campus-work schedule-list">${audit()}${plan.map(([name,project,rows],m)=>`<section class="course-card">
       <div class="course-heading"><h3>${moduleLabel(m,name)}</h3>${readyCount[m]?'<span>'+coursePercent(m)+'%</span>':''}</div>
       <p><strong>Proyecto:</strong> ${h(project)}</p>
       <p class="muted">${readyCount[m]?readyCount[m]*6+' clases completas · '+readyCount[m]*5+' preguntas de control':'Las clases de este bloque todavía no están disponibles.'}</p>
       <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
-      <ul>${rows.map((_,i)=>`<li>${weekButton(moduleStart(m)+i)}</li>`).join('')}</ul>
+      <ul>${rows.map((_,i)=>`<li>${weekButton(moduleStart(m)+i)}${[11,12].includes(moduleStart(m)+i)?button('Practicar HTTP 400','audit:open','secondary'):''}</li>`).join('')}</ul>
     </section>`).join('')}</div>`;
   }
   function recordView(){
@@ -301,6 +337,26 @@ window.BaseIA.Campus = (() => {
     const action=e.target.closest('button[data-action]')?.dataset.action;
     if(!action)return;
     const [name,arg]=action.split(':');
+    if(name==='audit'&&view==='plan'){
+      const panel=root.querySelector('[data-audit]');
+      if(arg!=='open'){
+        const a=answers();
+        if(arg==='reset')a.length=0;
+        else if(a.length<checks.length)a.push(arg==='changed');
+        try{
+          if(storageKey!==localKey())throw new Error();
+          localStorage.setItem(auditKey(),JSON.stringify(a));
+        }catch{
+          panel.querySelector('[data-audit-error]').textContent='No se pudo guardar. Comprueba el almacenamiento y vuelve a abrir el campus.';
+          return;
+        }
+        panel.outerHTML=audit(a);
+      }
+      const target=root.querySelector('[data-audit]');
+      target.focus();
+      target.scrollIntoView({block:'start'});
+      return;
+    }
     if(name==='theme'){
       slate=!slate;
       root.classList.toggle('slate',slate);
