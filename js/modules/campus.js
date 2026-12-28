@@ -296,7 +296,7 @@ window.BaseIA.Campus = (() => {
           <label for="campus-notes">Cuaderno personal</label>
           <textarea id="campus-notes" maxlength="20000" rows="5" data-notes placeholder="Resultados, dudas o ideas para repasar"></textarea>
         </details>
-        <div class="flow-actions">${button('Pedir ayuda','tutor','secondary')}${week===0?'':button('Ir al repaso →','pane:review','primary')}</div>
+        ${BaseIA.STATIC_HOST&&week===0?'':`<div class="flow-actions">${BaseIA.STATIC_HOST?'':button('Pedir ayuda','tutor','secondary')}${week===0?'':button('Ir al repaso →','pane:review','primary')}</div>`}
       </section>
       <section data-pane="review" hidden>
         <div data-review-summary></div>
@@ -505,7 +505,7 @@ window.BaseIA.Campus = (() => {
       scrollContent();
       return;
     }
-    if(name==='tutor'){BaseIA.Tutor.toggle(true);return;}
+    if(name==='tutor'&&!BaseIA.STATIC_HOST){BaseIA.Tutor.toggle(true);return;}
     if(name==='next'&&view==='lesson'){
       if(saveError||readFailed){root.querySelector('[data-storage]')?.focus?.();return;}
       if(followingClass())advance();

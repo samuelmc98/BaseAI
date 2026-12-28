@@ -10,7 +10,9 @@ window.BaseIA.Tutor = {
   },
 
   toggle(open) {
+    if (window.BaseIA.STATIC_HOST) return;
     const drawer = document.getElementById('tutor-drawer');
+    drawer.hidden = !open;
     drawer.classList.toggle('translate-x-full', !open);
     if (open) {
       this.renderModes();

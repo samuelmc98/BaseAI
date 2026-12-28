@@ -61,3 +61,19 @@ test('Navigation exposes only the four active sections on desktop and mobile',()
   assert.deepEqual([...html.matchAll(/id="view-([^"]+)"/g)].map(m=>m[1]),views);
   assert.doesNotMatch(html,/radar|career/i);
 });
+
+test('Pages hides tutor controls before startup and ignores attempts to open the drawer',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  for(const id of ['tutor-launch','tutor-drawer']){
+    assert.ok(html.includes('id="'+id+'" data-tutor-ui hidden'));
+  }
+  const e=env('samuelmc98.github.io');
+  const drawer=e.document.getElementById('tutor-drawer');
+  drawer.hidden=true;
+  e.BaseIA.Tutor.toggle(true);
+  assert.equal(drawer.hidden,true);
+  vm.runInContext(fs.readFileSync('js/modules/academia.js','utf8'),e);
+  e.BaseIA.Academia.openTutorWithPrompt('Profesor','prueba');
+  assert.equal(drawer.hidden,true);
+  assert.equal(e.document.getElementById('tutor-input').value,'');
+});

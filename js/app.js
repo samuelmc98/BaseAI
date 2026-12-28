@@ -12,9 +12,10 @@ window.BaseIA.App = {
     this.updatePlanAndAds();
     if (BaseIA.STATIC_HOST) {
       document.body.classList.add('static-campus');
-      document.getElementById('tutor-architecture').textContent = 'Modo guía · sin servidor';
-      document.getElementById('tutor-submit').textContent = 'Preparar';
-    } else if (window.BaseIA.Auth) window.BaseIA.Auth.updateHeaderButton();
+    } else {
+      document.getElementById('tutor-launch').hidden = false;
+      if (window.BaseIA.Auth) window.BaseIA.Auth.updateHeaderButton();
+    }
 
     if (window.BaseIA.Store.getAuthToken() && state.user) {
       await window.BaseIA.Store.syncFromBackend();

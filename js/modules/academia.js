@@ -122,7 +122,7 @@ window.BaseIA.Academia = {
         <span class="text-slate-300">→</span>
         <button onclick="BaseIA.Academia.scrollToStep('step-laboratorio')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">3. Laboratorio (${exPassedCount}/${mod.exercises.length})</button>
         <span class="text-slate-300">→</span>
-        <button onclick="BaseIA.Academia.scrollToStep('step-evaluacion')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">4. Profesor / Puntuar ${score !== undefined ? `(${score}%)` : ''}</button>
+        <button onclick="BaseIA.Academia.scrollToStep('step-evaluacion')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">4. ${BaseIA.STATIC_HOST ? 'Puntuar' : 'Profesor / Puntuar'} ${score !== undefined ? `(${score}%)` : ''}</button>
       </div>
 
       <div class="space-y-10">
@@ -224,7 +224,8 @@ window.BaseIA.Academia = {
 
         <!-- PASO 4: PROFESOR / PUNTUAR / RESOLVER -->
         <section id="step-evaluacion" class="scroll-mt-24 pt-6 border-t border-slate-200">
-          <h4 class="font-mono text-xs uppercase tracking-wider text-blue-600 font-bold mb-4">Paso 4 · Profesor, Puntuación y Resolución</h4>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-blue-600 font-bold mb-4">Paso 4 · ${BaseIA.STATIC_HOST ? 'Puntuación y resolución' : 'Profesor, Puntuación y Resolución'}</h4>
+          ${BaseIA.STATIC_HOST ? '' : `
           <div class="bg-slate-950 text-slate-100 rounded-xl p-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div class="font-mono text-[11px] uppercase text-blue-400 font-semibold">Asistencia del Profesor IA</div>
@@ -235,7 +236,7 @@ window.BaseIA.Academia = {
               <button onclick="BaseIA.Academia.openTutorWithPrompt('Revisor', 'Revisa mi solución del laboratorio en ${mod.title} y dime qué mejorar sin darme la respuesta directa.')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">Revisar mi código</button>
               <button onclick="BaseIA.Academia.openTutorWithPrompt('Examinador', 'Hazme 2 preguntas técnicas de entrevista sobre ${mod.title} y puntúa mis respuestas.')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">Examinarme</button>
             </div>
-          </div>
+          </div>`}
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
@@ -335,6 +336,7 @@ finally:
   },
 
   openTutorWithPrompt(mode, promptText) {
+    if (BaseIA.STATIC_HOST) return;
     window.BaseIA.Tutor.setMode(mode);
     window.BaseIA.Tutor.toggle(true);
     const input = document.getElementById('tutor-input');
