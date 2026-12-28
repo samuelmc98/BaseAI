@@ -40,9 +40,9 @@ window.BaseIA.Campus = (() => {
   function validatedCopy(raw){
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
-    for(const field of ['notes','done','grades','attempts','archive']){
+    for(const field of ['notes','done','grades','attempts','archive','retos']){
       const section=raw[field];
-      if(section===undefined && ['attempts','archive'].includes(field))continue;
+      if(section===undefined && ['attempts','archive','retos'].includes(field))continue;
       if(!section || typeof section!=='object' || Array.isArray(section) ||
         Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
         throw new Error('La copia contiene datos incompatibles. Conserva el original.');
@@ -142,10 +142,32 @@ window.BaseIA.Campus = (() => {
   }
   let slate=false;
   try { slate=localStorage.getItem('study-theme')==='slate'; } catch {}
+  const projects=BaseIA.Practicas.projects;
+  const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
+  function journey(stats){
+    const pending=Object.keys(record.retos).filter(k=>record.retos[k]==='repasar');
+    const earned=badges(), count=earned.filter(Boolean).length;
+    const weekly=days.filter((_,i)=>record.retos[week*6+i]==='resuelto').length;
+    const next=days.findIndex((_,i)=>record.retos[week*6+i]!=='resuelto');
+    return `<section class="quest" aria-label="Progreso de retos">
+      <div class="qrow"><strong>Nivel ${stats.level} · ${stats.xp} XP</strong><span>${200-stats.xp%200} XP hasta el siguiente nivel</span></div>
+      <progress aria-label="Nivel actual" max="200" value="${stats.xp%200}"></progress>
+      <div class="qrow"><b>${h(projects[week]?.[2])} · ${weekly}/6 retos</b>
+      ${pending.length?button('Repasar errores ('+pending.length+')','retry:'+pending[0],'secondary'):next>=0?button('Reto del día '+(next+1),'retry:'+(week*6+next),'secondary'):'<span>✓ Retos resueltos</span>'}</div>
+      <details><summary>Insignias de proyecto · ${count}/8</summary><p>Cada reto breve suma 20 XP una sola vez. Cada control aprobado suma 100 XP. Gana la insignia al resolver los seis retos, completar las sesiones y aprobar el control. Puedes descansar sin perder puntos. Las entregas abiertas son autoevaluadas.</p>
+      <div class="badges">${projects.map((p,i)=>button((earned[i]?'◆ ':'◇ ')+p[2],'week:'+i,earned[i]?'earned':'secondary')).join('')}</div></details>
+    </section>`;
+  }
+  function checkpoint(unit,id){
+    const [question,opts]=unit.challenge;
+    return `<section class="workshop check" data-check><small>RETO BREVE · ${record.retos[id]==='resuelto'?'✓ RESUELTO':'+20 XP'}</small><h3>${h(question)}</h3>
+      ${opts.map((option,i)=>button(option,'check:'+i,'secondary')).join('')}
+      <p role="status" data-check-message>${record.retos[id]==='repasar'?'Tienes un intento pendiente. Revisa la regla y prueba otra vez.':''}</p></section>`;
+  }
   function draw(){
     root.classList?.toggle('slate',slate);
     const stats=state.stats(record), next=nextLesson();
-    const first=!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
+    const first=!Object.keys(record.retos).length&&!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
     const topic=detailed(next.week)?.lessons[next.day];
     root.innerHTML=`
       <div class="study-intro"><span>Aprende. Practica. Evoluciona.</span>
@@ -167,9 +189,10 @@ window.BaseIA.Campus = (() => {
       <section class="road" aria-label="Sesiones de la semana">
         <div class="spread"><strong>Semana ${week+1} · Día ${day+1} de 6 — ${h(current().row[0])}</strong><small>${stats.sessions}/${stats.totalSessions} sesiones · ${stats.hours} h estimadas</small></div>
         <p class="muted">${published.length} de ${weeks.length} semanas disponibles · 🔒 ${weeks.length-published.length} en preparación</p>
-        <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.exams*100} XP</small></div>
+        <div class="spread"><progress value="${stats.sessions}" max="${stats.totalSessions}" aria-label="Progreso general"></progress><small>${stats.exams}/40 controles · ${stats.xp} XP</small></div>
       </section>
-      <h2 class="labTitle">Laboratorios</h2>
+      ${journey(stats)}
+      <h2 class="labTitle">Laboratorios adicionales</h2>
       <nav class="lablinks" aria-label="Prácticas en línea">${['qa','js','web','ai'].map((key,i)=>
         `<a href="labs/index.html?area=${key}" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${labIcons[i]}</svg>${['QA manual','JavaScript','Web y API','Evaluación IA'][i]}<span aria-hidden="true"></span></a>`).join('')}</nav>
       <details class="awards"><summary>Cómo estudiar y guardar tu progreso</summary>
@@ -178,7 +201,7 @@ window.BaseIA.Campus = (() => {
         ${button('Ir a mi expediente','view:record','secondary')}
         <h3>¿Qué acreditan las insignias?</h3><p>Reflejan tus controles aprobados en esta formación independiente. No son una titulación oficial.</p>
       </details>
-      <details class="awards"><summary>◆ Mis insignias · ${stats.exams} de 40</summary>Obtienes 100 XP y una insignia por cada control superado al 80 % o más. Repetirlo no suma puntos.
+      <details class="awards"><summary>◆ Controles aprobados · ${stats.exams} de 40</summary>Obtienes 100 XP por cada control superado al 80 % o más. Repetirlo no suma puntos.
       ${weeks.map((w,k)=>record.grades[k]>=80?'<p>◆ '+h(w.row[0])+'</p>':'').join('')}</details>
       <nav class="campus-tabs" aria-label="Secciones del campus">
         ${[['lesson','Aula virtual'],['plan','Plan de estudios'],['record','Mi expediente']].map(([key,title])=>button(title,'view:'+key,view===key?'selected':'',view===key?'aria-current="page"':'')).join('')}
@@ -196,6 +219,7 @@ window.BaseIA.Campus = (() => {
       </div>`;
     if(view==='lesson'){
       const id=week*6+day,notes=root.querySelector('[data-notes]');
+      BaseIA.Taller.bind(root,week,day);
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{record.notes[id]=notes.value;save();};
     }
@@ -225,17 +249,17 @@ window.BaseIA.Campus = (() => {
         <nav class="session-tabs" aria-label="Días de la semana">${days.map((d,i)=>`<button type="button" data-action="day:${i}" ${i===day?'class="selected" aria-current="step"':''}><b>Día ${i+1}${record.done[week*6+i]?' ✓':''}</b><span>${d}</span></button>`).join('')}</nav>
         <div class="session-time">30 min teoría · 60 min práctica · 20 min revisión · 10 min apuntes</div>
         ${unit?`
+          ${record.notes[id]&&!record.done[id]?'<p class="muted">Tienes un borrador de esta sesión. '+button('Volver a mi cuaderno','draft','secondary')+'</p>':''}
           <section class="lesson-block goals"><h3>Objetivos de la clase</h3><ul>${unit.objectives.map(t=>'<li>'+h(t)+'</li>').join('')}</ul></section>
           <section class="lesson-block theory"><h3>Teoría</h3>${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}</section>
           <div class="example"><strong>Ejemplo</strong><p>${h(unit.example)}</p>${unit.code?'<pre><code>'+h(unit.code)+'</code></pre>':''}</div>
-          ${week===1&&day===3?'<section class="trace"><strong>Reto · Sigue el bucle a mano</strong><p>El validador acepta notas de 1 a 100 caracteres tras quitar espacios exteriores. Para este ejercicio imagina que acepta por error la cadena vacía. Para los dos casos de arriba, anota en tu cuaderno el valor de obtenido y de fallos después de cada vuelta.</p><details><summary>Comprobar mi razonamiento</summary>Primera vuelta: true frente a false, fallos sube a 1. Segunda: true frente a true, fallos sigue en 1. El contador no vuelve a cero porque se inicia antes del bucle. ¿Cómo cambiaría si movieras la inicialización dentro?</details></section>':''}
           <section class="lesson-block exercise"><h3>Práctica de hoy</h3><ol>${unit.tasks.map(t=>'<li>'+h(t)+'</li>').join('')}</ol></section>
+          ${BaseIA.Taller.html(week,day,h)}
+          ${checkpoint(unit,id)}
           <details class="hint"><summary>Pista para cuando te atasques</summary><p>${h(unit.hint)}</p></details>
           ${unit.answer?`<details class="hint"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer)}</p></details>`:''}
-          ${((week>=4&&week<=7)||(week===0&&[1,2,3,5].includes(day)))?`<details class="hint"><summary>Muestras para el laboratorio</summary><p>Mantén pulsado el texto y selecciona todo para copiar. Usa solo las letras, sin saltos de línea.</p>
-            ${(week===0?[100,101]:[99,100,101,102]).map(n=>`<label>${n} letras<input type="text" readonly style="display:block;width:100%;min-width:0;font:inherit;color:inherit;background:transparent" value="${'x'.repeat(n)}"></label>`).join('')}</details>`:''}
           <section class="lesson-block delivery"><h3>Entregable</h3><p>${h(unit.deliverable)}</p></section>
-          <div class="practice-links">${link('labs/index.html?area='+detail.lab,'Abrir laboratorio ↗','class="primary" target="_blank" rel="noopener noreferrer"')}${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
+          <div class="practice-links">${link(detail.resource[1],detail.resource[0],'target="_blank" rel="noopener noreferrer"')}</div>
           <p class="muted">Proyecto semanal: ${h(detail.project)}</p>
         `:`
           <p class="session-status">Guía semanal · teoría, actividad diaria y control</p>
@@ -251,7 +275,7 @@ window.BaseIA.Campus = (() => {
           ${day?`<details class="hint"><summary>Consultar mis apuntes anteriores</summary>
             ${detail.lessons.slice(0,day).map((prior,i)=>`<details><summary>Día ${i+1} · ${h(prior.title)}</summary><pre style="white-space:pre-wrap">${h(record.notes[week*6+i]||'Sin apuntes')}</pre></details>`).join('')}
           </details>`:''}
-          <p>Escribe aquí al volver del laboratorio. Puedes usar la plantilla o tu propio formato. Sustituye los puntos por tus respuestas.</p>
+          <p>${week===0?"Si guardaste el informe en el ejercicio, ya está aquí. La plantilla es opcional para trabajar a mano.":"Inserta la plantilla antes de copiar evidencias o escribe libremente. Sustituye los puntos por tus respuestas."}</p>
           ${button('Insertar plantilla','worksheet','secondary')}
           <p role="status" data-sheet-message></p>
           <p><strong>Antes de completar</strong> · ${h(unit.review)}</p>`:''}
@@ -259,7 +283,7 @@ window.BaseIA.Campus = (() => {
         <textarea id="campus-notes" maxlength="20000" rows="6" data-notes placeholder="Qué he aprendido, código, resultados, evidencias y dudas…"></textarea>
         <p class="muted">Guarda tus resultados en el cuaderno. La nota de práctica es autoevaluada; el control corrige conocimientos.</p>
         ${button('Consultar al tutor IA','tutor','secondary')}</section>
-          ${day===5?quizView():''}
+          ${day===5?button('Descargar dossier semanal','dossier','secondary')+quizView():''}
         <p data-message role="alert"></p>
         ${day===5&&!available[week+1]?`<p class="muted">${published[published.indexOf(week)+1]===undefined?'Fin de las clases disponibles. Al continuar verás el plan de estudios.':'La siguiente semana disponible es la '+(published[published.indexOf(week)+1]+1)+'. Las intermedias están en preparación.'}</p>`:''}
         <div class="session-footer">
@@ -313,6 +337,30 @@ window.BaseIA.Campus = (() => {
     const action=e.target.closest('button[data-action]')?.dataset.action;
     if(!action)return;
     const [name,arg]=action.split(':');
+    if(name==='retry'&&/^\d+$/.test(arg)&&+arg<48){
+      if(view!=='lesson'||week*6+day!==+arg){week=Math.floor(+arg/6);day=+arg%6;view='lesson';lastQuiz=null;draw();}
+      root.querySelector('[data-check]')?.scrollIntoView?.({block:'center'});return;
+    }
+    if(name==='check'&&view==='lesson'&&/^[012]$/.test(arg)){
+      const id=week*6+day,unit=detailed().lessons[day],ok=+arg===unit.challenge[2];
+      const reward=state.challenge(record,id,ok);
+      save();
+      const feedback=root.querySelector('[data-check-message]');
+      feedback.textContent=ok?(reward?'+20 XP · ':'Correcto · ')+unit.challenge[3]+(badges()[week]?' · Insignia conseguida.':''):'Revisa tu elección. '+unit.hint;
+      const panel=root.querySelector('.quest');
+      if(panel)panel.outerHTML=journey(state.stats(record));
+      const tag=root.querySelector('[data-check] small');
+      if(tag&&ok)tag.textContent='RETO BREVE · ✓ RESUELTO';
+      const total=root.querySelector('.road progress + small');
+      if(total)total.textContent=state.stats(record).exams+'/40 controles · '+state.stats(record).xp+' XP';
+      return;
+    }
+    if(name==='draft'){root.querySelector('[data-notes]')?.focus();return;}
+    if(name==='dossier'){
+      const content=detailed().lessons.map((unit,i)=>'Día '+(i+1)+' · '+unit.title+'\n'+(record.notes[week*6+i]||'Pendiente')).join('\n\n');
+      const url=URL.createObjectURL(new Blob([projects[week][0]+' · Práctica simulada\n\n'+content],{type:'text/plain;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='BaseAI-semana-'+(week+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+    }
     if(name==='theme'){
       slate=!slate;
       root.classList.toggle('slate',slate);

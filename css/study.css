@@ -173,7 +173,7 @@ body>header.sticky .nav-btn.nav-active{background:#49309d!important;color:#fff!i
 #view-inicio{--menu:#e1e6fa;--mint:#d6f4eb;--warm:#fff0d4;--lilac:#ece4ff;--bar:#392878;--offset:65px}
 #view-inicio.slate{--menu:#253048;--mint:#204f4c;--warm:#50412e;--lilac:#423665;--bar:#342665}
 #view-inicio .campus-content{overflow:visible;background:var(--paper);scroll-margin-top:calc(var(--offset) + 10px)}
-#view-inicio .lesson-position{position:sticky;top:var(--offset);z-index:5;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--bar);color:#fff;border-radius:14px 14px 0 0;font-size:15px;line-height:1.4;flex-wrap:wrap}
+#view-inicio .lesson-position{position:static;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--bar);color:#fff;border-radius:14px 14px 0 0;font-size:15px;line-height:1.4;flex-wrap:wrap}
 #view-inicio .lesson-position strong+strong{background:#b4fae7;color:#103e39;border-radius:8px;padding:3px 9px}
 #view-inicio .lesson-position span{margin-left:auto;font-weight:600}
 #view-inicio .lesson-banner{background:linear-gradient(115deg,var(--lilac),var(--hero));border-bottom:1px solid var(--edge);padding:20px 24px}
@@ -208,8 +208,8 @@ body>header.sticky .nav-btn.nav-active{background:#49309d!important;color:#fff!i
 }
 @media(max-width:365px){#view-inicio .lesson-position span{display:none}#view-inicio .session-tabs span{font-size:12px}}
 #view-inicio .lesson-banner h2,#view-inicio .lesson-banner p,#view-inicio .session-time,#view-inicio .campus-work .example strong{color:var(--text)}
-#view-inicio .lesson-position strong+strong{margin-left:8px}
-#view-inicio .lesson-position{column-gap:0}
+#view-inicio .lesson-position strong+strong{margin-left:0}
+#view-inicio .lesson-position{column-gap:10px}
 #view-inicio .session-tabs button{background:var(--tile);color:var(--text);border:1px solid var(--edge);text-align:center}
 #view-inicio .session-tabs button.selected{background:var(--cta);color:white}
 #view-inicio .session-tabs button:hover{border-color:var(--pop)}

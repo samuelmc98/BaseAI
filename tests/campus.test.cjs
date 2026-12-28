@@ -9,7 +9,7 @@ function environment(){
   env.window=env;
   env.BaseIA={};
   vm.createContext(env);
-  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js']){
+  for(const name of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js']){
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),env,{filename:name});
   }
   return env.BaseIA;
@@ -94,8 +94,8 @@ test('Static HTML loads modules in dependency order and declarations exist',()=>
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
-  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
-  assert.deepEqual(scripts.slice(-6),tail);
+  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
+  assert.deepEqual(scripts.slice(-8),tail);
   assert.ok(html.includes('id="view-inicio"'));
 });
 test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',async()=>{
@@ -110,7 +110,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   const fakeRoot={classList:{toggle:(name,value)=>themes.push(value)},innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
   const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
-  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/240/);
   assert.equal(storage['campus2027:local'],undefined);
@@ -118,7 +118,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.match(fakeRoot.innerHTML,/Empezar clase/);
   assert.match(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);assert.match(fakeRoot.innerHTML,/Ver programa/);
   assert.equal((fakeRoot.innerHTML.match(/data-action="day:/g)||[]).length,6);
-  assert.equal((fakeRoot.innerHTML.match(/labs\/index.html\?area=/g)||[]).length,5);
+  assert.equal((fakeRoot.innerHTML.match(/labs\/index.html\?area=/g)||[]).length,4);
   click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
   click('theme');assert.equal(storage['study-theme'],'light');assert.equal(themes.at(-1),false);
   click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
@@ -128,12 +128,24 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
     click('day:'+day);
     assert.match(fakeRoot.innerHTML,/Prepara tu entrega/);
     click('worksheet');
-    assert.equal(notes.value.split('…').length-1,[3,10,8,11,5,4][day]);
+    assert.equal(notes.value.split('…').length-1,4);
     click('complete');
     assert.match(elements['[data-message]'].textContent,/plantilla/);
     notes.value='';notes.oninput();
   }
   click('day:0');
+  elements['[data-check-message]']={};
+  elements['[data-check]']={scrollIntoView(){}};
+  const correct=env.BaseIA.enero[0].lessons[0].challenge[2];
+  click('check:'+((correct+1)%3));
+  assert.equal(JSON.parse(storage['campus2027:local']).retos[0],'repasar');
+  click('day:1');click('retry:0');
+  assert.match(fakeRoot.innerHTML,/Tienes un intento pendiente/);
+  click('check:'+correct);
+  assert.match(elements['[data-check-message]'].textContent,/20 XP/);
+  click('check:'+correct);
+  assert.doesNotMatch(elements['[data-check-message]'].textContent,/20 XP/);
+  assert.equal(JSON.parse(storage['campus2027:local']).retos[0],'resuelto');
   notes.value='prueba';notes.oninput();click('worksheet');
   assert.equal(notes.value,'prueba');
   click('complete');assert.match(fakeRoot.innerHTML,/<pre[^>]*>prueba<\/pre>/);assert.match(fakeRoot.innerHTML,/Casos positivos/);
@@ -164,12 +176,12 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
     assert.ok(fakeRoot.innerHTML.includes('Semana '+(w+1)+' de 40</strong><strong>Día '+(d+1)+' de 6'));
     assert.match(fakeRoot.innerHTML,/class="lesson-block exercise"/);
     assert.match(fakeRoot.innerHTML,/Contrastar mi respuesta/);
-    for(const n of [99,100,101,102])assert.ok(fakeRoot.innerHTML.includes('value="'+ 'x'.repeat(n)+'"'));
+    assert.match(fakeRoot.innerHTML,/data-lab/);assert.match(fakeRoot.innerHTML,/data-check/);
   }
   assert.match(fakeRoot.innerHTML,/5 preguntas/);
   assert.ok(fakeRoot.innerHTML.includes(env.BaseIA.programa[1][2][w-4][3]));
   }
-  click('week:1');click('day:3');assert.match(fakeRoot.innerHTML,/Sigue el bucle/);
+  click('week:1');click('day:3');assert.match(fakeRoot.innerHTML,/Analizador de pruebas/);
   click('resume');assert.match(fakeRoot.innerHTML,/Casos positivos/);
   const before=storage['campus2027:local'],copy=env.BaseIA.CampusState.empty();
   copy.notes[0]='Copia';
@@ -286,4 +298,123 @@ test('The campus shell loads local scripts, stylesheets and Latin fonts',()=>{
     assert.ok(css.includes('../assets/fonts/'+name+'.woff2'));
     assert.equal(fs.readFileSync(path.join(root,'assets/fonts',name+'.woff2')).subarray(0,4).toString(),'wOF2');
   }
+});
+test('48 missions, 8 projects, one-time rewards and backward compatible profiles',()=>{
+ const {CampusState:s,Practicas:p,enero,guias,Taller:t}=environment();
+ const old=s.clean({version:2,done:{0:true},notes:{0:'Mi evidencia'},grades:{0:80}});
+ assert.equal(s.stats(old).xp,100);
+ assert.equal(s.challenge(old,0,false),0);
+ assert.equal(s.clean(old).retos[0],'repasar');
+ const seen=new Set();
+ for(let w=0;w<8;w++){
+   const week=enero[w]||guias[w].detail;
+   for(let d=0;d<6;d++){
+    const u=week.lessons[d],q=u.challenge,i=w*6+d;
+    assert.equal(new Set(q[1]).size,3);
+    assert.ok(q[1][q[2]]&&q[3]&&u.worksheet.length&&u.review);
+    assert.ok(t.html(w,d,String).includes(p.projects[w][0]));
+    seen.add(q[0]);
+    assert.equal(s.challenge(old,i,true),20);
+    assert.equal(s.challenge(old,i,true),0);
+    assert.equal(s.challenge(old,i,false),0);
+   }
+ }
+ assert.equal(seen.size,48);
+ const copy=s.clean(JSON.parse(JSON.stringify(old)));
+ assert.equal(s.stats(copy).xp,1060);assert.equal(copy.notes[0],'Mi evidencia');
+ assert.equal(s.stats(copy).level,6);
+ assert.equal(s.stats(s.clean({version:2,retos:{0:'inventado',48:'resuelto'}})).xp,0);
+});
+test('Project simulations reproduce defects and corrections',()=>{
+ const {Taller:t,Practicas:p}=environment();
+ const run=(w,v)=>t.simulate(w,{n:1,version:'B',...v});
+ assert.match(run(0,{price:50,version:'A'}),/7,50/);
+ assert.match(run(0,{price:50}),/Descuento 0,00/);
+ assert.match(run(0,{price:75}),/Portes 0,00/);
+ assert.match(run(0,{price:75,version:'A'}),/Portes 5,00/);
+ assert.match(run(0,{price:80,flag:true}),/12,00/);
+ assert.match(run(0,{n:5}),/bloqueado/);
+ assert.equal(t.api('POST /reservas','{"plazas":"1"}',2)[2],2);
+ assert.equal(t.api('POST /reservas','{"plazas":2}',2)[0],201);
+ assert.equal(t.api('POST /reservas','{"plazas":1}',0)[0],409);
+ assert.equal(t.api('GET /viajes/99','',0)[0],404);
+ assert.equal(p.facts.filter(x=>x[3]).length,2);
+ assert.equal(p.facts.filter(x=>x[4]).length,4);
+ assert.match(run(4,{nights:2,hours:48}),/Devolución 160/);
+ assert.match(run(4,{nights:2,hours:47}),/Devolución 80/);
+ assert.match(run(4,{n:3}),/bloqueada/);
+ assert.match(run(5,{n:500,balance:800,flag:true}),/Aceptada/);
+ assert.match(run(5,{n:500,balance:800,flag:true,version:'A'}),/800,00/);
+ assert.equal(t.advance(2,'Cancelar','A'),4);
+ assert.equal(t.advance(2,'Cancelar','B'),2);
+ assert.equal(t.advance(3,'Cancelar','A'),3);
+ assert.match(run(7,{n:4,balance:5,flag:true,version:'A'}),/Rechazado/);
+ assert.match(run(7,{n:4,balance:5,flag:true}),/restantes 1/);
+ assert.match(run(7,{n:2,balance:5,flag:false}),/Rechazado · Plazas restantes 3/);
+});
+test('All 18 JavaScript reference cases run, every starter needs an edit',()=>{
+ const {Practicas:p}=environment();
+ for(const [initial,values,expected,body] of p.snippets){
+   const starter=vm.runInNewContext(initial+';valida');
+   const solution=vm.runInNewContext('function valida(x){'+body+'};valida');
+   assert.ok(values.some((v,i)=>starter(v)!==expected[i]));
+   values.forEach((v,i)=>assert.equal(solution(v),expected[i]));
+ }
+});
+test('The lesson banner scrolls normally and each day has distinct activities',()=>{
+ const css=fs.readFileSync(path.join(root,'css/study.css'),'utf8');
+ assert.match(css,/\.lesson-position\{position:static/);
+ assert.doesNotMatch(css,/\.lesson-position\{[^}]*position:(sticky|fixed)/);
+ const {Taller:t}=environment();
+ for(let w=0;w<8;w++){
+   const screens=new Set();
+   for(let d=0;d<6;d++){
+     const body=t.html(w,d,String).split('<form data-lab>')[1].split('</form>')[0].split('<details')[0];
+     assert.ok(body.length>80);
+     screens.add(body);
+   }
+   assert.equal(screens.size,6);
+ }
+ assert.equal(t.activity(7,4).rows.length,15);
+});
+test('Daily results can be added without overwriting prior notes',()=>{
+ const {Taller:t}=environment();
+ const box={},note={value:'Apuntes',oninput(){}},log={},rows=Array.from({length:6},()=>({}));
+ const form={closest:()=>box,elements:{},querySelector:q=>rows[Number(q.match(/\d+/)[0])]};
+ for(let i=0;i<6;i++)form.elements['case'+i]={value:'estimación'};
+ t.bind({querySelector:q=>({'[data-lab]':form,'[data-log]':log,'[data-notes]':note})[q]},5,1);
+ const act=op=>box.onclick({target:{closest:()=>({dataset:{op}})}});
+ act('Ejecutar serie');
+ assert.match(rows[2].textContent,/Excede el límite/);
+ assert.match(rows[3].textContent,/Saldo final 300/);
+ act('Copiar evidencia al cuaderno');
+ assert.match(note.value,/^Apuntes\n/);assert.match(note.value,/estimación/);
+});
+test('Week 1 separates incorrect predictions, product defects and confirmations',()=>{
+ const {Taller:t}=environment();
+ const inputs=[[20,20],[49.99,50,50.01],[74.99,75,75.01],[10,50,75,40],[80,80,40],[30]];
+ inputs.forEach((prices,d)=>{
+  const cases=prices.map((x,i)=>t.qaCase(d,i,x,3));
+  assert.deepEqual(cases.flatMap((c,i)=>c.pass?[]:[i]),[1,2].includes(d)?[1]:[]);
+  assert.equal(new Set(cases.map(c=>c.label)).size,cases.length);
+ });
+ assert.equal(t.qaCase(5,0,30,3).expected,7650);
+});
+test('A learner must predict before observing and judge before reporting, without losing notes',()=>{
+ const {Taller:t}=environment();
+ const fields={},nodes={},note={value:'Anterior',oninput(){}};
+ const node=k=>nodes[k]??={hidden:true,querySelector:()=>node(k+'p')};
+ const get=k=>fields[k]??={name:k,focus(){},value:'',checkValidity:()=>true};
+ const form={elements:{namedItem:get},querySelector:node,querySelectorAll:()=>[]};
+ t.bind({querySelector:k=>k==='[data-lab]'?form:note},0,1);
+ const act=stage=>form.onclick({target:{closest:()=>({dataset:{stage}})}});
+ [49.99,50,50.01].forEach((n,i)=>{get('p'+i).valueAsNumber=n;get('e'+i).value='0';});
+ act('run');assert.match(node('[data-result-msg]').textContent,/Revisa TC-2.3/);
+ get('e2').value='1';act('run');assert.equal(node('[data-verdict]').hidden,false);
+ for(let i=0;i<3;i++)get('v'+i).value='0';
+ act('judge');assert.match(node('[data-feedback]').textContent,/TC-2.2/);
+ get('v1').value='1';act('judge');assert.equal(node('[data-report]').hidden,false);
+ for(let i=0;i<3;i++)get('r'+i).value='Justificación';
+ act('save');act('save');assert.ok(note.value.startsWith('Anterior'));
+ assert.equal(note.value.split('FALLA').length,2);
 });

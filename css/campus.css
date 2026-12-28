@@ -84,3 +84,34 @@
 .static-campus #plan-toggle-btn,
 .static-campus #cookie-settings,
 .static-campus .ad-slot { display: none !important; }
+
+/* Proyectos prácticos y progreso personal */
+#view-inicio .quest,#view-inicio .workshop{margin:18px 0;padding:clamp(15px,3vw,26px);border:1px solid var(--campus-line);border-radius:18px;line-height:1.55;min-width:0}
+#view-inicio .quest{background:linear-gradient(112deg,#142340,#263969);color:#fff;border:0}
+#view-inicio .quest progress{display:block;width:100%;margin:12px 0;height:10px;accent-color:#55dcba}
+#view-inicio .quest progress::-webkit-progress-value{background:#55dcba}
+#view-inicio .quest progress::-webkit-progress-bar{background:#40547a}
+#view-inicio .quest summary{margin-top:12px;color:#bfdfef;cursor:pointer}
+#view-inicio .qrow,#view-inicio .badges{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#view-inicio .quest .earned{background:#8ff3d5;color:#103f3b}
+#view-inicio .quest .secondary{background:#f3f6ff;color:#203557}
+#view-inicio .workshop{background:#f2f7fc;color:#172640;border-top:4px solid #09776a}
+#view-inicio .workshop small{font-weight:750;color:#09685e;letter-spacing:.08em}
+#view-inicio .workshop h3,#view-inicio .workshop p,#view-inicio .workshop label{color:#172640}
+#view-inicio .workshop.check{border-top-color:#6750cf;background:#f6f4ff}
+#view-inicio .workshop form{display:flex;gap:12px;flex-wrap:wrap;align-items:end;min-width:0}
+#view-inicio .workshop label{display:block;flex:1 1 144px;min-width:0;font-weight:600}
+#view-inicio .workshop label:has(textarea),#view-inicio .workshop fieldset,#view-inicio .workshop form p{flex:1 1 100%;min-width:0}
+#view-inicio .workshop input:not([type=checkbox]),#view-inicio .workshop select,#view-inicio .workshop textarea{display:block;box-sizing:border-box;width:100%;border-radius:9px;border:1px solid #94a8c2;color:#13294b;background:white;font-size:16px;padding:10px}
+#view-inicio .workshop input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
+#view-inicio .workshop fieldset{padding:10px;border:1px solid #aebdd4;border-radius:10px}
+#view-inicio .workshop fieldset label{padding:6px}
+#view-inicio .workshop button{min-height:44px;white-space:normal;max-width:100%;margin:3px 4px 3px 0;background:#fff;color:#203557;border:1px solid #a5b6d2}
+#view-inicio .workshop button:hover{background:#e2ecfe}
+#view-inicio .workshop pre{background:#182943;color:#dcf8ef;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border-radius:10px;max-height:300px;overflow:auto}
+#view-inicio .workshop code{white-space:pre-wrap;overflow-wrap:anywhere}
+#view-inicio .workshop .daily,#view-inicio .workshop .extra{flex:1 1 100%;min-width:0}
+#view-inicio .daily label,#view-inicio .extra label{margin:12px 0}
+#view-inicio .daily [data-result]:not(:empty){display:block;padding:9px 12px;border-left:3px solid #08786c;background:#def6eb;color:#113e38;margin:5px 0;font-weight:500}
+#view-inicio .extra{padding:10px 0;border-top:1px solid #b6cadd;color:#172640}
+#view-inicio .extra summary{cursor:pointer;font-weight:650}

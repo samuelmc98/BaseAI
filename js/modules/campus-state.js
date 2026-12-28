@@ -2,7 +2,7 @@ window.BaseIA = window.BaseIA || {};
 window.BaseIA.CampusState = (() => {
   const VERSION=2, DAYS=6, PASS=80;
   const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
-  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{}});
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{}});
   const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
   function clean(raw){
     const value=empty();
@@ -21,6 +21,11 @@ window.BaseIA.CampusState = (() => {
     for(const [i,n] of Object.entries(raw.archive||{})){
       if(validIndex(i,24)&&typeof n==='string')value.archive[i]=n.slice(0,20000);
     }
+    if(raw.version===VERSION){
+      for(const [key,valueOfChallenge] of Object.entries(raw.retos||{})){
+        if(validIndex(key,48)&&['repasar','resuelto'].includes(valueOfChallenge))value.retos[key]=valueOfChallenge;
+      }
+    }
     if(raw.version!==VERSION){
       // Original weeks 1–4 have been replaced. Preserve their notes as an archive.
       for(let i=0;i<24;i++){
@@ -35,11 +40,19 @@ window.BaseIA.CampusState = (() => {
     for(let i=0;i<total();i++)if(!record.done[i])return {week:Math.floor(i/DAYS),day:i%DAYS};
     return {week:total()/DAYS-1,day:DAYS-1,allDone:true};
   }
+  function challenge(record,id,correct){
+    if(!Number.isInteger(id)||id<0||id>=48||record.retos[id]==='resuelto')return 0;
+    record.retos[id]=correct?'resuelto':'repasar';
+    return correct?20:0;
+  }
   function stats(record){
     const sessions=Object.keys(record.done).length;
     const totalSessions=total();
     const exams=Object.values(record.grades).filter(g=>g>=PASS).length;
-    return {sessions,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
+    const solved=Object.values(record.retos||{}).filter(x=>x==='resuelto').length;
+    const xp=100*exams+20*solved;
+    const level=1+Math.floor(xp/200);
+    return {solved,xp,level,sessions,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
   }
   function complete(record,week,day){
     const id=week*DAYS+day;
@@ -57,5 +70,5 @@ window.BaseIA.CampusState = (() => {
     record.attempts[week]=(record.attempts[week]||0)+1;
     return {grade,correct,answers};
   }
-  return {VERSION,PASS,DAYS,empty,clean,next,stats,complete,score};
+  return {VERSION,PASS,DAYS,empty,clean,next,stats,complete,score,challenge};
 })();
