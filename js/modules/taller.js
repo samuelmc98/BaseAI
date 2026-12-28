@@ -129,12 +129,13 @@ window.BaseIA.Taller = (() => {
  function qaBind(root,form,d,onSaved){
   const [,rule,,options,items]=qaDays[d],field=k=>form.elements.namedItem(k),q=s=>form.querySelector(s);
   const msg=q('[data-result-msg]'),feedback=q('[data-feedback]'),show=(s,b)=>q(s).hidden=!b;
-  let results=[];
+  let results=[],judged=false;
   form.onsubmit=e=>e.preventDefault();
   form.onclick=e=>{
    const action=e.target.closest('[data-stage]')?.dataset.stage;
    if(!action)return;
    feedback.textContent='';
+   if(action==='reset'||action==='run'){results=[];judged=false;}
    if(action==='reset'){
     results=[];msg.textContent='';
     for(const node of form.querySelectorAll('input,select'))node.disabled=false;
@@ -159,20 +160,29 @@ window.BaseIA.Taller = (() => {
     show('[data-stage="run"]',false);show('[data-verdict]',true);msg.textContent='Esperados correctos. Revisa los resultados en cada ficha.';field('v0').focus();return;
    }
    if(action==='judge'){
+    judged=false;
+    if(results.length!==items.length)return;
     const bad=results.findIndex((r,i)=>field('v'+i).value!==(r.pass?'0':'1'));
     if(bad!==-1){feedback.textContent='Revisa TC-'+(d+1)+'.'+(bad+1)+'. ¿Coinciden el esperado y lo observado?';field('v'+bad).focus();return;}
+    judged=true;
     const recap=q('[data-recap]');
     if(recap)recap.textContent=results.map(r=>r.label+' · '+r.observed+' · '+(r.pass?'PASA':'FALLA')).join('\n');
     show('[data-report]',true);show('[data-verdict]',false);results.forEach((_,i)=>field('v'+i).disabled=true);msg.textContent='Veredictos correctos. Completa el informe.';field('r0').focus();return;
    }
    if(action==='save'){
+    if(!judged||results.length!==items.length)return;
     const labels=BaseIA.enero[0].lessons[d].report;
     if(labels.some((_,i)=>!field('r'+i).value.trim())){feedback.textContent='Justifica cada apartado del informe.';return;}
     const report=[rule,...(d===5?["Campaña futura · Diseño sin ejecutar · 89,99 € y 90 € con portes de 5 €, 90,01 € gratis."]:[]),...results.map((r,i)=>r.label+' · Esperado: '+(options[r.expected]??money(r.expected))+(d===3?' · '+money([2500,5500,6375,4100][i]):'')+' · '+r.observed+' · '+(r.pass?'PASA':'FALLA')),...labels.map((x,i)=>x+' · '+field('r'+i).value.trim())].join('\n');
     const notes=root.querySelector('[data-notes]');
-    if(notes.value.includes(report)){feedback.textContent='El informe ya está en el cuaderno.';return;}
-    if(notes.value.length+report.length+2>20000){feedback.textContent='Falta espacio en el cuaderno. Exporta una copia antes de editar.';return;}
-    notes.value=[notes.value,report].filter(Boolean).join('\n\n');notes.oninput();feedback.textContent='Informe añadido al cuaderno.';onSaved?.();
+    const duplicate=notes.value.includes(report);
+    if(!duplicate){
+      if(notes.value.length+report.length+2>20000){feedback.textContent='Falta espacio en el cuaderno. Exporta una copia antes de editar.';return;}
+      notes.value=[notes.value,report].filter(Boolean).join('\n\n');
+    }
+    // Only the validated workshop can issue a receipt, including on retry.
+    feedback.textContent=duplicate?'El informe ya está en el cuaderno.':'Informe añadido al cuaderno.';
+    onSaved?.(results.map(r=>r.pass?'P':'F').join(''));
    }
   };
  }
@@ -302,7 +312,8 @@ window.BaseIA.Taller = (() => {
     add(inputs.join(' · ')+' → '+simulate(w,v));
    };
  }
- function delivered(d,note){
+ function delivered(d,note,receipt){
+   if(d===0)return !!note.trim() && receipt===qaDays[0][4].map((_,i)=>qaCase(0,i).pass?'P':'F').join('');
    return qaDays[d][3]&&qaDays[d][4].every((_,i)=>note.includes('TC-'+(d+1)+'.'+(i+1)+' · '))&&
      BaseIA.enero[0].lessons[d].report.every(label=>note.includes(label+' · '));
  }

@@ -169,8 +169,32 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   notes.value='prueba';notes.oninput();click('worksheet');
   assert.equal(notes.value,'prueba');
   click('complete');assert.match(elements['[data-message]'].textContent,/guarda el informe/);
-  const delivery=['prueba','TC-1.1 · ejemplo','TC-1.2 · ejemplo',...env.BaseIA.enero[0].lessons[0].report.map(x=>x+' · motivo')].join('\n');
-  notes.value=delivery;notes.oninput();
+  const forged=['prueba','TC-1.1 · ejemplo','TC-1.2 · ejemplo',...env.BaseIA.enero[0].lessons[0].report.map(x=>x+' · motivo')].join('\n');
+  notes.value=forged;notes.oninput();click('complete');
+  assert.match(elements['[data-message]'].textContent,/guarda el informe/);
+  assert.equal(JSON.parse(storage['campus2027:local']).done[0],undefined);
+  const fields={};
+  const form=elements['[data-lab]']={
+    elements:{namedItem:k=>fields[k]??={value:'',focus(){}}},
+    querySelector:()=>({querySelector:()=>({})}),querySelectorAll:()=>[]
+  };
+  click('resume');
+  const stage=stage=>form.onclick({target:{closest:()=>({dataset:{stage}})}});
+  const set=(k,v)=>form.elements.namedItem(k).value=String(v);
+  set('r0','pedido');set('r1','stock');set('r2','impacto');
+  stage('judge');stage('save');
+  set('e0',0);stage('run');stage('judge');stage('save');
+  assert.equal(notes.value,forged);
+  set('e1',1);stage('run');
+  const verdict=i=>env.BaseIA.Taller.qaCase(0,i).pass?0:1;
+  set('v0',verdict(0));set('v1',1-verdict(1));stage('judge');stage('save');
+  assert.equal(notes.value,forged);
+  set('v1',verdict(1));stage('judge');set('r2',' ');stage('save');
+  assert.equal(notes.value,forged);
+  set('r2','impacto');stage('save');
+  const delivery=notes.value;
+  assert.notEqual(delivery,forged);
+  delete elements['[data-lab]'];
   const normalWrite=env.localStorage.setItem;
   env.localStorage.setItem=()=>{throw Error('quota');};
   click('complete');
@@ -472,4 +496,13 @@ test('Each available class has its own explanatory reading and worked example',(
     for(const text of [concept,reason,example])assert.ok(text.length>65,text);
   }
   for(const k of [0,1,2,3])assert.equal(new Set(lecturas.map(r=>r[k])).size,48);
+});
+test('Stock workshop requires both validated results after reload, independently of labels',()=>{
+  const {CampusState:s,Taller:t,enero}=environment();
+  const note=['TC-1.1','TC-1.2',...enero[0].lessons[0].report].map(x=>x+' · x').join('\n');
+  const receipt=[0,1].map(i=>t.qaCase(0,i).pass?'P':'F').join('');
+  for(const stockReport of [undefined,receipt[0],receipt+'P','XX',receipt.replace(/^./,x=>x==='P'?'F':'P'),receipt]){
+    const r=s.clean(JSON.parse(JSON.stringify({...s.empty(),notes:{0:note},stockReport})));
+    assert.equal(t.delivered(0,r.notes[0],r.stockReport),stockReport===receipt);
+  }
 });

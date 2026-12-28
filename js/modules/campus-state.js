@@ -7,6 +7,8 @@ window.BaseIA.CampusState = (() => {
   function clean(raw){
     const value=empty();
     if(!raw || typeof raw!=='object' || Array.isArray(raw))return value;
+    if(raw.version===VERSION && typeof raw.stockReport==='string' && /^[PF]{2}$/.test(raw.stockReport))
+      value.stockReport=raw.stockReport;
     const sections=['notes','done','grades','attempts'];
     for(const k of sections){
       for(const [index,entry] of Object.entries(raw[k]||{})){
