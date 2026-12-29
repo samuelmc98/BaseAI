@@ -12,7 +12,7 @@ def route(r):
     else:
         r.abort()
 
-def check(browser, width, notes, expected):
+def check(browser, width, week, notes, expected):
     c = browser.new_context(viewport={"width": width, "height": 820},
                             is_mobile=width < 500, has_touch=width < 500,
                             reduced_motion="reduce")
@@ -23,7 +23,11 @@ def check(browser, width, notes, expected):
         p.goto("https://qa.github.io/")
         def act(name):
             p.locator('[data-action="'+name+'"]:visible').first.click()
-        act("view:plan"); act("week:1"); act("pane:lab")
+        act("view:plan")
+        target=p.locator('[data-action="week:'+str(week)+'"]').first
+        if not target.is_visible():
+            target.locator("xpath=ancestor::details[1]/summary").click()
+        act("week:"+str(week)); act("pane:lab")
         field = p.locator("[data-notes]")
         field.evaluate("e=>{e.closest('details').open=true}")
         field.fill(notes)
@@ -33,10 +37,11 @@ def check(browser, width, notes, expected):
             complete.first.press("Enter")
         p.reload()
         saved = p.evaluate("JSON.parse(localStorage.getItem('campus2027:local')||'{}')")
-        actual = bool(saved.get("done",{}).get("6"))
+        actual = bool(saved.get("done",{}).get(str(week*6)))
+        preserved = saved.get("notes",{}).get(str(week*6)) == notes
         label = " ".join(f"U+{ord(ch):04X}" for ch in notes) if not expected else "texto visible"
-        print(f"{width} {label}: esperado done={expected}, observado done={actual}",flush=True)
-        return actual == expected
+        print(f"QA-005-08 W{week+1} {width}px {label}: esperado done={expected}, observado done={actual}, texto conservado={preserved}",flush=True)
+        return actual == expected and preserved
     finally:
         c.close()
 
@@ -47,14 +52,15 @@ def main():
                                      args=["--no-sandbox","--disable-gpu"])
         try:
             for width in (360,1366):
-                for notes, expected in (("   ",False),("\u200b",False),("\u2800",False),
-                                        ("\u200b \u2800",False)):
-                    if not check(browser, width, notes, expected):
-                        failed.append((width,repr(notes)))
+                for week in (1,7):
+                    for notes,expected in (("   ",False),("\u200b",False),("\u2800",False),
+                                           ("\u200b \u2800",False),("Prueba QA: 日本語 ทดสอบ",True)):
+                        if not check(browser,width,week,notes,expected):
+                            failed.append((width,week+1,repr(notes)))
         finally:
             browser.close()
     if failed:
-        print("QA-005-08: se concedió crédito con apuntes invisibles:", failed,flush=True)
+        print("QA-005-08: crédito o conservación de texto incorrectos:", failed,flush=True)
         return 1
     print("QA-005-08: crédito bloqueado en los casos probados",flush=True)
     return 0
