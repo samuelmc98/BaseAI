@@ -41,6 +41,7 @@ window.BaseIA.Campus = (() => {
   function validatedCopy(raw){
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
+    if(raw.limitReview!==undefined && candidate.limitReview!==raw.limitReview)throw new Error('El reto de límites contiene datos incompatibles. Conserva el original.');
     for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts']){
       const section=raw[field];
       if(section===undefined && ['attempts','archive','retos','workshops','drafts'].includes(field))continue;
@@ -161,6 +162,7 @@ window.BaseIA.Campus = (() => {
     </section>`;
   }
   function checkpoint(unit,id){
+    if(id===1&&BaseIA.Limites)return '<section class="workshop limit-review" data-check><small></small><h3 tabindex="-1">¿La descarga cumple la regla?</h3><div data-limites-body></div><p role="status" data-limites-status></p></section>';
     const [question,opts]=unit.challenge;
     return `<section class="workshop check" data-check><small>RETO BREVE · ${record.retos[id]==='resuelto'?'✓ RESUELTO':'+20 XP'}</small><h3>${h(question)}</h3>
       ${opts.map((option,i)=>button(option,'check:'+i,'secondary')).join('')}
@@ -253,6 +255,20 @@ window.BaseIA.Campus = (() => {
         record.drafts[id]=text;
         save();
         return !readFailed&&!saveError;
+      });
+      const limits=root.querySelector('.limit-review');
+      if(limits&&BaseIA.Limites)BaseIA.Limites.mount(limits,record.limitReview,record.retos[id]==='resuelto',(raw,passed,finished)=>{
+        const previous=record.limitReview, prior=record.retos[id];
+        record.limitReview=raw;
+        if(finished)state.challenge(record,id,passed);
+        if(!save()){
+          if(previous===undefined)delete record.limitReview;else record.limitReview=previous;
+          if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
+          return {ok:false};
+        }
+        const panel=root.querySelector('.quest');if(panel)panel.outerHTML=journey(state.stats(record));
+        const stats=state.stats(record),xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+stats.level+' · '+stats.xp+' XP';
+        return {ok:true,earned:record.retos[id]==='resuelto'};
       });
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{
@@ -486,6 +502,7 @@ window.BaseIA.Campus = (() => {
     }
     if(name==='check'&&view==='lesson'&&/^[012]$/.test(arg)){
       const id=week*6+day,unit=detailed().lessons[day],ok=+arg===unit.challenge[2];
+      if(id===1&&BaseIA.Limites)return;
       const previous=record.retos[id];
       const reward=state.challenge(record,id,ok);
       if(!save()){
