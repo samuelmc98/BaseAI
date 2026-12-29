@@ -79,14 +79,21 @@ window.BaseIA.CampusState = (() => {
     if(!hasVisibleNote(text))return false;
     if(week===0)return true;
     const labels=(BaseIA.enero?.[week]||BaseIA.guias?.[week]?.detail)?.lessons?.[day]?.worksheet||[];
-    const answers=new Map();
-    for(const row of text.split(/\r?\n/)){
-      const line=row.trim();
-      const label=labels.find(key=>line===key||(line.startsWith(key)&&line.slice(key.length).trimStart().startsWith(':')));
+    // Normalize only the comparison copy. The stored draft stays verbatim.
+    const normalize=value=>value.normalize('NFKC')
+      .replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu,'')
+      .replace(/[\s\p{C}]+/gu,' ').trim();
+    const keys=labels.map(normalize).sort((a,b)=>b.length-a.length);
+    const answers=new Set();
+    for(const row of text.split(/[\r\n\u0085\u2028\u2029]/u)){
+      const line=normalize(row);
+      const label=keys.find(key=>line.startsWith(key) &&
+        /^(?:$| *[\p{P}\p{Sm}])/u.test(line.slice(key.length)));
       if(!label)continue;
-      const answer=line.slice(label.length).trimStart().slice(1).replace(/[.…]/gu,'');
+      // A delimiter run or placeholder alone supplies no answer.
+      const answer=line.slice(label.length).replace(/^[ \p{P}\p{Sm}\p{M}]+/u,'');
       if(!hasVisibleNote(answer)||answers.has(label))return false;
-      answers.set(label,answer);
+      answers.add(label);
     }
     return answers.size===0||answers.size===labels.length;
   }

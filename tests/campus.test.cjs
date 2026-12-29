@@ -676,3 +676,30 @@ test('Worksheet labels alone or partial answers cannot award credit',()=>{
     assert.equal(s.complete(r,w,d),null);
   }
 });
+
+test('QA-005-11: Unicode worksheet boundaries preserve drafts and XP across 42 sessions',()=>{
+  const {CampusState:s,enero,guias}=environment();
+  for(let w=1;w<=7;w++)for(let d=0;d<6;d++){
+    const labels=(enero[w]||guias[w].detail).lessons[d].worksheet;
+    const id=w*6+d, r=s.empty();
+    for(let i=0;i<d;i++)r.done[id-d+i]=true;
+    r.grades[w]=100;
+    const xp=s.stats(r).xp;
+    for(const sep of ['：','::','\u200b:', '﹕','∶',' — ','\u202f: … :','：\u2060::','',': !!!']){
+      const sheet=value=>labels.map(key=>key+sep+value).join('\r\n');
+      r.notes[id]=sheet('');
+      assert.match(s.complete(r,w,d),/plantilla/);
+      assert.equal(r.done[id],undefined);
+      assert.equal(r.notes[id],sheet(''));
+      assert.equal(s.stats(r).xp,xp);
+      if(sep)assert.ok(s.noteReady(sheet('0'),w,d));
+    }
+    for(const note of ['0','結果は正常','تجربة','ผ่าน','👩‍💻','Nota libre: sin errores']){
+      r.notes[id]=note;
+      assert.equal(s.complete(r,w,d),null);
+      assert.equal(r.notes[id],note);
+      assert.equal(s.stats(r).xp,xp);
+      delete r.done[id];
+    }
+  }
+});
