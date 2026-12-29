@@ -1,0 +1,39 @@
+name: Base AI Study - piloto de regresiones
+on:
+  push:
+    branches:
+      - it/IT-009
+permissions:
+  contents: read
+concurrency:
+  group: baseai-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar navegador
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Ejecutar regresiones y generar informe
+        run: |
+          python qa/run.py --repo . --expected-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/baseai-regression"
+      - name: Conservar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseai-regression
+          path: ${{ runner.temp }}/baseai-regression
+          if-no-files-found: warn
+          retention-days: 7
