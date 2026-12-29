@@ -657,3 +657,22 @@ test('Weeks 2–8 require visible notes and retain the original draft',()=>{
     assert.equal(r.notes[id],original);
   }
 });
+
+test('Worksheet labels alone or partial answers cannot award credit',()=>{
+  const {CampusState:s,enero,guias}=environment();
+  for(let w=1;w<=7;w++)for(let d=0;d<6;d++){
+    const labels=(enero[w]||guias[w].detail).lessons[d].worksheet;
+    const r=s.empty(), id=w*6+d;
+    for(let i=0;i<d;i++)r.done[id-d+i]=true;
+    r.grades[w]=100;
+    const sheet=values=>labels.map((key,i)=>key+': '+values(i)).join('\n');
+    for(const note of [sheet(()=>''),sheet(()=>'…'),sheet(i=>i?'0':'\u2800'),labels[0]+': dato']){
+      r.notes[id]=note;
+      assert.match(s.complete(r,w,d),/plantilla/);
+      assert.equal(r.done[id],undefined);
+      assert.equal(r.notes[id],note);
+    }
+    r.notes[id]=sheet(i=>i?'日本語':'0');
+    assert.equal(s.complete(r,w,d),null);
+  }
+});

@@ -113,6 +113,20 @@ for w in [360,1366]:
   notes=second_week()
   assert notes.input_value()==blank
   assert p.evaluate("!JSON.parse(localStorage['campus2027:local']).done[6]")
+ notes.fill('')
+ act('worksheet')
+ sheet=notes.input_value()
+ assert sheet.count('…')==4
+ for draft in [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
+  notes.fill(draft);act('pane:review')
+  assert L('[data-action=complete]').is_hidden()
+  notes=second_week()
+  assert notes.input_value()==draft and p.evaluate("!JSON.parse(localStorage['campus2027:local']).done[6]")
+ answered=sheet.replace('…','値は 0')
+ notes.fill(answered);act('pane:review');act('complete');p.reload()
+ assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s}",answered)
+ p.evaluate('localStorage.clear()')
+ notes=second_week()
  original=' 日本語 می\u200cروم 👩‍💻 '
  notes.fill(original);L('[data-action="pane:review"]:visible').first.press('Enter')
  L('[data-action=complete]').press('Enter');p.reload()
