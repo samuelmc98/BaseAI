@@ -666,13 +666,13 @@ test('Worksheet labels alone or partial answers cannot award credit',()=>{
     for(let i=0;i<d;i++)r.done[id-d+i]=true;
     r.grades[w]=100;
     const sheet=values=>labels.map((key,i)=>key+': '+values(i)).join('\n');
-    for(const note of [sheet(()=>''),sheet(()=>'…'),sheet(i=>i?'0':'\u2800'),labels[0]+': dato']){
+    for(const note of [sheet(()=>'').replaceAll(':',' :'),sheet(()=>'…').replaceAll(':','\t : '),sheet(()=>''),sheet(()=>'…'),sheet(i=>i?'0':'\u2800'),labels[0]+': dato']){
       r.notes[id]=note;
       assert.match(s.complete(r,w,d),/plantilla/);
       assert.equal(r.done[id],undefined);
       assert.equal(r.notes[id],note);
     }
-    r.notes[id]=sheet(i=>i?'日本語':'0');
+    r.notes[id]=sheet(i=>i?'日本語':'0').replaceAll(':',' : ');
     assert.equal(s.complete(r,w,d),null);
   }
 });

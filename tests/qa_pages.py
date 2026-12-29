@@ -117,7 +117,7 @@ for w in [360,1366]:
  act('worksheet')
  sheet=notes.input_value()
  assert sheet.count('…')==4
- for draft in [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
+ for draft in [sheet.replace('…','').replace(':',' :'),sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
   notes.fill(draft);act('pane:review')
   assert L('[data-action=complete]').is_hidden()
   notes=second_week()

@@ -82,9 +82,9 @@ window.BaseIA.CampusState = (() => {
     const answers=new Map();
     for(const row of text.split(/\r?\n/)){
       const line=row.trim();
-      const label=labels.find(key=>line===key||line.startsWith(key+':'));
+      const label=labels.find(key=>line===key||(line.startsWith(key)&&line.slice(key.length).trimStart().startsWith(':')));
       if(!label)continue;
-      const answer=line.slice(label.length+1).replace(/[.…]/gu,'');
+      const answer=line.slice(label.length).trimStart().slice(1).replace(/[.…]/gu,'');
       if(!hasVisibleNote(answer)||answers.has(label))return false;
       answers.set(label,answer);
     }
