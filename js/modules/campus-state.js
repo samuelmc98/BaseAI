@@ -83,10 +83,13 @@ window.BaseIA.CampusState = (() => {
     const normalize=value=>value.normalize('NFKC')
       .replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu,'')
       .replace(/[\s\p{C}]+/gu,' ').trim();
-    const keys=labels.map(normalize).sort((a,b)=>b.length-a.length);
+    // Compare headings independently of list markers, emphasis and case.
+    const heading=value=>normalize(value).toLowerCase()
+      .replace(/^(?:[\p{P}\p{Sm} ]|\d+[.)] )+/u,'');
+    const keys=labels.map(heading).sort((a,b)=>b.length-a.length);
     const answers=new Set();
     for(const row of text.split(/[\r\n\u0085\u2028\u2029]/u)){
-      const line=normalize(row);
+      const line=heading(row);
       const label=keys.find(key=>line.startsWith(key) &&
         /^(?:$| *[\p{P}\p{Sm}])/u.test(line.slice(key.length)));
       if(!label)continue;

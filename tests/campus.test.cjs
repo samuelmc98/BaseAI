@@ -703,3 +703,28 @@ test('QA-005-11: Unicode worksheet boundaries preserve drafts and XP across 42 s
     }
   }
 });
+
+test('QA-005-12: formatted headings still require every answer',()=>{
+  const {CampusState:s,enero,guias}=environment();
+  for(let w=1;w<=7;w++)for(let d=0;d<6;d++){
+    const labels=(enero[w]||guias[w].detail).lessons[d].worksheet;
+    const id=w*6+d,r=s.empty();
+    for(let i=0;i<d;i++)r.done[id-d+i]=true;
+    r.grades[w]=100;
+    const xp=s.stats(r).xp;
+    for(const format of [k=>'- '+k,k=>k.toLowerCase(),k=>'- '+k.toLowerCase(),
+      k=>'• **'+k.toUpperCase()+'**',(k,i)=>(i+1)+'. '+k]){
+      const sheet=values=>labels.map((k,i)=>format(k,i)+': '+(values[i]??'')).join('\n');
+      for(const draft of [sheet([]),sheet(['dato']),sheet(['0','値','ผ่าน'])]){
+        r.notes[id]=draft;
+        assert.match(s.complete(r,w,d),/plantilla/);
+        assert.equal(r.notes[id],draft);
+        assert.equal(r.done[id],undefined);
+        assert.equal(s.stats(r).xp,xp);
+      }
+      for(const value of ['0','値','ผ่าน','تجربة']){
+        assert.ok(s.noteReady(sheet(labels.map(()=>value)),w,d));
+      }
+    }
+  }
+});

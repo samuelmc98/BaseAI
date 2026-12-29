@@ -117,11 +117,14 @@ for w in [360,1366]:
  act('worksheet')
  sheet=notes.input_value()
  assert sheet.count('…')==4
- for draft in [sheet.replace('…','').replace(':',sep) for sep in (' :','：','::','\u200b:')] + [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
+ empty=sheet.replace('…','')
+ bullets='\n'.join('- '+line for line in empty.split('\n'))
+ for draft in [empty.lower(),bullets,bullets.lower()] + [sheet.replace('…','').replace(':',sep) for sep in (' :','：','::','\u200b:')] + [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
   notes.fill(draft);act('pane:review')
   assert L('[data-action=complete]').is_hidden()
   notes=second_week()
   assert notes.input_value()==draft and p.evaluate("!JSON.parse(localStorage['campus2027:local']).done[6]")
+  assert '· 0 XP' in L('.side-xp').text_content()
  answered=sheet.replace('…','値は 0')
  notes.fill(answered);act('pane:review');act('complete');p.reload()
  assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s}",answered)
