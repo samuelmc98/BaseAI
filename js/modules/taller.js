@@ -124,15 +124,28 @@ window.BaseIA.Taller = (() => {
    '<button type="button" data-stage="run">Ejecutar pruebas</button><button type="button" data-stage="reset">Cambiar datos</button><p role="status" data-result-msg></p>'+
    '<div hidden data-verdict><strong>2 · Compara cada resultado con la regla</strong><p>Marca Pasa o Falla en cada caso. Un rechazo previsto cuenta como prueba superada.</p><button type="button" data-stage="judge">Comprobar veredictos</button></div>'+
    '<div hidden data-report><details class="fold"><summary>Consultar resultados</summary><pre data-recap></pre></details><strong>3 · Escribe tu informe</strong>'+BaseIA.enero[0].lessons[d].report.map((q,i)=>'<label>'+h(q)+'<textarea rows="3" maxlength="1200" name="r'+i+'"></textarea></label>').join('')+
-   '<p>Los casos ya están corregidos. Explica tu decisión con tus propias palabras.</p><button type="button" data-stage="save">Guardar y revisar →</button></div><p role="status" data-feedback></p></div></form></section>';
+   '<p>Los casos ya están corregidos. Explica tu decisión con tus propias palabras.</p><button type="button" data-stage="save">Guardar y revisar →</button></div><p role="status" data-feedback></p><small data-draft-status></small></div></form></section>';
  }
- function qaBind(root,form,d,onSaved){
+ function qaBind(root,form,d,onSaved,draft,onDraft){
   const [,rule,,options,items]=qaDays[d],field=k=>form.elements.namedItem(k),q=s=>form.querySelector(s);
   const msg=q('[data-result-msg]'),feedback=q('[data-feedback]'),show=(s,b)=>q(s).hidden=!b;
   let results=[],judged=false;
   form.onsubmit=e=>e.preventDefault();
+  const controls=()=>form.querySelectorAll('input[name],select[name],textarea[name]');
+  function storeDraft(){
+    if(!onDraft)return;
+    const values=Object.fromEntries(Array.from(controls(),el=>[el.name,el.value]));
+    const ok=onDraft(JSON.stringify({phase:judged?2:results.length?1:0,values}));
+    const status=q('[data-draft-status]');
+    if(status)status.textContent=ok?'Borrador guardado':'Sin guardar. Conserva una copia antes de salir.';
+  }
+  form.oninput=storeDraft;
   form.onclick=e=>{
    const action=e.target.closest('[data-stage]')?.dataset.stage;
+   processStage(action);
+   if(['run','reset','judge'].includes(action))storeDraft();
+  };
+  function processStage(action,restoring=false){
    if(!action)return;
    feedback.textContent='';
    if(action==='reset'||action==='run'){results=[];judged=false;}
@@ -157,7 +170,7 @@ window.BaseIA.Taller = (() => {
     results=rows;
     for(const node of form.querySelectorAll('input,select'))node.disabled=!node.name.startsWith('v');
     rows.forEach((r,i)=>{const box=q('[data-observed="'+i+'"]');box.hidden=false;box.querySelector('p').textContent='Observado · '+r.observed;});
-    show('[data-stage="run"]',false);show('[data-verdict]',true);msg.textContent='Esperados correctos. Revisa los resultados en cada ficha.';field('v0').focus();return;
+    show('[data-stage="run"]',false);show('[data-verdict]',true);msg.textContent='Esperados correctos. Revisa los resultados en cada ficha.';if(!restoring)field('v0').focus();return;
    }
    if(action==='judge'){
     judged=false;
@@ -167,7 +180,7 @@ window.BaseIA.Taller = (() => {
     judged=true;
     const recap=q('[data-recap]');
     if(recap)recap.textContent=results.map(r=>r.label+' · '+r.observed+' · '+(r.pass?'PASA':'FALLA')).join('\n');
-    show('[data-report]',true);show('[data-verdict]',false);results.forEach((_,i)=>field('v'+i).disabled=true);msg.textContent='Veredictos correctos. Completa el informe.';field('r0').focus();return;
+    show('[data-report]',true);show('[data-verdict]',false);results.forEach((_,i)=>field('v'+i).disabled=true);msg.textContent='Veredictos correctos. Completa el informe.';if(!restoring)field('r0').focus();return;
    }
    if(action==='save'){
     if(!judged||results.length!==items.length)return;
@@ -182,9 +195,20 @@ window.BaseIA.Taller = (() => {
     }
     // Only the validated workshop can issue a receipt, including on retry.
     feedback.textContent=duplicate?'El informe ya está en el cuaderno.':'Informe añadido al cuaderno.';
+    const status=q('[data-draft-status]');
+    if(status)status.textContent='';
     onSaved?.(report);
    }
-  };
+  }
+  if(draft){
+    const {values,phase}=JSON.parse(draft);
+    for(const el of controls())if(Object.hasOwn(values,el.name))el.value=values[el.name];
+    // Recompute observed results and verify answers. Never replay a submission.
+    if(phase>=1)processStage('run',true);
+    if(phase===2&&results.length)processStage('judge',true);
+    const status=q('[data-draft-status]');
+    if(status)status.textContent='Borrador recuperado. Falta entregar el informe.';
+  }
  }
  function html(w,d,h){
   if(w===0)return qaHtml(d,h);
@@ -221,10 +245,10 @@ window.BaseIA.Taller = (() => {
   const ref=w===4&&d===0?'<details><summary>Consultar la política tras formular tus preguntas</summary>'+h(rules[w])+'</details>':'<p>'+h(rules[w])+'</p>';
   return '<section class="workshop"><small>'+h(projects[w][0])+' · DÍA '+(d+1)+'</small><h3>'+h(title)+'</h3>'+intro+ref+'<form data-lab>'+(free?lab+doc:doc+lab)+'</form><pre role="status" data-log>Los resultados aparecerán aquí.</pre>'+act('Copiar evidencia al cuaderno')+'</section>';
  }
- function bind(root,w,d,onSaved){
+ function bind(root,w,d,onSaved,draft,onDraft){
    const form=root.querySelector('[data-lab]');
    if(!form)return;
-   if(w===0)return qaBind(root,form,d,onSaved);
+   if(w===0)return qaBind(root,form,d,onSaved,draft,onDraft);
    const log=root.querySelector('[data-log]'),box=form.closest('section'),history=[];
    let current=0,left=2,staged=null,run=0;
    const add=line=>{if(history.length>=80)history.shift();history.push(line);log.textContent=history.slice(-6).join('\n');};

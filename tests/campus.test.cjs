@@ -600,3 +600,33 @@ test('Review requires a persisted receipt after quota failure or stale tab',()=>
   }
  }
 });
+test('Week 1 restores unfinished reports by day and rechecks verdicts without submitting',()=>{
+ const {Taller:t,CampusState:s}=environment();
+ const open=draft=>{
+   const els={},nodes={};
+   const get=k=>els[k]??={name:k,value:'',focus(){}};
+   for(const name of ['e0','e1','v0','v1','r0','r1','r2'])get(name);
+   const node=k=>nodes[k]??={hidden:true,querySelector:()=>node(k+'p')};
+   const form={elements:{namedItem:get},querySelector:node,querySelectorAll:k=>k.includes('[name]')?Object.values(els):[]};
+   const out={get,node,act:stage=>form.onclick({target:{closest:()=>({dataset:{stage}})}}),edit:()=>form.oninput()};
+   t.bind({querySelector:k=>k==='[data-lab]'?form:{value:''}},0,0,r=>out.report=r,draft,v=>{out.draft=v;return true});
+   return out;
+ };
+ const first=open();
+ first.get('e0').value='0';first.get('e1').value='1';first.act('run');
+ first.get('v0').value='0';first.get('v1').value='0';first.act('judge');
+ first.get('r0').value='Sobreventa';first.edit();
+ const r=s.clean({...s.empty(),drafts:{0:first.draft,1:'invalid',6:first.draft}});
+ assert.deepEqual(Object.keys(r.drafts),['0']);
+ assert.equal(r.workshops[0],undefined);assert.equal(r.done[0],undefined);
+ const again=open(r.drafts[0]);
+ assert.equal(again.get('r0').value,'Sobreventa');
+ assert.equal(again.node('[data-report]').hidden,false);
+ again.act('save');assert.equal(again.report,undefined);
+ again.get('r1').value='Venta perdida';again.get('r2').value='¿Y cero?';again.act('save');
+ assert.match(again.report,/Sobreventa/);
+ const invalid=JSON.parse(first.draft);invalid.values.v1='1';
+ const wrong=open(JSON.stringify(invalid));
+ assert.equal(wrong.node('[data-report]').hidden,true);
+ wrong.act('save');assert.equal(wrong.report,undefined);
+});

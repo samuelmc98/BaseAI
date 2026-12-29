@@ -41,9 +41,9 @@ window.BaseIA.Campus = (() => {
   function validatedCopy(raw){
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
-    for(const field of ['notes','done','grades','attempts','archive','retos','workshops']){
+    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts']){
       const section=raw[field];
-      if(section===undefined && ['attempts','archive','retos','workshops'].includes(field))continue;
+      if(section===undefined && ['attempts','archive','retos','workshops','drafts'].includes(field))continue;
       if(!section || typeof section!=='object' || Array.isArray(section) ||
         Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
         throw new Error('La copia contiene datos incompatibles. Conserva el original.');
@@ -234,18 +234,24 @@ window.BaseIA.Campus = (() => {
       const menu=root.querySelector('[data-days]');
       if(menu)menu.open=!!window.matchMedia?.('(min-width: 860px)').matches;
       BaseIA.Taller.bind(root,week,day,receipt=>{
-        const previous=record.workshops[day];
+        const previous=record.workshops[day],pendingDraft=record.drafts[day];
+        if(week===0)delete record.drafts[day];
         if(week===0)record.workshops[day]=receipt;
         notes.oninput();
         if(!readFailed&&!saveError)switchPane('review');
         else {
           // Keep the draft, but never export or autosave a failed receipt.
           if(week===0){
+            if(pendingDraft!==undefined)record.drafts[day]=pendingDraft;
             if(previous===undefined)delete record.workshops[day];
             else record.workshops[day]=previous;
           }
           root.querySelector('[data-feedback]').textContent=storageMessage();
         }
+      },record.drafts[id],text=>{
+        record.drafts[id]=text;
+        save();
+        return !readFailed&&!saveError;
       });
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{

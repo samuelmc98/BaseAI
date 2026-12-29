@@ -2,7 +2,7 @@ window.BaseIA = window.BaseIA || {};
 window.BaseIA.CampusState = (() => {
   const VERSION=2, DAYS=6, PASS=80;
   const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
-  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{}});
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{}});
   const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
   function clean(raw){
     const value=empty();
@@ -13,6 +13,18 @@ window.BaseIA.CampusState = (() => {
       for(const [key,report] of Object.entries(raw.workshops||{})){
         if(validIndex(key,DAYS) && typeof report==='string' && report.length<=20000 && report.trim())
           value.workshops[key]=report;
+      }
+    }
+    // Drafts hold only input values, never submitted work or completion flags.
+    if(raw.version===VERSION){
+      for(const [key,text] of Object.entries(raw.drafts||{})){
+        if(!validIndex(key,DAYS)||typeof text!=='string'||text.length>12000)continue;
+        try{
+          const draft=JSON.parse(text);
+          if([0,1,2].includes(draft.phase)&&draft.values&&typeof draft.values==='object'&&
+            Object.entries(draft.values).every(([name,v])=>/^(?:qty|(?:new|free|total|[pevr])[0-3])$/.test(name)&&
+              typeof v==='string'&&v.length<=(name.startsWith('r')?1200:64)))value.drafts[key]=text;
+        }catch{}
       }
     }
     const sections=['notes','done','grades','attempts'];
