@@ -85,6 +85,7 @@ window.BaseIA.Campus = (() => {
     for(const node of [indicator,root.querySelector('[data-save-state]')]){
       if(node && node.textContent!==message)node.textContent=message;
     }
+    return !saveError;
   }
   // Availability depends on published material, never on a student's grades.
   const available=weeks.map((_,w)=>{
@@ -485,8 +486,18 @@ window.BaseIA.Campus = (() => {
     }
     if(name==='check'&&view==='lesson'&&/^[012]$/.test(arg)){
       const id=week*6+day,unit=detailed().lessons[day],ok=+arg===unit.challenge[2];
+      const previous=record.retos[id];
       const reward=state.challenge(record,id,ok);
-      save();
+      if(!save()){
+        if(previous===undefined)delete record.retos[id];
+        else record.retos[id]=previous;
+        const notice=root.querySelector('[data-check-message]');
+        notice.setAttribute?.('data-outcome','retry');
+        notice.textContent=(ok?'Respuesta correcta. ':'Revisa tu elección. '+unit.hint+' ')+
+          'Intento sin guardar. '+(reward?'No se han sumado XP. ':'')+
+          (saveError===conflict?'Conserva tus apuntes y recarga antes de repetir.':'Vuelve a elegir para reintentar.');
+        return;
+      }
       for(const b of root.querySelectorAll?.('[data-check] button')||[])b.setAttribute('aria-pressed',String(b.dataset.action===action));
       const feedback=root.querySelector('[data-check-message]');
       feedback.setAttribute?.('data-outcome',ok?'correct':'retry');

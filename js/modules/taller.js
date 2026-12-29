@@ -139,7 +139,29 @@ window.BaseIA.Taller = (() => {
     const status=q('[data-draft-status]');
     if(status)status.textContent=ok?'Borrador guardado':'Sin guardar. Conserva una copia antes de salir.';
   }
-  form.oninput=storeDraft;
+  let reportErrors=false;
+  function validateReport(){
+    const missing=[];
+    feedback.id='report-errors-'+d;
+    BaseIA.enero[0].lessons[d].report.forEach((label,i)=>{
+      const input=field('r'+i);
+      if(input.value.trim()){
+        input.removeAttribute?.('aria-invalid');
+        input.removeAttribute?.('aria-describedby');
+      }else{
+        missing.push({input,label});
+        input.setAttribute?.('aria-invalid','true');
+        input.setAttribute?.('aria-describedby',feedback.id);
+      }
+    });
+    feedback.textContent=missing.length?'Completa estos apartados del informe: '+missing.map(x=>x.label).join(' · '):'';
+    reportErrors=missing.length>0;
+    return missing[0]?.input;
+  }
+  form.oninput=()=>{
+    if(judged && reportErrors)validateReport();
+    storeDraft();
+  };
   form.onclick=e=>{
    const action=e.target.closest('[data-stage]')?.dataset.stage;
    processStage(action);
@@ -185,7 +207,8 @@ window.BaseIA.Taller = (() => {
    if(action==='save'){
     if(!judged||results.length!==items.length)return;
     const labels=BaseIA.enero[0].lessons[d].report;
-    if(labels.some((_,i)=>!field('r'+i).value.trim())){feedback.textContent='Justifica cada apartado del informe.';return;}
+    const invalid=validateReport();
+    if(invalid){invalid.focus();return;}
     const report=[rule,...(d===5?["Campaña futura · Diseño sin ejecutar · 89,99 € y 90 € con portes de 5 €, 90,01 € gratis."]:[]),...results.map((r,i)=>r.label+' · Esperado: '+(options[r.expected]??money(r.expected))+(d===3?' · '+money([2500,5500,6375,4100][i]):'')+' · '+r.observed+' · '+(r.pass?'PASA':'FALLA')),...labels.map((x,i)=>x+' · '+field('r'+i).value.trim())].join('\n');
     const notes=root.querySelector('[data-notes]');
     const duplicate=notes.value.includes(report);
