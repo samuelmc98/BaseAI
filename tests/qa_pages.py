@@ -39,14 +39,17 @@ for w in [360,1366]:
  field('e0').select_option('0');field('e1').select_option('1');stage('run')
  assert field('v0').evaluate('e=>e===document.activeElement')
  field('v0').select_option('0');field('v1').select_option('0');stage('judge')
- for missing in [(0,1,2),(0,),(1,),(2,)]:
-  for i in range(3):field(f'r{i}').fill('   ' if i in missing else 'Prueba')
+ for missing,blank in [((0,1,2),'   '),((0,),'\u200b'),((1,),' \u200b '),((2,),'\u200b'),((0,1,2),' \u200b ')]:
+  for i in range(3):field(f'r{i}').fill(blank if i in missing else 'Prueba')
   field('r2').press('Tab');p.keyboard.press('Enter')
   assert field(f'r{missing[0]}').evaluate('e=>e===document.activeElement')
   for i in range(3):
    item=field(f'r{i}')
    assert (item.get_attribute('aria-invalid')=='true')==(i in missing)
    if i in missing:assert item.evaluate("e=>document.getElementById(e.getAttribute('aria-describedby')).textContent.includes(e.labels[0].firstChild.textContent)")
+ assert p.evaluate("!JSON.parse(localStorage['campus2027:local']).workshops[0]")
+ p.reload();act('resume');act('pane:lab')
+ assert field('r2').input_value()==' \u200b '
  field('r2').fill('')
  field('r0').fill('Sobreventa');field('r1').fill('Venta perdida')
  stage('save');act('next');act('previous');act('pane:lab')

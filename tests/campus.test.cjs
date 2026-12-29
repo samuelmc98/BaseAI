@@ -540,10 +540,19 @@ test('Week 1 keeps each workshop report separate from editable notes and other d
    });
    act('run');rows.forEach((r,i)=>get('v'+i).value=r.pass?'0':'1');
    act('judge');act('save');assert.equal(record.workshops[d],undefined);
-   enero[0].lessons[d].report.forEach((_,i)=>get('r'+i).value='Respuesta de prueba');
+   const answer='検証\u200b済み · می\u200cروم';
+   enero[0].lessons[d].report.forEach((_,i)=>get('r'+i).value=answer);
+   for(const blank of ['\u200b',' \u200b \t','\u2060\ufe0f','\u2800']){
+     get('r0').value=blank;
+     act('save');
+     assert.equal(record.workshops[d],undefined);
+     assert.equal(note.value,'Apuntes');
+   }
+   get('r0').value=answer;
    act('save');record.notes[d]=note.value;
    record=s.clean(JSON.parse(JSON.stringify(record)));
    const proof=record.workshops[d];
+   assert.ok(proof.includes(answer));
    assert.ok(t.delivered(d,record.notes[d]+'\nMás notas',proof),String(d));
    assert.equal(t.delivered(d,'Texto sin informe',proof),false);
    if(d)assert.equal(t.delivered(d,note.value,record.workshops[d-1]),false);

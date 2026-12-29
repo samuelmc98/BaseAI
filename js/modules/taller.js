@@ -145,7 +145,8 @@ window.BaseIA.Taller = (() => {
     feedback.id='report-errors-'+d;
     BaseIA.enero[0].lessons[d].report.forEach((label,i)=>{
       const input=field('r'+i);
-      if(input.value.trim()){
+      // Check presence only. Preserve joiners and marks inside actual answers.
+      if(/[^\s\p{C}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/u.test(input.value)){
         input.removeAttribute?.('aria-invalid');
         input.removeAttribute?.('aria-describedby');
       }else{
