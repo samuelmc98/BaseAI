@@ -74,10 +74,11 @@ window.BaseIA.CampusState = (() => {
     const level=1+Math.floor(xp/200);
     return {solved,xp,level,sessions,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
   }
+  const hasVisibleNote=text=>typeof text==='string' && /[^\s\p{C}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/u.test(text);
   function complete(record,week,day){
     const id=week*DAYS+day;
     if(!Number.isInteger(week)||!Number.isInteger(day)||id<0||id>=total()||day<0||day>=DAYS)return 'Sesión incorrecta.';
-    if(!record.notes[id]?.trim())return 'Anota tu trabajo antes de completar la sesión.';
+    if(!hasVisibleNote(record.notes[id]))return 'Anota tu trabajo antes de completar la sesión.';
     for(let d=0;d<day;d++)if(!record.done[week*DAYS+d])return 'Completa los días anteriores de esta semana.';
     if(day===DAYS-1&&!(record.grades[week]>=PASS))return 'Supera el control semanal con un mínimo del 80 %.';
     record.done[id]=true;return null;
@@ -90,5 +91,5 @@ window.BaseIA.CampusState = (() => {
     record.attempts[week]=(record.attempts[week]||0)+1;
     return {grade,correct,answers};
   }
-  return {VERSION,PASS,DAYS,empty,clean,next,stats,complete,score,challenge};
+  return {VERSION,PASS,DAYS,empty,clean,next,stats,hasVisibleNote,complete,score,challenge};
 })();

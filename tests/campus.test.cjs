@@ -639,3 +639,21 @@ test('Week 1 restores unfinished reports by day and rechecks verdicts without su
  assert.equal(wrong.node('[data-report]').hidden,true);
  wrong.act('save');assert.equal(wrong.report,undefined);
 });
+
+test('Weeks 2–8 require visible notes and retain the original draft',()=>{
+  const state=environment().CampusState;
+  for(let week=1;week<=7;week++){
+    const r=state.empty(), id=week*6;
+    for(const note of ['   ','\u200b','\u2800',' \u200d\u0301\ufe0f\t']){
+      r.notes[id]=note;
+      assert.ok(state.complete(r,week,0));
+      assert.equal(r.done[id],undefined);
+      assert.equal(r.notes[id],note);
+    }
+    const original=' 日本語 می\u200cروم 👩‍💻 ';
+    r.notes[id]=original;
+    assert.equal(state.complete(r,week,0),null);
+    assert.equal(r.done[id],true);
+    assert.equal(r.notes[id],original);
+  }
+});

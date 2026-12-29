@@ -173,14 +173,14 @@ window.BaseIA.Campus = (() => {
     if(to==='review'){
       const box=root.querySelector('[data-review-summary]');
       const note=record.notes[week*6+day]||'';
-      const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):!!note.trim();
+      const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):state.hasVisibleNote(note);
       const complete=root.querySelector('[data-action="complete"]');
       const pending=storageMessage();
       const ready=!pending&&(saved||record.done[week*6+day]);
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
-      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':'Añade tu trabajo al cuaderno desde la práctica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':'Añade texto visible al cuaderno desde Practica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
@@ -282,7 +282,7 @@ window.BaseIA.Campus = (() => {
   }
   function lesson(){
     const detail=detailed(),unit=detail.lessons[day],id=week*6+day;
-    const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.workshops[day]??record.stockReport):!!record.notes[id]?.trim();
+    const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.workshops[day]??record.stockReport):state.hasVisibleNote(record.notes[id]);
     const [question,concept,reason,example]=BaseIA.lecturas[id];
     const next=followingClass();
     const destination=next?(next.w===week?'clase '+(next.d+1):'semana '+(next.w+1)):'programa';
@@ -571,7 +571,7 @@ window.BaseIA.Campus = (() => {
       }
       const sessionId=week*6+day, alreadyDone=record.done[sessionId];
       const error=state.complete(record,week,day);
-      if(error){root.querySelector('[data-message]').textContent=error;const exam=root.querySelector('[data-exam]');if(exam&&record.notes[week*6+day]?.trim()&&!(record.grades[week]>=80)){exam.open=true;exam.scrollIntoView?.({block:'start'});}return;}
+      if(error){root.querySelector('[data-message]').textContent=error;const exam=root.querySelector('[data-exam]');if(exam&&state.hasVisibleNote(draft)&&!(record.grades[week]>=80)){exam.open=true;exam.scrollIntoView?.({block:'start'});}return;}
       save();
       if(saveError||readFailed){
         if(!alreadyDone)delete record.done[sessionId];

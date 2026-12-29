@@ -98,6 +98,26 @@ for w in [360,1366]:
  assert '· 0 XP' in other.locator('.side-xp').text_content()
  assert p.evaluate("JSON.parse(localStorage['campus2027:local']).retos[0]==='resuelto'")
  print('05/06 OK',w)
+ def second_week():
+  p.reload();act('resume')
+  for _ in range(6):L('[data-action=next]:visible').first.press('Enter')
+  act('pane:lab')
+  if L('[data-notes]').is_hidden():L('[data-notebook] summary').first.click()
+  return L('[data-notes]')
+ p.evaluate('localStorage.clear()')
+ notes=second_week()
+ for blank in ['\u200b',' \u2800\u200d ']:
+  notes.fill(blank);L('[data-action="pane:review"]:visible').first.press('Enter')
+  assert L('[data-action=complete]').is_hidden()
+  assert 'texto visible' in L('[data-review-summary]').inner_text()
+  notes=second_week()
+  assert notes.input_value()==blank
+  assert p.evaluate("!JSON.parse(localStorage['campus2027:local']).done[6]")
+ original=' 日本語 می\u200cروم 👩‍💻 '
+ notes.fill(original);L('[data-action="pane:review"]:visible').first.press('Enter')
+ L('[data-action=complete]').press('Enter');p.reload()
+ assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s}",original)
+ print('08 OK',w)
  c.close()
 assert not errors,errors
 b.close()
