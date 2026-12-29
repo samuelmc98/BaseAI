@@ -174,11 +174,12 @@ window.BaseIA.Campus = (() => {
       const note=record.notes[week*6+day]||'';
       const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):!!note.trim();
       const complete=root.querySelector('[data-action="complete"]');
-      const ready=saved||record.done[week*6+day];
+      const pending=storageMessage();
+      const ready=!pending&&(saved||record.done[week*6+day]);
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
-      if(box)box.innerHTML=(saved||record.done[week*6+day]?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':'Añade tu trabajo al cuaderno desde la práctica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':'Añade tu trabajo al cuaderno desde la práctica.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
@@ -233,10 +234,18 @@ window.BaseIA.Campus = (() => {
       const menu=root.querySelector('[data-days]');
       if(menu)menu.open=!!window.matchMedia?.('(min-width: 860px)').matches;
       BaseIA.Taller.bind(root,week,day,receipt=>{
+        const previous=record.workshops[day];
         if(week===0)record.workshops[day]=receipt;
         notes.oninput();
         if(!readFailed&&!saveError)switchPane('review');
-        else root.querySelector('[data-feedback]').textContent=storageMessage();
+        else {
+          // Keep the draft, but never export or autosave a failed receipt.
+          if(week===0){
+            if(previous===undefined)delete record.workshops[day];
+            else record.workshops[day]=previous;
+          }
+          root.querySelector('[data-feedback]').textContent=storageMessage();
+        }
       });
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{

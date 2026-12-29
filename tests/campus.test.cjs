@@ -549,3 +549,54 @@ test('Week 1 keeps each workshop report separate from editable notes and other d
    if(d)assert.equal(t.delivered(d,note.value,record.workshops[d-1]),false);
  }
 });
+
+test('Review requires a persisted receipt after quota failure or stale tab',()=>{
+ for(const stale of [false,true]){
+  const notes={},elements={
+    '[data-notes]':notes,
+    '[data-storage]':{textContent:''},'.campus-content':{scrollIntoView(){}},
+    '[data-message]':{textContent:''}
+  };
+  let handlers={},storage={};
+  const themes=[];
+  elements['.theme-switch']={setAttribute(){}};
+  const fakeRoot={classList:{toggle:(name,value)=>themes.push(value)},innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
+  const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
+  env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
+  env.BaseIA.Campus.render();
+  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
+  assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/data-pane="learn"/);
+  assert.equal(storage['campus2027:local'],undefined);
+  const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
+
+  const summary=elements['[data-review-summary]']={};
+  const complete=elements['[data-action="complete"]']={};
+  elements['[data-feedback]']={};
+  let submit;
+  env.BaseIA.Taller.bind=(_root,_week,_day,fn)=>{submit=fn;};
+  click("day:1");click("day:0");
+  notes.value='Borrador';notes.oninput();
+  const key='campus2027:local',write=env.localStorage.setItem;
+  if(stale)storage[key]+=' ';
+  else env.localStorage.setItem=()=>{throw Error('quota');};
+  const previous=storage[key];
+  notes.value+='\nInforme';
+  submit('PP');click('pane:review');
+  assert.doesNotMatch(summary.innerHTML,/Informe registrado/);
+  assert.match(summary.innerHTML,/Sin guardar/);
+  assert.equal(complete.hidden,true);
+  assert.equal(storage[key],previous);
+  click('pane:lab');
+  assert.equal(notes.value,'Borrador\nInforme');
+  if(!stale){
+    env.localStorage.setItem=write;
+    submit('PP');
+    assert.match(summary.innerHTML,/Informe registrado/);
+    assert.equal(complete.hidden,false);
+    assert.equal(JSON.parse(storage[key]).notes[0],notes.value);
+  }
+ }
+});
