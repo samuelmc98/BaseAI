@@ -321,6 +321,7 @@ window.BaseIA.Campus = (() => {
       <section data-pane="review" hidden>
         <div data-review-summary></div>
         ${checkpoint(unit,id)}
+        ${id===0?'<qa-criterio></qa-criterio>':''}
         <details class="fold"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer||unit.hint)}</p><p>${h(unit.review)}</p></details>
         ${day===5?`<details class="fold" data-exam ${lastQuiz?'open':''}><summary>Control semanal · ${record.grades[week]>=80?'Aprobado':'Mínimo 80 %'}</summary>${quizView()}</details>${button('Descargar dossier semanal','dossier','secondary')}`:''}
         <p data-message role="alert" tabindex="-1"></p>
