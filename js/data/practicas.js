@@ -224,26 +224,30 @@ return {projects,lessons,snippets,facts,rules};
  const improve=(id,objective,theory,task,plan)=>{
   const u=lessons[id];u.objectives.push(objective);u.theory.push(theory);u.tasks.push(task);u.timePlan=plan;
  };
- improve(0,'Distinguir un defecto de un requisito ambiguo y formular una pregunta verificable.',
-  'Una observación no es un defecto si falta el criterio de aceptación. Escribe dos interpretaciones posibles y pregunta cuál exige Producto. Una vez aclarado, convierte la respuesta en un resultado que puedas observar.',
-  'En Revisa, intenta los dos casos de criterio sin mirar la solución: redacta tu pregunta y contrasta la respuesta con el requisito aclarado.',
-  ['20 min: concepto y ejemplo.','55 min: taller de stock.','25 min: criterio y transferencia.','20 min: corrección y cuaderno.']);
- improve(1,'Justificar frontera, validez, respuesta prevista y veredicto con datos nuevos.',
-  'No confundas entrada inválida con prueba fallida. Comprueba también un incremento inválido dentro de un rango y explica qué regla tiene prioridad. Predice antes de observar para no ajustar el esperado a lo que hace el sistema.',
-  'En Revisa, aplica el método a las seis descargas; cierra cada predicción y explica los defectos.',
-  ['20 min: equivalencia y frontera.','50 min: taller de descuentos.','30 min: descargas y diagnóstico.','20 min: corrección y dossier.']);
- improve(2,'Redactar un ticket que otra persona pueda ejecutar sin ver tus apuntes.',
-  'Un revisor debe recuperar versión, estado inicial, entradas y pasos exactos solo a partir del ticket. Incluye esperado, observado, impacto y prioridad. Si necesita preguntar por un dato imprescindible, el ticket todavía no es reproducible. Una nota automática sobre decisiones no acredita la redacción.',
-  'En Revisa, transfiere el diseño a siete reservas: predice, ejecuta, investiga dos síntomas y entrega tu ticket de 32 minutos. Usa la revisión por otra persona si está disponible.',
-  ['10 min: recuperar INC-01.','20 min: teoría y ejemplo.','55 min: taller de portes y dos tickets.','20 min: reservas y ticket independiente.','15 min: contraste y cuaderno.']);
- improve(3,'Elegir regresiones por riesgo y distinguir cierre de tickets de autorización de lanzamiento.',
-  'Un caso que hoy confirma un arreglo puede convertirse en una regresión de referencia en la siguiente versión. Cerrar el ticket prueba que el síntoma original no se reproduce en el alcance ensayado; no garantiza que el producto esté listo. Conserva casos que protegían reglas relacionadas y documenta cualquier incidencia nueva por separado.',
-  'En Revisa, la versión didáctica C requiere elegir dos regresiones propias antes de observar resultados. Decide los cierres, diagnostica la diferencia y justifica la recomendación.',
-  ['10 min: recuperación de los tickets.','20 min: concepto y ejemplo.','45 min: taller B.','18 min: decisión en C.','17 min: corrección.','10 min: dossier.']);
- improve(5,'Recuperar conceptos sin mirar las soluciones, en un caso diferente.',
-  'Antes del control semanal, intenta los dos casos de recuperación: una corrección de aforo con una regresión nueva y un informe sobre exportación. Comprueba tu respuesta solo después de formular el dictamen.',
-  'Sustituye tres minutos de repaso leyendo apuntes por la recuperación sin ayudas en Revisa.',
-  ['10 min: recuperación (incluye 3 min sin apuntes).','20 min: teoría.','55 min: taller y dossier.','25 min: control y corrección.','10 min: decisión final.']);
+ improve(0,'Interrogar un requisito ambiguo con dos interpretaciones, predecir 8 casos antes de ver la app y juzgar evidencias sin confundir falta de prueba con cumplimiento.',
+  'Una observación no es un defecto si falta el criterio de aceptación, ni es válida si no existe evidencia directa de la regla comprobada. Antes de probar, interroga cada ambigüedad con dos interpretaciones posibles y cierra tus predicciones.',
+  'En Practica, resuelve el reto interactivo «La reunión antes de programar» (45 min): redacta tus preguntas bloqueantes, predice los 8 casos de reservas del gimnasio, clasifica las 8 evidencias y prioriza los 3 riesgos principales.',
+  ['20 min: concepto y ejemplo.','45 min: reto interactivo «La reunión antes de programar».','35 min: taller de stock y criterio.','20 min: corrección y cuaderno.']);
+ improve(1,'Diseñar una batería de 10 casos o menos por particiones y valores límite capaz de cazar siete versiones defectuosas ocultas.',
+  'Elegir casos de prueba de valor significa atacar exactamente las fronteras donde una implementación suele equivocarse: límites incluidos frente a excluidos, valores negativos o cero, decimales y orden de aplicación entre topes y descuentos.',
+  'En Practica, resuelve «Cazar siete versiones defectuosas» (45 min): particiona la tarifa del aparcamiento, construye tu batería (máx. 10 casos), ejecuta contra los 7 mutantes ocultos y explica qué regla rompe cada uno.',
+  ['20 min: equivalencia y valores frontera.','45 min: laboratorio de 7 versiones defectuosas.','35 min: diagnóstico y reto de descargas.','20 min: corrección y cuaderno.']);
+ improve(2,'Explorar una aplicación real ante quejas incompletas, reproducir dos fallos desde cero sin pasos sobrantes y descartar falsos defectos citando la regla.',
+  'Un ticket profesional solo incluye los pasos mínimos necesarios para reproducir el fallo desde un estado limpio. Si al quitar un paso el defecto sigue ocurriendo, ese paso sobraba. Además, un comportamiento documentado en el requisito nunca es un defecto.',
+  'En Practica, resuelve «Tres quejas y ningún dato» (50 min): completa el calentamiento sin apuntes, explora la app de reservas del restaurante, construye los dos tickets mínimos verificados por el reproductor automático y responde a Soporte sobre lo que no es defecto.',
+  ['15 min: teoría y ejemplo.','50 min: reto interactivo del restaurante (con calentamiento inicial).','35 min: revisión y cuaderno.','20 min: contraste y cierre.']);
+ improve(3,'Planificar humo, confirmación y regresión en 25 minutos, adaptarse a un aviso de negocio y bloquear C con evidencia.',
+  'Un caso que hoy confirma un arreglo puede convertirse en una regresión de referencia en la siguiente versión. Cerrar el ticket prueba que el síntoma original no se reproduce en el alcance ensayado; no garantiza que el producto esté listo. Cuando el tiempo es limitado, prioriza por riesgo y ajusta tu batería si cambia el contexto de negocio.',
+  'En Practica, resuelve «Versión C con el reloj en contra» (50 min): planifica en el tablero con límite de 25 minutos, ajusta ante el aviso del cupón, bloquea tus predicciones, ejecuta la consola de C, detecta el defecto oculto de tu variante y decide el lanzamiento.',
+  ['20 min: concepto y ejemplo.','50 min: consola «Versión C con el reloj en contra».','30 min: análisis de riesgos y taller base.','20 min: corrección y dossier.']);
+ improve(4,'Auditar afirmaciones de un agente de IA contra su registro literal, explorar una app para reproducir una pérdida de datos oculta y reescribir el encargo con oráculo.',
+  'Un agente de IA puede resumir pruebas con tono seguro omitiendo comprobaciones críticas o inventando pasos que nunca ejecutó. Contrasta cada afirmación contra el registro real, explora el producto para hallar lo que no miró y exige oráculo, evidencia y criterio de bloqueo.',
+  'En Practica, resuelve «Auditar a un agente de IA» (45 min): supera el calentamiento de fronteras al céntimo, clasifica las 6 afirmaciones del agente, explora la app de fichas hasta provocar el fallo oculto y redacta el encargo corregido.',
+  ['20 min: teoría y ejemplo.','45 min: auditoría y exploración viva del agente IA.','35 min: contraste y cuaderno.','20 min: repaso y cierre.']);
+ improve(5,'Integrar toda la semana sin pistas ni apuntes: auditar una taquilla de cine nueva, cazar dos fallos en 12 casos y defender la decisión bajo presión.',
+  'En una auditoría real no hay pistas ni una lista cerrada de fallos: analizas el requisito en busca de ambigüedades, ejecutas una batería eficiente comprobando efectos secundarios en el estado y defiendes tu recomendación de lanzamiento con evidencia concreta incluso bajo presión de calendario.',
+  'En Practica, resuelve «Auditoría completa de un producto nuevo» (75 min, sin pistas): detecta la ambigüedad, diseña y ejecuta hasta 12 casos sobre el mapa interactivo de butacas, documenta los 2 fallos hallados y defiende tu recomendación frente a la presión del estreno.',
+  ['15 min: preparación sin apuntes.','75 min: auditoría completa de la taquilla de cine.','20 min: control semanal.','10 min: dossier y cierre.']);
  improve(6,'Predecir valores y tipos, corregir una expresión y ejecutarla con entradas nuevas.',
   'Una constante que coincide con una sola prueba no implementa una regla. Si el campo contiene "18", x + 5 devuelve texto; comprueba el tipo antes de corregir. En Revisa registrarás predicción, modificación, ejecución con tres entradas y razonamiento. Es evidencia de un ejercicio, independiente de haber recorrido la sesión.',
   'Dedica 12 minutos del bloque de práctica a la expresión guiada de Revisa; utiliza el taller libre para los demás ejercicios de JavaScript.',

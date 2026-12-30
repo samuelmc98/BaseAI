@@ -39,7 +39,7 @@ window.BaseIA.CampusState = (() => {
     // versioned attempt, not a claimed grade or completion flag.
     if(raw.version===VERSION && raw.evidence && typeof raw.evidence==='object' && !Array.isArray(raw.evidence)){
       for(const [key,entry] of Object.entries(raw.evidence)){
-        if(validIndex(key,48)&&BaseIA.Evidence?.decode(Number(key),entry))value.evidence[key]=entry;
+        if(validIndex(key,48)&&(BaseIA.Semana1Retos?.decode(Number(key),entry)||BaseIA.Evidence?.decode(Number(key),entry)))value.evidence[key]=entry;
       }
     }
     const sections=['notes','done','grades','attempts'];
@@ -80,14 +80,34 @@ window.BaseIA.CampusState = (() => {
     record.retos[id]=correct?'resuelto':'repasar';
     return correct?20:0;
   }
+  function demonstrated(record,id){
+    if(!record||!Number.isInteger(id)||id<0||id>=total())return false;
+    const raw=record.evidence?.[id];
+    if(BaseIA.Semana1Retos?.decode(id,raw))return !!BaseIA.Semana1Retos.demonstrated(id,raw);
+    if(BaseIA.Evidence?.ids.includes(id))return !!BaseIA.Evidence.demonstrated?.(id,raw);
+    if(id===1&&BaseIA.Limites){
+      const attempt=BaseIA.Limites.decode(record.limitReview);
+      const first=attempt?.first;
+      const g=first&&BaseIA.Limites.grade(first);
+      return !!(g?.pass&&!first.assisted&&!g.assisted);
+    }
+    return false;
+  }
+  function sessionState(record,id){
+    if(demonstrated(record,id))return 'Competencia demostrada';
+    if(record?.done?.[id])return 'Recorrida';
+    return 'Pendiente';
+  }
   function stats(record){
     const sessions=Object.keys(record.done).length;
     const totalSessions=total();
+    let demonstratedCount=0;
+    for(let i=0;i<totalSessions;i++)if(demonstrated(record,i))demonstratedCount++;
     const exams=Object.values(record.grades).filter(g=>g>=PASS).length;
     const solved=Object.values(record.retos||{}).filter(x=>x==='resuelto').length;
     const xp=100*exams+20*solved;
     const level=1+Math.floor(xp/200);
-    return {solved,xp,level,sessions,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
+    return {solved,xp,level,sessions,demonstrated:demonstratedCount,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
   }
   const hasVisibleNote=text=>typeof text==='string' && /[^\s\p{C}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/u.test(text);
   function noteReady(text,week,day,mode){
@@ -148,5 +168,5 @@ window.BaseIA.CampusState = (() => {
     record.attempts[week]=(record.attempts[week]||0)+1;
     return {grade,correct,answers};
   }
-  return {VERSION,PASS,DAYS,empty,clean,next,stats,hasVisibleNote,noteReady,complete,score,challenge};
+  return {VERSION,PASS,DAYS,empty,clean,next,demonstrated,sessionState,stats,hasVisibleNote,noteReady,complete,score,challenge};
 })();

@@ -1,17 +1,32 @@
-# Evidencia práctica del campus · IT-011
+# Evidencia práctica del campus · IT-013 (Rediseño completo de Semana 1)
 
-El recorrido y las prácticas demostradas son estados diferentes. El expediente local v2 conserva sesiones, notas, borradores, notas semanales, intentos y XP; `evidence` es un mapa opcional de ampliaciones versionadas. Ausencia de evidencia significa «sin evidencia registrada», no suspenso. Las actividades de repaso no conceden XP extra y los retos sustituidos conservan el máximo previo de 20 XP, una vez por sesión. La redacción abierta no se puntúa por longitud ni se acredita automáticamente; la revisión por otra persona no se valida como identidad o autoría. Toda evidencia es local, exportable y limitada a casos concretos. Los intentos repetidos y las pistas quedan registrados; no constituyen una evaluación supervisada.
+El recorrido y las prácticas demostradas son estados diferentes. El expediente local v2 conserva sesiones, notas, borradores, notas semanales, intentos y XP; `evidence` almacena evidencias versionadas (`v: 1`/`v: 2` heredadas y `v: 3` para los 6 retos interactivos de la Semana 1) sin migrar ni borrar datos previos.
 
-## Actividades y criterios
+## Tres estados visibles
 
-- S1D1–2: se conservan BR-009 y BR-010 (criterio y límites, ya integrados); los objetivos y el presupuesto de 120 min explicitan la aplicación y la transferencia.
-- S1D3: BR-011, siete reservas, predicciones cerradas antes de observar B, diagnóstico y ticket escrito. 56/70 sin redondeo, criterios críticos y control; el reproductor separado comparte el mismo motor y permite revisar el texto sin mostrar la solución. El alumno puede descargar únicamente su ticket.
-- S1D4: BR-012, versión C ficticia de carrito: elegir dos regresiones, predecir totales, comparar veredictos de confirmación y regresión, separar cierre de tickets de decisión de publicar. Portes omitidos en 74,99 € producen 63,74 € en vez de 68,74 €. Caso simulado, no bug del campus. Se preserva el taller B y sus comprobantes históricos.
-- S1D6 y S2D3: recuperación breve con casos distintos, sin ampliar duración total.
-- S2D1: conversión y suma con expresión acotada de JavaScript (`x`, `Number(x)`, números, `+`), predicciones, ejecución de tres entradas, tipo y razonamiento. Las expresiones no se ejecutan como código arbitrario en el origen del campus; el taller libre de JavaScript conserva la ejecución aislada existente. Una constante que acierte el primer dato no pasa la transferencia.
-- S2D4: BR-004, traza previa de valores y contador, mínimo 8/10 con resultado final y caso nuevo correctos. S2D5: BR-005, diagnosticar el índice inicial y la asignación frente a comparación; elegir correcciones y contrastar entradas nuevas. S3D5: adaptación anticipada de BR-007, auditar cobertura insuficiente de una prueba de API sugerida por IA, identificar tres verificaciones ausentes. Estas tres actividades se derivan de los resúmenes históricos; no equivalen a una nueva auditoría universitaria exhaustiva.
-- BR-006 ya integrado: HTTP 400 e integridad en Programa (semanas 12/13). BR-008 SQL recuentos se reserva al tramo 14/15. BR-001–003 y el informe completo de BR-007 pendientes de recuperar; no se atribuyen nuevas conclusiones no verificadas.
+El estado visible de cada sesión se calcula en vivo (`BaseIA.CampusState.sessionState`) desde la evidencia y el avance guardado:
 
-## Metodología y derechos
+- **Pendiente:** la sesión no está completada ni hay evidencia superada sin pistas.
+- **Recorrida:** la sesión está completada (`done === true`), conservando todo el progreso histórico. Un apunte libre como «nubes verdes» en S2D1 marca *Recorrida*, nunca *Competencia demostrada*.
+- **Competencia demostrada:** se superan los criterios críticos del reto **sin pistas**.
 
-Redacción, simulaciones, código y casos ficticios originales. Consulta metodológica previa en los informes BR-009/010/011/012: [MIT 6.005 Debugging](https://ocw.mit.edu/ans7870/6/6.005/s16/classes/11-debugging/index.html), [MIT Bugs and Bug Reporting](https://ocw.mit.edu/courses/cms-611j-creating-video-games-fall-2014/77735532cada1b978e3545dbe5b57da0_MITCMS_611JF14_BugReportng.pdf), [BYU Regression Test](https://faculty.cs.byu.edu/~rodham/cs428/regression-test.pdf), [Harvard CS50P Testing](https://cs50.harvard.edu/python/psets/5/test_twttr/). No se incorpora material docente externo. Los presupuestos de tiempo son orientativos, no medición real de duración; el piloto de JavaScript requiere auditoría académica específica y validación con alumnos antes de ampliar al resto de sesiones.
+Reglas comunes vigentes:
+
+- Cada reto de la Semana 1 ocupa el bloque central de `Practica` (45–75 minutos de las 2 horas).
+- Repetir tras cerrar un intento rota a una variante distinta para evitar memorizar la solución.
+- El texto libre se muestra como «redacción pendiente de revisión»; su longitud no puntúa.
+- Máximo 20 XP por sesión, una sola vez; *Siguiente clase* permanece siempre disponible.
+
+## Los 6 retos interactivos de la Semana 1 (`js/modules/semana1-retos.js` · `v: 3`)
+
+- **Día 1 · La reunión antes de programar (45 min · Gimnasio):** constructor de preguntas bloqueantes con dos interpretaciones + autoevaluación frente a 5 ambigüedades + 8 predicciones cerradas + clasificación de 8 evidencias (crítica: «Sin evidencia sobre la lista») + priorización de 3 riesgos.
+- **Día 2 · Cazar siete versiones defectuosas (45 min · Aparcamiento):** particiones y laboratorio de *mutation testing* donde el alumno diseña hasta 10 casos (incluyendo decimales y residentes) y los ejecuta contra 7 versiones defectuosas ocultas hasta cazarlas todas y explicar qué regla rompe cada una.
+- **Día 3 · Tres quejas y ningún dato (50 min · Restaurante):** calentamiento sin apuntes + app interactiva de reservas (crear, editar, cancelar, aforo) + constructor de 2 tickets verificados por un reproductor automático desde cero que rechaza cualquier paso sobrante + respuesta al falso defecto de 30 caracteres.
+- **Día 4 · Versión C con el reloj en contra (50 min · Carrito C):** tablero interactivo de 12 pruebas con reloj simulado de 25 min, aviso de Producto sobre la campaña de cupón, predicciones bloqueadas, consola de versión C con 3 variantes ocultas (`sinCupon`, `acumula`, `sinStock`), veredictos y decisión de bloqueo.
+- **Día 5 · Auditar a un agente de IA (45 min · Fichas de incidencias):** calentamiento BVA al céntimo (`29,99 / 30,00 / 30,01`) + auditoría de 6 afirmaciones contra el registro literal (crítica: afirmación inventada) + app exploratoria viva con 3 variantes ocultas de pérdida de datos + reescritura del encargo con oráculo y criterio de bloqueo.
+- **Día 6 · Auditoría completa de un producto nuevo (75 min · Taquilla de cine, sin pistas):** detección de ambigüedad, diseño y ejecución de hasta 12 casos en un mapa interactivo de 12 butacas con 2 de 5 defectos ocultos, tickets verificados contra los casos ejecutados, recomendación vinculada a evidencia y defensa bajo presión del estreno.
+
+## Semanas 2 y 3 (conservadas)
+
+- **S2D1 (piloto 3 estados):** conversión y suma en JavaScript (`Number(x) + 5`).
+- **S2D3, S2D4, S2D5 y S3D5:** recuperación espaciada, traza de contador (BR-004), depuración (BR-005) y auditoría de prueba de API sugerida por IA (BR-007).
