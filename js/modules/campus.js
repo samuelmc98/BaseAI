@@ -257,7 +257,7 @@ window.BaseIA.Campus = (() => {
       ${view!=='lesson'?`<div class="back-class">${button(next.allDone?'Repasar clases':'Continuar · Semana '+(next.week+1)+' / Día '+(next.day+1),'resume','primary')}</div>`:''}
       <div class="desk ${view==='lesson'?'classroom':''}">
         ${view==='lesson'?`<aside class="week-index">
-          <div class="week-art"><img alt="" src="assets/expedicion.webp"><span>SEMANA ${week+1}</span></div>
+          <div class="week-art"><img alt="" src="assets/qa-career.webp"><span>SEMANA ${week+1}</span></div>
           <details data-days><summary>${h(current().row[0])} · Día ${day+1}/6</summary>
           <nav aria-label="Clases de esta semana">${detailed().lessons.map((u,i)=>{const sid=week*6+i,st=state.sessionState(record,sid);const mark=st==='Competencia demostrada'?'★ ':record.done[sid]?'✓ ':('0'+(i+1)+'  ');return button(mark+u.title.split(' · ')[0],'day:'+i,'',i===day?'aria-current="step"':'');}).join('')}</nav>
           </details>

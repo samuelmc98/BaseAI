@@ -46,7 +46,7 @@ def select(repo,base,head,files):
     jobs=set();reasons=[];unknown=[]
     for f in files:
         if f.startswith(('docs/','legal/')) and f.endswith('.md') or f in ('README.md',):continue
-        if f in ('css/journey.css','assets/expedicion.webp','js/modules/theme.js') or f.startswith('legal/') and f.endswith('.html'):
+        if f in ('css/journey.css','assets/qa-career.webp','js/modules/theme.js') or f.startswith('legal/') and f.endswith('.html'):
             jobs.update(('qa_journey',STATIC));continue
         if f.startswith(('css/','assets/')) or f=='index.html':
             jobs.update(('qa_experience',STATIC));continue

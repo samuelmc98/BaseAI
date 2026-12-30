@@ -37,7 +37,7 @@ def run(b,w,t):
     if t=='light':L('[data-theme-toggle]').press('Enter')
     check('portada');colors(L('[data-action=resume]'));shot('portada')
     assert L('.journey-status').is_visible()
-    assert L('.journey-hero').evaluate("e=>getComputedStyle(e).backgroundImage.includes('expedicion.webp')")
+    assert L('.journey-hero').evaluate("e=>getComputedStyle(e).backgroundImage.includes('qa-career.webp')")
     assert L('[data-nav=inicio]:visible').count()==1
     assert L('[data-nav=inicio]:visible').get_attribute('aria-current')=='page'
     for nav in ['academia','aprendizaje','laboratorio']:

@@ -338,11 +338,11 @@ test('Study shell and labs use the new brand and local stylesheet',()=>{
 test('Landing page assets match the relative routes used on Pages',()=>{
   const shell=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const campus=fs.readFileSync(path.join(root,'js/modules/campus.js'),'utf8');
-  for(const [text,asset] of [[shell,'assets/mark.svg'],[campus,'assets/expedicion.webp']]){
+  for(const [text,asset] of [[shell,'assets/mark.svg'],[campus,'assets/qa-career.webp']]){
     assert.ok(text.includes(asset));
     assert.ok(fs.statSync(path.join(root,asset)).size>0);
   }
-  assert.equal(fs.readFileSync(path.join(root,'assets/expedicion.webp')).toString('ascii',8,12),'WEBP');
+  assert.equal(fs.readFileSync(path.join(root,'assets/qa-career.webp')).toString('ascii',8,12),'WEBP');
 });
 test('Static pages omit referrers and the practice page limits resources to local files',()=>{
   const read=p=>fs.readFileSync(path.join(root,p),'utf8');
