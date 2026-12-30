@@ -42,9 +42,9 @@ window.BaseIA.Campus = (() => {
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
     if(raw.limitReview!==undefined && candidate.limitReview!==raw.limitReview)throw new Error('El reto de límites contiene datos incompatibles. Conserva el original.');
-    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts','noteModes','evidence']){
+    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts','noteModes','evidence','evidenceArchive']){
       const section=raw[field];
-      if(section===undefined && ['attempts','archive','retos','workshops','drafts','noteModes','evidence'].includes(field))continue;
+      if(section===undefined && ['attempts','archive','retos','workshops','drafts','noteModes','evidence','evidenceArchive'].includes(field))continue;
       if(!section || typeof section!=='object' || Array.isArray(section) ||
         Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
         throw new Error('La copia contiene datos incompatibles. Conserva el original.');
@@ -61,7 +61,18 @@ window.BaseIA.Campus = (() => {
       if(raw && (raw.version===1 || raw.version===undefined) && raw.notes && raw.done){
         validatedCopy({...raw,version:state.VERSION,grades:raw.grades??{}});
         record=state.clean(raw);
-      }else record=validatedCopy(raw);
+      }else {
+        // Recover previously accepted malformed week-1 records safely. Do not silently drop them.
+        const check=state.clean(raw), repaired=JSON.parse(JSON.stringify(raw));
+        let recovered=false;
+        for(const [id,entry] of Object.entries(raw.evidence||{})){
+          if(/^[0-5]$/.test(id)&&check.evidence[id]!==entry&&state.archiveEvidence(repaired,+id,entry)){
+            delete repaired.evidence[id];recovered=true;
+          }
+        }
+        record=validatedCopy(repaired);
+        if(recovered){saveError='Se ha apartado evidencia antigua incompatible. El original se conserva en tu expediente y en la exportación.';}
+      }
     }catch{record=state.empty();readFailed=true;}
   }
   function storageMessage(){
@@ -167,13 +178,13 @@ window.BaseIA.Campus = (() => {
   }
   function evidenceLabel(id){
     if(BaseIA.Semana1Retos?.decode(id,record.evidence?.[id]))return BaseIA.Semana1Retos.status(id,record.evidence?.[id]);
-    if(BaseIA.Evidence?.ids.includes(id))return BaseIA.Evidence.status(id,record.evidence?.[id]);
+    if(BaseIA.Evidence?.ids.includes(id))return id<=5&&record.evidence?.[id]?'Evidencia de actividad anterior · '+BaseIA.Evidence.status(id,record.evidence[id]):BaseIA.Evidence.status(id,record.evidence?.[id]);
     if(id===1&&BaseIA.Limites){const attempt=BaseIA.Limites.decode(record.limitReview);const g=attempt?.last&&BaseIA.Limites.grade(attempt.last);if(g?.pass)return 'Reto de límites superado · consulta el primer intento en Revisa';if(g)return 'Reto de límites realizado · necesita repaso';}
     if(id>=6)return 'Sin evidencia registrada · evaluación práctica específica pendiente';
     return record.workshops?.[id]?'Informe del taller registrado · no certifica dominio':'Sin evidencia de taller registrada';
   }
   function checkpoint(unit,id){
-    if(id>=2&&id<=5&&BaseIA.Semana1Retos){
+    if(id<=5&&BaseIA.Semana1Retos){
       const doneS1=BaseIA.Semana1Retos.completed(id,record.evidence?.[id]);
       return `<section class="workshop evidence-review" data-check data-s1-review="${id}"><small>RETO DE PRÁCTICA · ${h(BaseIA.Semana1Retos.durations[id])}</small><h3>${h(BaseIA.Semana1Retos.titles[id])}</h3><p>${doneS1?'Reto registrado: '+h(BaseIA.Semana1Retos.status(id,record.evidence?.[id]))+'. Puedes revisar el detalle o repetir con otra variante en Practica.':'Este reto interactivo se realiza en la pestaña Practica ('+h(BaseIA.Semana1Retos.durations[id])+').'}</p>${button(doneS1?'Abrir reto en Practica':'Ir al reto práctico →','pane:lab','primary')}</section>`;
     }
@@ -294,11 +305,13 @@ window.BaseIA.Campus = (() => {
       });
       const s1El=root.querySelector('[data-s1-challenge]');
       if(s1El&&BaseIA.Semana1Retos)BaseIA.Semana1Retos.mount(s1El,+s1El.dataset.s1Challenge,record.evidence?.[id],record.retos[id]==='resuelto',(raw,passed,finished)=>{
-        const previous=record.evidence?.[id], prior=record.retos[id];
+        const previous=record.evidence?.[id], prior=record.retos[id], priorArchive={...record.evidenceArchive};
+        if(previous && !BaseIA.Semana1Retos.decode(id,previous) && !state.archiveEvidence(record,id,previous))return {ok:false};
         (record.evidence||={})[id]=raw;
         if(finished)state.challenge(record,id,passed);
         if(!save()){
           if(previous===undefined)delete record.evidence[id];else record.evidence[id]=previous;
+          record.evidenceArchive=priorArchive;
           if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
           return {ok:false};
         }
@@ -360,7 +373,7 @@ window.BaseIA.Campus = (() => {
   function lesson(){
     const detail=detailed(),unit=detail.lessons[day],id=week*6+day;
     const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.workshops[day]??record.stockReport):state.noteReady(record.notes[id],week,day,record.noteModes?.[id]);
-    const [question,concept,reason,example]=BaseIA.lecturas[id];
+    const [question,concept,reason,example]=BaseIA.lecturas[id],academic=unit.academic;
     const next=followingClass();
     const destination=next?(next.w===week?'clase '+(next.d+1):'semana '+(next.w+1)):'programa';
     const [main,...sub]=unit.title.split(' · ');
@@ -375,6 +388,7 @@ window.BaseIA.Campus = (() => {
       <nav class="flow-steps" aria-label="Secciones de la clase">${[['learn','Aprende'],['lab','Practica'],['review','Revisa']].map(([key,label],i)=>button(label,'pane:'+key,'','aria-pressed="'+(i===0)+'"')).join('')}</nav>
       <section data-pane="learn">
         <div class="reading">
+          ${academic?'<p class="academic-goal"><strong>Objetivo de la clase:</strong> '+h(academic.goal)+'</p><details class="fold"><summary>Recupera lo aprendido antes de empezar</summary><p>'+h(academic.recall)+'</p><p>Intenta responder sin consultar apuntes; vuelve después de la práctica para contrastar tu respuesta.</p></details>':''}
           <h2>${h(question)}</h2>
           <p>${h(concept)}</p><p>${h(reason)}</p>
           <aside class="worked"><h3>Ejemplo explicado</h3><p>${h(example)}</p></aside>
@@ -388,9 +402,10 @@ window.BaseIA.Campus = (() => {
       <section data-pane="lab" hidden>
         <div class="lab-brief"><p>${h(unit.tasks[0])}</p>
         <details class="fold"><summary>Pasos y pista</summary><ol>${unit.tasks.slice(1).map(t=>'<li>'+h(t)+'</li>').join('')}</ol><p>${h(unit.hint)}</p><p><strong>Ejemplo de la actividad</strong> ${h(unit.example)}</p></details></div>
+        ${academic?'<details class="fold" data-academic-artifact><summary>Qué debes entregar y cómo revisarlo</summary><p>'+h(academic.artifact)+'</p><ul>'+academic.rubric.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul><p>El texto abierto se revisa con estos criterios; no se acredita automáticamente.</p></details>':''}
         ${earlier}
         ${week===0&&BaseIA.Semana1Retos?`<section class="workshop s1-challenge" data-s1-challenge="${day}"><small></small><h3 tabindex="-1">${h(BaseIA.Semana1Retos.titles[day])}</h3><div data-s1-body></div><p role="status" data-s1-status></p></section>`:''}
-        ${week===0&&day>0&&BaseIA.Semana1Retos?`<details class="fold"><summary>Taller complementario del carrito (versión base)</summary>${BaseIA.Taller.html(week,day,h)}</details>`:BaseIA.Taller.html(week,day,h)}
+        ${week===0&&BaseIA.Semana1Retos?`<details class="fold"><summary>Taller anterior · opcional, fuera del tiempo de la clase</summary>${BaseIA.Taller.html(week,day,h)}</details>`:BaseIA.Taller.html(week,day,h)}
         <details class="fold notes-fold" data-notebook><summary><span data-note-label>${record.notes[id]?'Ver mis apuntes':'Añadir apuntes'}</span> <small data-note-status></small></summary>
           ${week===0?'':button('Usar plantilla','worksheet','secondary')+button('Usar apuntes libres','free-notes','secondary')}<p role="status" data-sheet-message>${record.noteModes?.[id]==='template'?'Modo plantilla: conserva los títulos y escribe texto o un número en cada apartado.':record.noteModes?.[id]==='free'?'Modo apuntes libres. Escribe tus resultados, dudas o ideas.':''}</p>
           <label for="campus-notes">Cuaderno personal</label>
@@ -402,7 +417,9 @@ window.BaseIA.Campus = (() => {
         <div data-review-summary></div>
         ${!(id<=5&&BaseIA.Semana1Retos)&&BaseIA.Evidence?.ids.includes(id)&&!BaseIA.Evidence.rewardIds.includes(id)?evidencePanel(id,true):''}
         ${checkpoint(unit,id)}
-        ${id===0?'<qa-criterio></qa-criterio>':''}
+        ${id===4&&BaseIA.Competencias?.rows[4]?.caseData?`<details class="fold"><summary>Transferencia opcional · audita otro contrato (sin XP adicional)</summary><p>${h(BaseIA.Competencias.rows[4].caseData.contract)}</p><p>Predice portes y total; anótalos antes de abrir la observación.</p><details class="fold"><summary>Ver ejecución simulada</summary><p>${h(BaseIA.Competencias.rows[4].caseData.observed)}</p><p>¿Cumple? ¿Qué evidencia lo demuestra? ${h(BaseIA.Competencias.rows[4].caseData.transfer)}</p><details class="fold"><summary>Contrastar con la explicación después de responder</summary><p>${h(BaseIA.Competencias.rows[4].caseData.feedback)}</p></details></details></details>`:''}
+        ${id===0?'<details class="fold"><summary>Repaso anterior (opcional)</summary><qa-criterio></qa-criterio></details>':''}
+        ${id===1?'<details class="fold"><summary>Repaso anterior de límites (opcional)</summary><section class="workshop limit-review"><small></small><h3 tabindex="-1">¿La descarga cumple la regla?</h3><div data-limites-body></div><p role="status" data-limites-status></p></section></details>':''}
         <details class="fold"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer||unit.hint)}</p><p>${h(unit.review)}</p></details>
         ${day===5?`<details class="fold" data-exam ${lastQuiz?'open':''}><summary>Control semanal · ${record.grades[week]>=80?'Aprobado':'Mínimo 80 %'}</summary>${quizView()}</details>${button('Descargar dossier semanal','dossier','secondary')}`:''}
         <p data-message role="alert" tabindex="-1"></p>
@@ -418,7 +435,7 @@ window.BaseIA.Campus = (() => {
     const quiz=weekQuiz(),best=record.grades[week];
     quizIndex=0;
     return `<section class="campus-exam"><h3>Control semanal</h3>
-      <p>${quiz.length} ${quiz.length===1?'pregunta':'preguntas'} · objetivo 80 %. ${best===undefined?'Sin calificación.':'Mejor nota: '+best+'% · Intentos: '+(record.attempts[week]||0)}</p>
+      <p>${quiz.length} ${quiz.length===1?'pregunta':'preguntas'} · objetivo 80 %. ${best===undefined?'Sin calificación.':'Mejor nota registrada (incluye controles anteriores): '+best+'% · Intentos: '+(record.attempts[week]||0)}</p>
       <form data-quiz>
        <p data-question-count role="status">Pregunta 1 de ${quiz.length}</p>
        ${quiz.map(([question,opts],i)=>`<fieldset data-question="${i}" ${i?'hidden':''}><legend>${i+1}. ${h(question)}</legend>
@@ -494,8 +511,9 @@ window.BaseIA.Campus = (() => {
       <div class="practice-links">${button('Exportar progreso y cuaderno','export','primary')}${button('Importar una copia','import','secondary')}
       <input type="file" data-import accept="application/json,.json" hidden></div>
       <p class="muted">Antes de importar, exporta tu progreso actual. La copia sustituirá los datos de este perfil en este navegador.</p>
+      ${Object.keys(record.evidenceArchive||{}).length?'<details class="fold"><summary>Evidencia anterior conservada</summary><p>Los intentos antiguos se conservan en el JSON de progreso; no se confunden con los nuevos retos. No se pierde XP ni la marca de clase recorrida.</p><ul>'+Object.entries(record.evidenceArchive).map(([k,v])=>'<li>Clase '+(+k.split(':')[0]+1)+' · registro histórico '+(+k.split(':')[1]+1)+'</li>').join('')+'</ul></details>':''}
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
-      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[0,1,2,3,4,5,6,8,9,10,16].map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
+      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[...new Set([0,1,2,3,4,5,...BaseIA.Evidence.ids])].map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         if(!available[w]&&record.grades[w]===undefined)return "";

@@ -1,0 +1,99 @@
+"""IT-012: actual browser controls, all 37 new staged cases; no real user data or network."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlparse
+import os,json,sys
+ROOT=Path.cwd()
+def route(r):
+ u=urlparse(r.request.url)
+ f=(ROOT/(u.path[1:] or 'index.html')).resolve()
+ if u.hostname=='qa.github.io' and f.is_relative_to(ROOT) and f.is_file():r.fulfill(path=f)
+ else:r.abort()
+def run(b,width,theme):
+ ctx=b.new_context(viewport={'width':width,'height':820},is_mobile=width<500,has_touch=width<500,reduced_motion='reduce')
+ ctx.route('**/*',route);p=ctx.new_page();p.set_default_timeout(12000);errors=[];dialogs=[]
+ p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:(dialogs.append(d.message),d.accept()))
+ p.goto('https://qa.github.io/');L=p.locator
+ def act(x):L('[data-action="'+x+'"]:visible').first.press('Enter')
+ def no_overflow():assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,theme,L('.flow-title').inner_text())
+ if theme=='dark':act('theme')
+ act('resume')
+ new_ids=p.evaluate('BaseIA.Competencias.ids.filter(id=>id>=6)')
+ def record():return p.evaluate("JSON.parse(localStorage['campus2027:local']||'{}')")
+ def submit(box,fields):
+  controls=box.locator('form select, form textarea, form input')
+  assert controls.count()==len(fields),(width,theme,controls.count(),fields)
+  for i,val in enumerate(fields):
+   item=controls.nth(i)
+   if item.evaluate('(el)=>el.tagName')=='SELECT':item.select_option(str(val))
+   else:item.fill(str(val))
+  box.locator('form button[type=submit]').press('Enter')
+  no_overflow()
+ for id in range(48):
+  assert L('[data-pane=learn]').is_visible()
+  assert L('.academic-goal').is_visible()
+  assert L('.academic-goal').inner_text().endswith(p.evaluate('(id)=>BaseIA.Competencias.rows[id].goal',id))
+  no_overflow()
+  act('pane:lab');assert L('[data-academic-artifact]').is_visible()
+  L('[data-academic-artifact] summary').press('Enter');assert L('[data-academic-artifact] li').count()==3
+  no_overflow()
+  act('pane:review')
+  if id in new_ids:
+   box=L('[data-evidence="'+str(id)+'"]');assert box.is_visible()
+   assert 'Sin evidencia registrada' in L('[data-evidence-label]').inner_text()
+   data=p.evaluate('(id)=>BaseIA.Competencias.steps(id).map(q=>({body:q.body,answers:q.fields.map(f=>f.expected??"Justificación para revisión humana") }))',id)
+   assert data[1]['body'].split('\n')[0] not in box.inner_text()
+   box.locator('form button[type=submit]').press('Enter')
+   assert box.locator('[aria-invalid=true]').count()>=1
+   for i,stage in enumerate(data):
+    if id==7 and i==0:
+     prior=record()
+     p.evaluate("window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};void 0")
+     submit(box,stage['answers']);assert 'Sin guardar' in box.inner_text() and record()==prior
+     p.evaluate('Storage.prototype.setItem=window.originalSet;void 0')
+    submit(box,stage['answers'])
+    if id==7 and i==0:
+     assert 'Paso 2 de 3' in box.inner_text()
+   assert 'Decisiones superadas' in box.inner_text(),(id,box.inner_text())
+   assert 'justificación pendiente' in L('[data-evidence-label]').inner_text()
+   assert not record()['done']
+   assert record()['retos'][str(id)]=='resuelto'
+   assert p.evaluate('(id)=>!!BaseIA.Evidence.decode(id,JSON.parse(localStorage["campus2027:local"]).evidence[id])',id)
+   if id==77:
+    L('[data-evidence="'+str(id)+'"] button').filter(has_text='Repetir práctica').press('Enter')
+    assert 'Intento 2' in box.inner_text()
+    box.locator('button').filter(has_text='Ver pista').press('Enter')
+    for stage in data:submit(box,stage['answers'])
+    assert 'Primer intento:' in box.inner_text() and 'Intentos: 2' in box.inner_text()
+   print(width,theme,'S'+str(id//6+1)+'D'+str(id%6+1),'OK',flush=True)
+  if id%6==5:
+   L('[data-exam] summary').press('Enter')
+   assert L('[data-question]').count()==5
+   # Exercise one full revised weekly control on each of the eight weeks.
+   answers=p.evaluate('(w)=>(BaseIA.enero[w]||BaseIA.guias[w].detail).quiz.map(q=>q[2])',id//6)
+   for i,k in enumerate(answers):
+    L('input[name="q'+str(i)+'"][value="'+str(k)+'"]').check()
+    if i<4:act('question:next')
+   L('[data-quiz] button[type=submit]').press('Enter')
+   assert record()['grades'][str(id//6)]==100
+  if id<47:act('next')
+  no_overflow()
+ assert len(record()['evidence'])==37
+ assert len(record()['retos'])==37
+ assert not record()['done']
+ act('view:record')
+ with p.expect_download() as downloaded:act('export')
+ saved=json.loads(Path(downloaded.value.path()).read_text())
+ assert saved==record()
+ old={k:v for k,v in saved.items() if k!='evidence'};old['done']={'41':True};old['notes']={'41':'Nota histórica'}
+ L('[data-import]').set_input_files({'name':'legacy.json','mimeType':'application/json','buffer':json.dumps(old).encode()})
+ p.wait_for_function("JSON.parse(localStorage['campus2027:local']).done[41]===true")
+ assert record()['notes']['41']=='Nota histórica' and record()['retos']==old['retos'] and not record()['evidence']
+ assert not errors,errors
+ ctx.close();print(width,theme,'48 clases, 37 casos, 8 controles, exportación y legado OK',flush=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
+ combos=[(360,'light'),(1366,'dark'),(360,'dark'),(1366,'light')]
+ if len(sys.argv)>1:combos=[combos[int(sys.argv[1])]]
+ for w,t in combos:run(b,w,t)
+ b.close()

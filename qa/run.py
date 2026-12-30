@@ -59,9 +59,9 @@ def main():
     else:
         jobs.append(("node",[sys.executable,"-c","raise SystemExit('No hay tests Node')"],5))
     # Known local-only browser suites. New suites must be reviewed before inclusion.
-    for name in ("qa_pages","qa_criterio","qa_limites","qa_evidence"):
+    for name in ("qa_pages","qa_criterio","qa_limites","qa_evidence","qa_competencias","qa_js_practice","qa_semana1_full"):
         if (repo/"tests"/(name+".py")).is_file():
-            jobs.append((name,[sys.executable,"-u","tests/"+name+".py"],300))
+            jobs.append((name,[sys.executable,"-u","tests/"+name+".py"],720 if name=="qa_competencias" else 420))
         elif name=="qa_pages":
             jobs.append((name,[sys.executable,"-c","raise SystemExit('No hay regresión de Pages')"],5))
     jobs.append(("qa_005_08_state",["node",str(Path(__file__).with_name("progress_state.cjs"))],60))

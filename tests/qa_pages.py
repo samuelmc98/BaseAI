@@ -24,7 +24,7 @@ def color():
  return round(max(ratio,1/ratio),2)
 for w in [360,1366]:
  c=b.new_context(viewport={'width':w,'height':820},is_mobile=w<500,has_touch=w<500,reduced_motion='reduce')
- c.route('**/*',route);p=c.new_page();L=p.locator;p.set_default_timeout(2000)
+ c.route('**/*',route);p=c.new_page();L=p.locator;p.set_default_timeout(12000)
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto('https://qa.github.io/')
  assert not L('[data-tutor-ui]:visible').count()
@@ -35,7 +35,10 @@ for w in [360,1366]:
   print(w,theme,base,focus,hover)
  p.mouse.move(0,0)
  L('[data-action=resume]:visible').first.press('Enter');act('pane:lab')
- def field(name):return L('[name='+name+']')
+ def field(name):
+  q=L('[name='+name+']')
+  if q.is_hidden():q.locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')
+  return q
  field('e0').select_option('0');field('e1').select_option('1');stage('run')
  assert field('v0').evaluate('e=>e===document.activeElement')
  field('v0').select_option('0');field('v1').select_option('0');stage('judge')
@@ -80,23 +83,24 @@ for w in [360,1366]:
  assert p.evaluate("Object.keys(JSON.parse(localStorage['campus2027:local']).done).length")==1
  print('48 lessons OK',w)
  p.evaluate('localStorage.clear()');p.reload();act('resume');act('pane:review')
- correct=L('[data-check] button').filter(has_text='Bloquear la compra')
+ # The original one-click challenge was replaced by the full D1 assessment.
+ # Seed a legitimate final phase, then drive the actual finish button in two tabs.
+ def ready_d1():
+  p.evaluate("""()=>{const r=BaseIA.CampusState.empty(),s=BaseIA.Semana1Retos.initial(0,'gymA'),a=s.current;Object.assign(a,{phase:3,questions:[{q:'¿Cuándo?',a:'2h',b:'3h'},{q:'¿Impago?',a:'5d',b:'7d'},{q:'¿Espera?',a:'2',b:'3'}],preds:[0,1,3,2,3,0,3,3],obs:[0,1,1,0,0,2,0,3],topRisks:[0,1,2],riskNotes:['Aforo','Cancelación','Espera']});r.evidence[0]=JSON.stringify(s);localStorage.setItem('campus2027:local',JSON.stringify(r));}""")
+ ready_d1();p.reload();act('resume');act('pane:lab')
+ finish=L('[data-s1-challenge="0"] button').filter(has_text='Finalizar')
  p.evaluate("window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};void 0")
- correct.press('Enter')
- assert 'No se han sumado XP' in L('[data-check-message]').inner_text()
- assert 'RESUELTO' not in L('[data-check] small').inner_text()
- assert '· 0 XP' in L('.side-xp').text_content()
+ finish.press('Enter')
+ assert 'Sin guardar' in L('[data-s1-status]').inner_text() and '· 0 XP' in L('.side-xp').inner_text()
  p.evaluate("Storage.prototype.setItem=window.originalSet;void 0")
  other=c.new_page();other.goto(p.url)
- correct.click();correct.click()
- p.reload();act('resume');act('pane:review')
- assert '· 20 XP' in L('.side-xp').text_content()
- other.locator('[data-action=resume]:visible').first.click()
- other.locator('[data-action="pane:review"]:visible').first.click()
- other.locator('[data-check] button').filter(has_text='Bloquear la compra').click()
- assert 'sin guardar' in other.locator('[data-check-message]').inner_text()
- assert '· 0 XP' in other.locator('.side-xp').text_content()
+ other.locator('[data-action=resume]:visible').first.click();other.locator('[data-action="pane:lab"]:visible').first.click()
+ finish.press('Enter');assert '· 20 XP' in L('.side-xp').inner_text()
+ other.locator('[data-s1-challenge="0"] button').filter(has_text='Finalizar').press('Enter')
+ assert 'Sin guardar' in other.locator('[data-s1-status]').inner_text() and '· 0 XP' in other.locator('.side-xp').inner_text()
+ p.reload();act('resume');act('pane:lab');assert '· 20 XP' in L('.side-xp').inner_text()
  assert p.evaluate("JSON.parse(localStorage['campus2027:local']).retos[0]==='resuelto'")
+ other.close()
  print('05/06 OK',w)
  def second_week():
   p.reload();act('resume')

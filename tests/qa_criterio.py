@@ -29,6 +29,7 @@ def check(browser, width, dark):
     def review():
         page.locator('[data-action=resume]:visible').first.press('Enter')
         page.locator('.flow-steps [data-action="pane:review"]').press('Enter')
+        page.locator('qa-criterio').locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')
 
     review()
     panel = page.locator('qa-criterio')

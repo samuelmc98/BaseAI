@@ -4,6 +4,8 @@ window.BaseIA = window.BaseIA || {};
 BaseIA.Evidence = (() => {
   'use strict';
   const ids=[2,3,5,6,8,9,10,16], rewardIds=[2,3,6,9,10,16], version=1, day4Version=2, maxAttempts=30;
+  const academic=BaseIA.Competencias, additional=(academic?.ids||[]).filter(id=>id>=6);
+  ids.push(...additional);rewardIds.push(...additional);ids.sort((a,b)=>a-b);rewardIds.sort((a,b)=>a-b);
   const titles={
     2:'¿Puede otra persona reproducir tu incidencia?',
     3:'Versión C con el reloj en contra',
@@ -15,6 +17,7 @@ BaseIA.Evidence = (() => {
     16:'Audita una prueba sugerida por IA'
   };
   const time={2:'15–20 min',3:'50 min',5:'3 min',6:'12 min',8:'2 min',9:'12 min',10:'15 min',16:'15 min'};
+  for(const id of additional){titles[id]='Caso independiente · decisiones y transferencia';time[id]='15 min';}
   const day4Budget=25;
   const day4Variants=['sinCupon','acumula','sinStock'];
   const day4Roles=['Descartar','Humo','Confirmación','Regresión'];
@@ -143,6 +146,7 @@ BaseIA.Evidence = (() => {
     return [plan1,plan2,predict,judge];
   }
   function steps(id,a,index=0,variant=null){
+    if(additional.includes(id))return academic.steps(id);
     if(id===2){
       const p=durations.map((n,i)=>question('Predicción '+(i+1)+' de 7',reserveRule+'\nDuración: '+n+' minutos. No se muestran resultados de B hasta cerrar las siete predicciones.',[choice('Clasificación',classification),choice('¿Qué exige la regla?',outcomes)],'Comprueba el rango y el incremento antes de aplicar el umbral.'));
       const v=durations.map((n,i)=>question('Ejecución '+(i+1)+' de 7','Versión B · sala libre · '+n+' min.\nPredijiste: '+(outcomes[+a[i]?.[1]]??'—')+'.\nResultado observado: '+outcomes[obs[i]]+'.',[choice('Contrasta la regla con lo observado',verdict)],'Un rechazo esperado es una prueba que pasa.'));
@@ -229,6 +233,7 @@ BaseIA.Evidence = (() => {
   }
   function grade(id,a,index=0){
     if(!validateAttempt(id,a,index,true,true))return null;
+    if(additional.includes(id))return academic.grade(id,a);
     const b=a.answers;let score=0,max=0,critical=true,feedback=[];
     if(id===2){
       const classHits=exp.filter((x,i)=>+b[i][0]===Number(x!==0)).length,predHits=exp.filter((x,i)=>+b[i][1]===x).length,verdictHits=exp.filter((x,i)=>+b[7+i][0]===Number(x===obs[i])).length,causeHits=Number(b[14][0]==='0')+Number(b[15][0]==='1');
@@ -321,6 +326,7 @@ BaseIA.Evidence = (() => {
     const s=decode(id,raw);if(!s)return 'Sin evidencia registrada';
     const g=results(id,s);if(!g.length)return 'Práctica iniciada';
     if(demonstrated(id,raw)){
+      if(additional.includes(id))return 'Decisiones demostradas · justificación pendiente de revisión';
       if(id===2)return 'Decisiones demostradas · redacción pendiente de revisión';
       if(id===3)return 'Competencia demostrada · redacción pendiente de revisión';
       if(id===6)return 'Competencia demostrada · caso sin pistas';
@@ -370,9 +376,9 @@ BaseIA.Evidence = (() => {
       const i=s.history.length,a=s.current,n=a.answers.length,variant=isDay4V2Attempt(a)?a.variant:null;
       const list=steps(id,a.answers,i,variant),g=grade(id,a,i);
       if(g){
-        node('h4',g.pass?'Práctica superada':'Necesitas repasar');const first=results(id,s)[0];
+        node('h4',g.pass?(additional.includes(id)?'Decisiones superadas':'Práctica superada'):'Necesitas repasar');const first=results(id,s)[0];
         node('p','Resultado: '+g.score+'/'+g.max+' · '+(g.assisted?'Con ayuda':'Sin pistas')+' · Primer intento: '+first.score+'/'+first.max+' ('+(first.assisted?'con ayuda':'sin pistas')+') · Intentos: '+(i+1)+'.');
-        node('p',status(id,JSON.stringify(s))+'. '+(id===2?'Objetivo 56/70 y criterios críticos. La nota mide decisiones; la redacción queda pendiente de revisión.':id===3?'El resultado verifica presupuesto, confirmaciones, predicciones, veredictos y bloqueo de C. El texto libre figura como «redacción pendiente de revisión».':id===6?'La prueba verifica tres entradas, el tipo y el razonamiento en este ejercicio; no certifica dominio completo de JavaScript.':'El resultado se limita al caso simulado.'));
+        node('p',status(id,JSON.stringify(s))+'. '+(id===2?'Objetivo 56/70 y criterios críticos. La nota mide decisiones; la redacción queda pendiente de revisión.':id===3?'El resultado verifica presupuesto, confirmaciones, predicciones, veredictos y bloqueo de C. El texto libre figura como «redacción pendiente de revisión».':id===6?'La prueba verifica tres entradas, el tipo y el razonamiento en este ejercicio; no certifica dominio completo de JavaScript.':additional.includes(id)?'Se evalúan las decisiones objetivas; el entregable y el texto abierto requieren revisión humana.':'El resultado se limita al caso simulado.'));
         if(!g.critical)node('p','Faltan criterios obligatorios. Revisa las evidencias antes de repetir.');
         const details=node('details');details.className='fold';node('summary','Contrastar respuestas y solución',details);g.feedback.forEach(t=>node('p',t,details));
         const review=node('details');review.className='fold';node('summary','Ver mis decisiones y entrega',review);list.forEach((q,k)=>{node('h4',q.title,review);q.fields.forEach((f,j)=>node('p',f.label+': '+(f.options?f.options[+a.answers[k][j]]:a.answers[k][j]),review));});

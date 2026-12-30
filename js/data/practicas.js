@@ -269,3 +269,6 @@ return {projects,lessons,snippets,facts,rules};
   'En Revisa, audita una prueba sugerida por IA, identifica tres comprobaciones ausentes y contrasta la evidencia simulada del servicio.',
   ['25 min: flujo y contratos.','50 min: práctica de extremo a extremo.','15 min: auditoría de la prueba de IA.','20 min: corrección.','10 min: cuaderno.']);
 })();
+
+// IT-012: aplicar la revisión curricular después de las adaptaciones históricas.
+BaseIA.Competencias?.apply();

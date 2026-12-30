@@ -23,7 +23,7 @@ for w in (360,1366):
   p.goto('https://qa.github.io/')
   if theme=='dark':act('theme')
   def enter():
-   act('resume');act('next');act('pane:review')
+   act('resume');act('next');act('pane:review');L('.limit-review').locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')
   enter()
   panel=L('.limit-review')
   def click(values):
@@ -46,7 +46,7 @@ for w in (360,1366):
     other.locator('[data-action="pane:review"]:visible').first.click()
     # Other tab holds the same snapshot. Update the original via a different field.
     p.evaluate("localStorage.setItem('campus2027:local',JSON.stringify({...JSON.parse(localStorage['campus2027:local']),notes:{0:'otro cambio'}}))")
-    box=other.locator('.limit-review')
+    box=other.locator('.limit-review');box.locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')
     box.locator('select').nth(0).select_option('1');box.locator('select').nth(1).select_option('1')
     box.locator('button').press('Enter')
     assert 'Sin guardar' in box.inner_text()

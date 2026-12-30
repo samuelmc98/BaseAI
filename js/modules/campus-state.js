@@ -2,7 +2,7 @@ window.BaseIA = window.BaseIA || {};
 window.BaseIA.CampusState = (() => {
   const VERSION=2, DAYS=6, PASS=80;
   const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
-  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{},noteModes:{},evidence:{}});
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{},noteModes:{},evidence:{},evidenceArchive:{}});
   const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
   function clean(raw){
     const value=empty();
@@ -42,6 +42,10 @@ window.BaseIA.CampusState = (() => {
         if(validIndex(key,48)&&(BaseIA.Semana1Retos?.decode(Number(key),entry)||BaseIA.Evidence?.decode(Number(key),entry)))value.evidence[key]=entry;
       }
     }
+    // The original string is retained verbatim; archived evidence is never graded as a new challenge.
+    if(raw.version===VERSION && raw.evidenceArchive && typeof raw.evidenceArchive==='object' && !Array.isArray(raw.evidenceArchive)){
+      for(const [key,entry] of Object.entries(raw.evidenceArchive))if(/^[0-5]:[0-9]{1,3}$/.test(key)&&typeof entry==='string'&&entry.length<=250000)value.evidenceArchive[key]=entry;
+    }
     const sections=['notes','done','grades','attempts'];
     for(const k of sections){
       for(const [index,entry] of Object.entries(raw[k]||{})){
@@ -70,6 +74,14 @@ window.BaseIA.CampusState = (() => {
       for(let i=0;i<4;i++){delete value.grades[i];delete value.attempts[i];}
     }
     return value;
+  }
+  function archiveEvidence(record,id,raw){
+    if(!Number.isInteger(id)||id<0||id>5||typeof raw!=='string'||raw.length>250000)return false;
+    const archive=record.evidenceArchive||=(Object.create(null));
+    const keys=Object.keys(archive).filter(k=>k.startsWith(id+':'));
+    if(keys.some(k=>archive[k]===raw))return true;
+    for(let i=0;i<1000;i++)if(!Object.hasOwn(archive,id+':'+i)){archive[id+':'+i]=raw;return true;}
+    return false;
   }
   function next(record){
     for(let i=0;i<total();i++)if(!record.done[i])return {week:Math.floor(i/DAYS),day:i%DAYS};
@@ -168,5 +180,5 @@ window.BaseIA.CampusState = (() => {
     record.attempts[week]=(record.attempts[week]||0)+1;
     return {grade,correct,answers};
   }
-  return {VERSION,PASS,DAYS,empty,clean,next,demonstrated,sessionState,stats,hasVisibleNote,noteReady,complete,score,challenge};
+  return {VERSION,archiveEvidence,PASS,DAYS,empty,clean,next,demonstrated,sessionState,stats,hasVisibleNote,noteReady,complete,score,challenge};
 })();

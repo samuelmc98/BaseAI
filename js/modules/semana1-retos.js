@@ -36,7 +36,9 @@ BaseIA.Semana1Retos = (() => {
   // =========================================================================
   const d1Variants = [
     { key: 'gymA', cap: 12, cancelH: 2, unpaidD: 5, waitMax: 3 },
-    { key: 'gymB', cap: 15, cancelH: 3, unpaidD: 7, waitMax: 4 }
+    { key: 'gymB', cap: 15, cancelH: 3, unpaidD: 7, waitMax: 4 },
+    { key: 'gymC', cap: 9, cancelH: 4, unpaidD: 2, waitMax: 2 },
+    { key: 'gymD', cap: 18, cancelH: 1, unpaidD: 10, waitMax: 5 }
   ];
   const d1Ambiguities = [
     'Plazo exacto de cancelación («con antelación» no define horas ni si el límite entra).',
@@ -48,7 +50,7 @@ BaseIA.Semana1Retos = (() => {
   const d1PredOpts = ['Confirmada', 'En espera', 'Cancelada', 'Rechazada'];
   const d1ObsOpts = ['Cumple', 'Defecto', 'Sin evidencia sobre la lista', 'Falta una regla'];
   function d1Scenarios(v) {
-    return [
+    const list = [
       { text: `Hay ${v.cap - 1} reservas de ${v.cap}. Un socio al día reserva.`, key: 0 },
       { text: `La clase está llena (${v.cap}/${v.cap}) y la lista de espera vacía. Un socio al día reserva.`, key: 1 },
       { text: `Clase llena (${v.cap}/${v.cap}) y ya hay ${v.waitMax} en espera. Otro socio intenta reservar.`, key: 3 },
@@ -58,9 +60,10 @@ BaseIA.Semana1Retos = (() => {
       { text: `Hay plaza. Un socio tiene un recibo vencido hace ${v.unpaidD + 1} días e intenta reservar.`, key: 3 },
       { text: `Hay plaza. Un socio ya inscrito en esta clase intenta reservar otra plaza en la misma clase.`, key: 3 }
     ];
+    return v.key==='gymC'?[list[5],list[0],list[3],list[7],list[2],list[1],list[4],list[6]]:v.key==='gymD'?[list[4],list[6],list[1],list[0],list[7],list[3],list[5],list[2]]:list;
   }
   function d1Observations(v) {
-    return [
+    const list = [
       { text: `Con ${v.cap - 1} reservas, un socio al día reserva y el contador marca ${v.cap}.`, key: 0 },
       { text: `Con ${v.cap} de ${v.cap}, otro socio recibe «Confirmada».`, key: 1 },
       { text: `Cancelar a ${v.cancelH} h exactas se rechaza.`, key: 1 },
@@ -70,6 +73,7 @@ BaseIA.Semana1Retos = (() => {
       { text: `Con ${v.waitMax} en espera, el siguiente es rechazado.`, key: 0 },
       { text: 'La confirmación llega en inglés.', key: 3 }
     ];
+    return v.key==='gymC'?[list[5],list[3],list[7],list[2],list[0],list[4],list[6],list[1]]:v.key==='gymD'?[list[7],list[2],list[4],list[6],list[0],list[1],list[5],list[3]]:list;
   }
   const d1Risks = [
     'Sobreventa de plazas por encima del aforo físico de la sala.',
@@ -85,15 +89,19 @@ BaseIA.Semana1Retos = (() => {
   // =========================================================================
   const d2Variants = [
     { key: 'parkA', freeMax: 30, hourCents: 200, capCents: 1800, maxMin: 1440 },
-    { key: 'parkB', freeMax: 20, hourCents: 300, capCents: 2400, maxMin: 1440 }
+    { key: 'parkB', freeMax: 20, hourCents: 300, capCents: 2400, maxMin: 1440 },
+    { key: 'parkC', freeMax: 15, hourCents: 250, capCents: 1500, maxMin: 720 },
+    { key: 'parkD', freeMax: 45, hourCents: 400, capCents: 2000, maxMin: 960 },
+    { key: 'parkE', freeMax: 10, hourCents: 350, capCents: 1400, maxMin: 600 },
+    { key: 'parkF', freeMax: 25, hourCents: 150, capCents: 1200, maxMin: 1080 }
   ];
   const d2Mutants = [
     { id: 'M1', name: 'Versión defectuosa 1', rule: 'Tramo gratuito hasta el límite incluido' },
     { id: 'M2', name: 'Versión defectuosa 2', rule: 'Cálculo de horas empezadas en horas exactas' },
     { id: 'M3', name: 'Versión defectuosa 3', rule: 'Descuento residente aplicado después del máximo' },
     { id: 'M4', name: 'Versión defectuosa 4', rule: 'Rechazo del límite inferior (0 minutos)' },
-    { id: 'M5', name: 'Versión defectuosa 5', rule: 'Aceptación del límite superior (1440 minutos)' },
-    { id: 'M6', name: 'Versión defectuosa 6', rule: 'Rechazo por encima del máximo (1441 minutos)' },
+    { id: 'M5', name: 'Versión defectuosa 5', rule: 'Aceptación del límite superior definido' },
+    { id: 'M6', name: 'Versión defectuosa 6', rule: 'Rechazo justo por encima del máximo definido' },
     { id: 'M7', name: 'Versión defectuosa 7', rule: 'Solo se admiten minutos enteros (rechazar decimales)' }
   ];
   /** Oráculo y mutantes del Día 2. Devuelve céntimos o null si rechaza. */
@@ -155,7 +163,9 @@ BaseIA.Semana1Retos = (() => {
   // =========================================================================
   const d3Variants = [
     { key: 'restA', complaint1: '«Cambié una reserva y sigue la hora antigua»', complaint2: '«Dice que está lleno y alguien canceló»', complaint3: '«Me ha cortado el apellido»' },
-    { key: 'restB', complaint1: '«Actualicé nombre y comensales y sigue el número antiguo»', complaint2: '«Cambié de turno, cancelé y el turno sigue ocupado»', complaint3: '«Me ha cortado el apellido»' }
+    { key: 'restB', complaint1: '«Actualicé nombre y comensales y sigue el número antiguo»', complaint2: '«Cambié de turno, cancelé y el turno sigue ocupado»', complaint3: '«Me ha cortado el apellido»' },
+    { key: 'restC', complaint1: '«Cambié el titular y el turno; sigue el nombre anterior»', complaint2: '«Renombré y cancelé una reserva, pero no se liberan plazas»', complaint3: '«Me ha cortado el apellido»' },
+    { key: 'restD', complaint1: '«Cambié turno y comensales, pero se guardó la cantidad antigua»', complaint2: '«Ajusté comensales y cancelé; no se liberan plazas»', complaint3: '«Me ha cortado el apellido»' }
   ];
   const D3_CAP = 20, D3_NAME_MAX = 30, D3_SHIFTS = ['13:00', '21:00'];
   function createRestaurantState() {
@@ -206,6 +216,7 @@ BaseIA.Semana1Retos = (() => {
         st.log.push(msg);
         return { ok: false, msg };
       }
+      const priorName=b.name;
       b.name = savedName;
       if (variantKey === 'restA') {
         if (shiftChanged && guestsChanged) {
@@ -216,6 +227,10 @@ BaseIA.Semana1Retos = (() => {
           b.shift = newShift;
           b.guests = newGuests;
         }
+      } else if(variantKey==='restC'){
+        b.shift=newShift;b.guests=newGuests;if(nameChanged&&shiftChanged){b.name=priorName;st.bug1Triggered=true;}
+      } else if(variantKey==='restD'){
+        b.shift=newShift;if(shiftChanged&&guestsChanged){st.bug1Triggered=true;}else b.guests=newGuests;
       } else {
         if (nameChanged && guestsChanged) {
           // Defecto oculto B1: al cambiar nombre y comensales a la vez, comensales vuelve atrás.
@@ -228,13 +243,14 @@ BaseIA.Semana1Retos = (() => {
       }
       b.edited = true;
       if (shiftChanged) b.shifted = true;
+      if(nameChanged)b.renamed=true;if(guestsChanged)b.resized=true;
       const msg = `Reserva #${b.id} guardada → ${b.name} · ${b.shift} · ${b.guests} comensales. Aforo ${b.shift}: ${restaurantOccupied(st, b.shift)}/${D3_CAP}.`;
       st.log.push(msg);
       return { ok: true, msg };
     }
     // cancel
     b.cancelled = true;
-    const triggerGhost = variantKey === 'restA' ? b.edited : b.shifted;
+    const triggerGhost = variantKey === 'restA' ? b.edited : variantKey==='restC'?b.renamed:variantKey==='restD'?b.resized:b.shifted;
     if (triggerGhost) {
       st.ghost[b.shift] += b.guests;
       st.bug2Triggered = true;
@@ -406,7 +422,12 @@ BaseIA.Semana1Retos = (() => {
   const d6VariantPairs = [
     { key: 'cine0', bugs: ['rejectedOccupies', 'discountAt4'] },
     { key: 'cine1', bugs: ['childAt12', 'allows9'] },
-    { key: 'cine2', bugs: ['doubleSellSeat', 'rejectedOccupies'] }
+    { key: 'cine2', bugs: ['doubleSellSeat', 'rejectedOccupies'] },
+    { key: 'cine3', bugs: ['childAt12', 'discountAt4'] },
+    { key: 'cine4', bugs: ['allows9', 'doubleSellSeat'] },
+    { key: 'cine5', bugs: ['childAt12', 'rejectedOccupies'] },
+    { key: 'cine6', bugs: ['discountAt4', 'doubleSellSeat'] },
+    { key: 'cine7', bugs: ['allows9', 'discountAt4'] }
   ];
   const d6BugCatalog = {
     rejectedOccupies: 'Un pago rechazado deja ocupadas las butacas seleccionadas',
@@ -469,39 +490,66 @@ BaseIA.Semana1Retos = (() => {
     if (id === 1) return { variant: v, phase: 0, hints: [], partitions: '', cases: [{ minutes: '30', resident: false, expectedRejected: false, expectedAmount: '0' }], runs: 0, explanations: {}, finished: false };
     if (id === 2) return { variant: v, phase: 0, hints: [], warmup: null, warmupWhy: '', explorerLog: [], ticket1: { steps: [], expected: '', observed: '', severity: 'Alta', priority: 'Alta', why: '' }, ticket2: { steps: [], expected: '', observed: '', severity: 'Alta', priority: 'Alta', why: '' }, nonBugPick: null, nonBugReply: '', finished: false };
     if (id === 3) return { variant: v, phase: 0, hints: [], plan1: Array(d4Catalog.length).fill(0), why1: '', plan2: Array(d4Catalog.length).fill(0), why2: '', preds: {}, verdicts: {}, closeChoice: null, findingChoice: null, releaseChoice: null, ticketText: '', finished: false };
-    if (id === 4) return { variant: v, phase: 0, hints: [], warmup: ['', '', ''], claims: Array(6).fill(null), logEntries: [], bugReproduced: false, bugEvidence: '', bugPick: null, bugNotes: '', promptOracle: '', promptEvidence: '', promptBlocked: '', finished: false };
+    if (id === 4) return { variant: v, phase: 0, hints: [], warmup: ['', '', ''], claims: Array(6).fill(null), logEntries: [], bugReproduced: false, bugEvidence: '', boardActions: [], bugPick: null, bugNotes: '', promptOracle: '', promptEvidence: '', promptBlocked: '', finished: false };
     return { variant: v, phase: 0, hints: [], ambigPick: null, ambigQuestion: '', riskOrder: '', cases: [], ticketBugs: [null, null], ticketCases: [null, null], ticketNotes: ['', ''], releaseChoice: null, citedTickets: [false, false], defenseChoice: null, defenseText: '', finished: false };
   }
   function initial(id, variant) {
     return { v: VERSION, id, history: [], current: makeAttempt(id, variant) };
   }
+  const obj = x => !!x && typeof x==='object' && !Array.isArray(x);
+  const str = (x,n=4000) => typeof x==='string' && x.length<=n;
+  const int = (x,min,max) => Number.isInteger(x)&&x>=min&&x<=max;
+  const choiceVal=(x,max)=>x===null||int(x,0,max);
+  const arr=(x,n,fn,min=0)=>Array.isArray(x)&&x.length>=min&&x.length<=n&&x.every(fn);
+  const exact=(x,n,fn)=>arr(x,n,fn,n);
+  const unique=x=>new Set(x).size===x.length;
+  const strings=(x,n,max=4000)=>arr(x,n,v=>str(v,max));
+  const seats=x=>arr(x,12,v=>D6_SEATS.includes(v))&&unique(x);
+  const moneyVal=x=>x===null||int(x,0,9999999);
+  const primitive=x=>str(x,200)||Number.isFinite(x);
+  const boardStep=x=>obj(x)&&['create','open','save','close','delete','undo'].includes(x.op)&&obj(x.payload)&&Object.entries(x.payload).every(([k,v])=>['title','body','id'].includes(k)&&(k==='id'?int(v,1,100):str(v,500)));
+  const replayBoard=(variant,actions)=>{const st=createBoardState();for(const a of actions)boardAction(st,variant,a.op,a.payload);return st;};
+  const parkingCase=x=>obj(x)&&str(x.minutes,40)&&typeof x.resident==='boolean'&&typeof x.expectedRejected==='boolean'&&str(x.expectedAmount,40);
+  const step=x=>obj(x)&&['create','edit','cancel'].includes(x.op)&& (x.target===undefined||primitive(x.target)) &&(x.name===undefined||str(x.name,1000))&&(x.shift===undefined||D3_SHIFTS.includes(x.shift))&&(x.guests===undefined||primitive(x.guests));
+  const ticket=x=>obj(x)&&arr(x.steps,8,step)&&['expected','observed','severity','priority','why'].every(k=>str(x[k]));
+  const indexMap=(x,fn)=>obj(x)&&Object.entries(x).every(([k,v])=>/^(?:[0-9]|1[01])$/.test(k)&&fn(v));
+  const cineCase=x=>obj(x)&&seats(x.occupiedBefore)&&obj(x.req)&&seats(x.req.seats)&&x.req.seats.length>=1&&int(x.req.age,0,1000000000)&&typeof x.req.paymentOk==='boolean'&&obj(x.userPred)&&['Confirmada','Rechazada'].includes(x.userPred.status)&&moneyVal(x.userPred.totalCents)&&int(x.userPred.occupiedCount,0,12)&&obj(x.observed)&&['Confirmada','Rechazada'].includes(x.observed.status)&&str(x.observed.reason,200)&&moneyVal(x.observed.totalCents)&&seats(x.observed.occupiedAfter)&&typeof x.oracleMatchesUser==='boolean';
+  function validateAttempt(id,a,finished=false){
+    if(!obj(a)||!variantList(id).includes(a.variant)||!int(a.phase,0,[3,1,3,3,3,3][id])||!arr(a.hints,4,x=>int(x,0,3))||!unique(a.hints)||typeof a.finished!=='boolean'||(finished&&!a.finished))return false;
+    if(id===0)return arr(a.questions,6,q=>obj(q)&&['q','a','b'].every(k=>str(q[k],220)),3)&&arr(a.selfChecks,5,x=>int(x,0,4))&&unique(a.selfChecks)&&exact(a.preds,8,x=>choiceVal(x,3))&&exact(a.obs,8,x=>choiceVal(x,3))&&arr(a.topRisks,3,x=>int(x,0,5))&&unique(a.topRisks)&&exact(a.riskNotes,3,x=>str(x));
+    if(id===1)return str(a.partitions,1500)&&arr(a.cases,10,parkingCase,1)&&int(a.runs,0,1000000)&&obj(a.explanations)&&Object.entries(a.explanations).every(([k,v])=>d2Mutants.some(m=>m.id===k)&&str(v,180))&&(a.firstRunCases===undefined||a.firstRunCases===null||arr(a.firstRunCases,10,parkingCase,1));
+    if(id===2)return choiceVal(a.warmup,8)&&str(a.warmupWhy)&&strings(a.explorerLog,12)&&ticket(a.ticket1)&&ticket(a.ticket2)&&choiceVal(a.nonBugPick,2)&&str(a.nonBugReply);
+    if(id===3)return exact(a.plan1,12,x=>int(x,0,3))&&exact(a.plan2,12,x=>int(x,0,3))&&str(a.why1)&&str(a.why2)&&indexMap(a.preds,x=>str(x,40))&&indexMap(a.verdicts,x=>choiceVal(x,1))&&choiceVal(a.closeChoice,2)&&choiceVal(a.findingChoice,3)&&choiceVal(a.releaseChoice,2)&&str(a.ticketText);
+    if(id===4)return exact(a.warmup,3,x=>str(x,40))&&exact(a.claims,6,x=>choiceVal(x,3))&&strings(a.logEntries,100)&&(a.boardActions===undefined||arr(a.boardActions,80,boardStep))&&typeof a.bugReproduced==='boolean'&&str(a.bugEvidence)&& (a.bugPick===null||d5Variants.includes(a.bugPick))&&['bugNotes','promptOracle','promptEvidence','promptBlocked'].every(k=>str(a[k],20000));
+    return choiceVal(a.ambigPick,5)&&str(a.ambigQuestion,20000)&&str(a.riskOrder,20000)&&arr(a.cases,12,cineCase)&&exact(a.ticketBugs,2,x=>x===null||Object.hasOwn(d6BugCatalog,x))&&exact(a.ticketCases,2,x=>choiceVal(x,11))&&exact(a.ticketNotes,2,x=>str(x,20000))&&choiceVal(a.releaseChoice,2)&&exact(a.citedTickets,2,x=>typeof x==='boolean')&&choiceVal(a.defenseChoice,4)&&str(a.defenseText,20000)&&(a.roomReset===undefined||typeof a.roomReset==='boolean');
+  }
   function decode(id, raw) {
     if (!ids.includes(id) || typeof raw !== 'string' || raw.length > 250000) return null;
     try {
-      const s = JSON.parse(raw);
-      if (!s || s.v !== VERSION || s.id !== id || !Array.isArray(s.history) || s.history.length >= MAX_ATTEMPTS || !s.current || typeof s.current !== 'object') return null;
-      if (typeof s.current.variant !== 'string' || !Array.isArray(s.current.hints) || typeof s.current.phase !== 'number') return null;
+      const s=JSON.parse(raw);
+      if(!obj(s)||s.v!==VERSION||s.id!==id||!arr(s.history,MAX_ATTEMPTS-1,a=>validateAttempt(id,a,true))||!validateAttempt(id,s.current))return null;
       return s;
     } catch { return null; }
   }
   function gradeAttempt(id, a) {
     if (!a || !a.finished) return null;
-    const assisted = Array.isArray(a.hints) && a.hints.length > 0;
+    const assisted = (Array.isArray(a.hints) && a.hints.length > 0) || (id===1&&(a.runs!==1 || !a.firstRunCases || JSON.stringify(a.firstRunCases)!==JSON.stringify(a.cases)));
     if (id === 0) {
       const v = d1Variants.find(x => x.key === a.variant) || d1Variants[0];
       const sc = d1Scenarios(v), ob = d1Observations(v);
       const qCount = (a.questions || []).filter(x => visible(x.q) && visible(x.a) && visible(x.b)).length;
       const predHits = sc.filter((s, i) => a.preds[i] === s.key).length;
       const obsHits = ob.filter((o, i) => a.obs[i] === o.key).length;
-      const criticalObs = a.obs[5] === ob[5].key;
-      const risksOk = Array.isArray(a.topRisks) && a.topRisks.length === 3 && (a.riskNotes || []).slice(0, 3).every(visible);
+      const criticalIdx=ob.findIndex(o=>o.critical);
+      const criticalObs = a.obs[criticalIdx] === ob[criticalIdx].key;
+      const risksOk = Array.isArray(a.topRisks) && a.topRisks.length === 3 && a.riskNotes?.length===3 && a.riskNotes.every(visible);
       const pass = qCount >= 3 && predHits === 8 && obsHits >= 7 && criticalObs && risksOk;
       return {
         score: predHits + obsHits, max: 16, critical: criticalObs && predHits === 8, pass, assisted,
         summary: `Predicciones: ${predHits}/8 · Evidencias: ${obsHits}/8 (crítica «Sin evidencia»: ${criticalObs ? 'sí' : 'no'}).`,
         feedback: [
           `Reglas activas (${v.key}): ${v.cap} plazas, cancelar hasta ${v.cancelH} h antes incluidas, impago > ${v.unpaidD} días vencidos, 1 plaza/socio, máx. ${v.waitMax} en espera.`,
-          'La observación 6 («Cancelada» sin revisar lista de espera) es «Sin evidencia sobre la lista», no Cumple.',
+          'La observación «Cancelada» sin revisar lista de espera es «Sin evidencia sobre la lista», no Cumple.',
           'La confirmación en inglés es «Falta una regla» porque el requisito no fijó idioma.',
           'Tus preguntas bloqueantes y priorización de riesgos constan como «redacción pendiente de revisión».'
         ]
@@ -535,7 +583,7 @@ BaseIA.Semana1Retos = (() => {
         feedback: [
           a.variant === 'restA'
             ? 'Fallos ocultos de esta variante: la hora vuelve atrás solo al editar hora y comensales a la vez; cancelar una reserva previamente editada deja plazas fantasma.'
-            : 'Fallos ocultos de esta variante: los comensales vuelven atrás al editar nombre y comensales a la vez; cancelar tras cambiar de turno deja plazas fantasma.',
+            : a.variant==='restB'?'Fallos ocultos: los comensales vuelven atrás al editar nombre y comensales a la vez; cancelar tras cambiar de turno deja plazas fantasma.':a.variant==='restC'?'Fallos ocultos: nombre antiguo al cambiar titular y turno a la vez; cancelar tras renombrar deja plazas fantasma.':'Fallos ocultos: cantidad antigua al cambiar turno y comensales a la vez; cancelar tras ajustar comensales deja plazas fantasma.',
           'Cortar el apellido a 30 caracteres cumple la especificación (no es defecto).',
           'La redacción de gravedad, prioridad y respuesta a Soporte queda como «redacción pendiente de revisión».'
         ]
@@ -545,7 +593,10 @@ BaseIA.Semana1Retos = (() => {
       const chosen = d4Selected(a.plan2 || []);
       const mins = d4Minutes(a.plan2 || []);
       const budgetOk = mins > 0 && mins <= d4Budget;
-      const confirmsOk = a.plan2[2] === 2 && a.plan2[3] === 2;
+      const confirmsOk = a.plan2[2] === 2 && a.plan2[3] === 2 && chosen.filter(i=>a.plan2[i]===2).every(i=>i===2||i===3);
+      const smokeOk = [0,1].some(i=>a.plan2[i]===1) && chosen.filter(i=>a.plan2[i]===1).every(i=>i===0||i===1);
+      const regressionOk = [7,8,9].every(i=>a.plan2[i]===3) && chosen.filter(i=>a.plan2[i]===3).every(i=>i>=4);
+      const initialPlanOk=d4Minutes(a.plan1)>0&&d4Minutes(a.plan1)<=d4Budget&&visible(a.why1)&&visible(a.why2);
       const predChecks = chosen.map(idx => {
         const item = d4Catalog[idx], exp = d4Expected(item), raw = a.preds?.[idx];
         if (item.kind === 'ui') return raw === '0';
@@ -560,7 +611,7 @@ BaseIA.Semana1Retos = (() => {
       const closeOk = a.closeChoice === 1;
       const findOk = coveredBug && a.findingChoice === d4FindingByVariant[a.variant];
       const relOk = a.releaseChoice === 1;
-      const checks = [budgetOk, confirmsOk, ...predChecks, ...verdChecks, coveredBug, closeOk, findOk, relOk];
+      const checks = [budgetOk, confirmsOk, smokeOk, regressionOk, initialPlanOk, ...predChecks, ...verdChecks, coveredBug, closeOk, findOk, relOk];
       const score = checks.filter(Boolean).length;
       const pass = score === checks.length && visible(a.ticketText);
       const vMsg = {
@@ -574,7 +625,7 @@ BaseIA.Semana1Retos = (() => {
         feedback: [
           'INC-01 (50 € → 55,00 €) e INC-02 (75 € → 63,75 €) deben confirmarse y cerrarse con evidencia.',
           vMsg,
-          'Publicar C con un defecto funcional nuevo no aprueba el reto.',
+          'El plan final debe incluir humo de compra/apertura, confirmar solo los dos INC y cubrir los riesgos de regresión de ambos cupones y stock. Publicar C con un defecto nuevo no aprueba.',
           'La justificación del plan y el ticket del fallo nuevo figuran como «redacción pendiente de revisión».'
         ]
       };
@@ -584,7 +635,7 @@ BaseIA.Semana1Retos = (() => {
       const warmOk = warmSet.size === 3 && warmSet.has(2999) && warmSet.has(3000) && warmSet.has(3001);
       const claimHits = d5Claims.filter((c, i) => a.claims?.[i] === c.key).length;
       const inventedOk = a.claims?.[4] === 3;
-      const bugOk = !!a.bugReproduced && a.bugPick === a.variant;
+      const bugOk = (a.boardActions===undefined?!!a.bugReproduced:replayBoard(a.variant,a.boardActions).bugTriggered) && a.bugPick === a.variant;
       const promptOk = visible(a.promptOracle) && visible(a.promptEvidence) && visible(a.promptBlocked);
       const pass = warmOk && claimHits >= 5 && inventedOk && bugOk && promptOk;
       return {
@@ -603,14 +654,18 @@ BaseIA.Semana1Retos = (() => {
     const ambigOk = a.ambigPick === 5 && visible(a.ambigQuestion);
     const executed = a.cases || [];
     const countOk = executed.length >= 2 && executed.length <= 12;
-    const allPredsOk = countOk && executed.every(c => c.oracleMatchesUser);
+    const allPredsOk = countOk && executed.every(c => {
+      if(!cineCase(c))return false;
+      const oracle=cinemaCalc(c.occupiedBefore,c.req,[]),observed=cinemaCalc(c.occupiedBefore,c.req,vp.bugs);
+      return oracle.status===c.userPred.status&&oracle.totalCents===c.userPred.totalCents&&oracle.occupiedAfter.length===c.userPred.occupiedCount&&JSON.stringify(observed)===JSON.stringify(c.observed);
+    });
     const pickedSet = new Set(a.ticketBugs || []);
     const foundBoth = vp.bugs.every(b => pickedSet.has(b)) && pickedSet.size === 2;
     const ticketsReproduce = [0, 1].every(i => {
       const bKey = a.ticketBugs?.[i], cIdx = a.ticketCases?.[i];
       return bKey && Number.isInteger(cIdx) && executed[cIdx] && cinemaDetectsBug(executed[cIdx], bKey);
     });
-    const decisionOk = (a.releaseChoice === 1 || a.releaseChoice === 2) && a.citedTickets?.[0] && a.citedTickets?.[1] && visible(a.defenseText);
+    const decisionOk = (a.releaseChoice === 1 || a.releaseChoice === 2) && a.citedTickets?.[0] && a.citedTickets?.[1] && visible(a.defenseText) && a.ticketNotes?.every(visible);
     const score = Number(ambigOk) + Number(allPredsOk) + Number(foundBoth && ticketsReproduce) + Number(decisionOk);
     const pass = score === 4;
     return {
@@ -629,7 +684,11 @@ BaseIA.Semana1Retos = (() => {
   function demonstrated(id, raw) {
     const s = decode(id, raw);
     if (!s) return false;
-    return results(id, s).some(g => g.pass && !g.assisted);
+    return independent(id,s);
+  }
+  function independent(id,s){
+    const seen=new Set();
+    return [...s.history,s.current].some(a=>{const fresh=!seen.has(a.variant);seen.add(a.variant);const g=gradeAttempt(id,a);return fresh&&!!g?.pass&&!g.assisted;});
   }
   function completed(id, raw) {
     const s = decode(id, raw);
@@ -641,8 +700,8 @@ BaseIA.Semana1Retos = (() => {
     if (!s) return 'Sin evidencia registrada';
     const r = results(id, s);
     if (!r.length) return 'Práctica en curso';
-    if (r.some(g => g.pass && !g.assisted)) return 'Competencia demostrada · redacción pendiente de revisión';
-    if (r.some(g => g.pass)) return 'Práctica superada con ayuda';
+    if (independent(id,s)) return 'Competencia demostrada en decisiones objetivas · redacción pendiente de revisión';
+    if (r.some(g => g.pass)) return 'Práctica superada con retroalimentación, ayuda o repetición';
     return 'Práctica realizada · necesita repaso';
   }
   function variantList(id) {
@@ -657,17 +716,25 @@ BaseIA.Semana1Retos = (() => {
     if (!s?.current?.finished || s.history.length >= MAX_ATTEMPTS - 1) return null;
     const list = variantList(id);
     const curIdx = list.indexOf(s.current.variant);
-    const nextVar = curIdx >= 0 ? list[(curIdx + 1) % list.length] : defaultVariant(id, s.history.length + 1);
+    const seen=new Set([...s.history,s.current].map(a=>a.variant));
+    const nextVar = list.find(v=>!seen.has(v)) || (curIdx >= 0 ? list[(curIdx + 1) % list.length] : defaultVariant(id, s.history.length + 1));
     return { v: VERSION, id, history: [...s.history, s.current], current: makeAttempt(id, nextVar) };
   }
   function dossier(id, raw) {
-    const s = decode(id, raw);
-    if (!s) return '';
-    const r = results(id, s);
-    return [
-      `Día ${id + 1} · ${titles[id]} (${durations[id]}) · ${status(id, raw)}`,
-      ...r.map((g, i) => `Intento ${i + 1}: ${g.score}/${g.max}${g.assisted ? ' · con ayuda' : ' · sin pistas'} · ${g.pass ? 'superado' : 'repasar'} · ${g.summary}`)
-    ].join('\n');
+    const s=decode(id,raw); if(!s)return '';
+    const seen=new Set(), lines=[`Día ${id+1} · ${titles[id]} · ${status(id,raw)}`, 'Caso ficticio. La redacción, calidad del ticket y autoría quedan pendientes de revisión humana.'];
+    for(const [i,a] of [...s.history,s.current].entries()){
+      const g=gradeAttempt(id,a),fresh=!seen.has(a.variant);seen.add(a.variant);
+      lines.push(`Intento ${i+1} · ${a.variant} · ${fresh?'variante nueva':'repaso de una variante conocida'} · ${g?g.summary:'en curso'} · ${g?.assisted?'con ayuda o retroalimentación':'sin pistas registradas'}`);
+      const add=(label,value)=>lines.push(label+': '+(typeof value==='string'?value:JSON.stringify(value)));
+      if(id===0){add('Preguntas e interpretaciones',a.questions);add('Predicciones',d1Scenarios(d1Variants.find(v=>v.key===a.variant)).map((x,j)=>({caso:x.text,esperado:d1PredOpts[a.preds[j]]||'Pendiente'})));if(a.phase>=2||a.finished)add('Observaciones juzgadas',d1Observations(d1Variants.find(v=>v.key===a.variant)).map((x,j)=>({observacion:x.text,juicio:d1ObsOpts[a.obs[j]]||'Pendiente'})));add('Riesgos priorizados',a.topRisks.map((k,j)=>({riesgo:d1Risks[k],razon:a.riskNotes[j]})));}
+      if(id===1){add('Particiones',a.partitions);add('Batería diseñada',a.cases);add('Primera batería ejecutada',a.firstRunCases??'No registrado (versión anterior)');add('Ejecuciones',a.runs);add('Reglas diagnosticadas',a.explanations);if(a.runs>0)add('Ejecución simulada final',evaluateParkingBattery(a.variant,a.cases));}
+      if(id===2){add('Bitácora',a.explorerLog);add('Ticket 1',a.ticket1);add('Ticket 2',a.ticket2);add('Respuesta a Soporte',a.nonBugReply);}
+      if(id===3){for(const [name,plan,why] of [['Plan inicial',a.plan1,a.why1],['Plan final',a.plan2,a.why2]]){add(name, d4Selected(plan).map(k=>({prueba:d4Catalog[k].title,tipo:d4Roles[plan[k]],minutos:d4Catalog[k].minutes})));add('Justificación',why);}add('Predicción y veredicto',d4Selected(a.plan2).map(k=>({caso:d4Catalog[k].title,esperado:a.preds[k],veredicto:a.verdicts[k],...(a.phase>=3||a.finished?{observado:d4Format(d4Observed(d4Catalog[k],a.variant))}:{})})));add('Ticket y decisión',a.ticketText);}
+      if(id===4){add('Fronteras',a.warmup);add('Auditoría de afirmaciones',a.claims);add('Bitácora y evidencia',a.bugNotes+'\n'+a.bugEvidence);add('Acciones reproducibles',a.boardActions??'Registro anterior sin acciones serializadas');add('Nuevo encargo IA',{oraculo:a.promptOracle,evidencia:a.promptEvidence,bloqueado:a.promptBlocked});}
+      if(id===5){add('Pregunta y riesgos',a.ambigQuestion);add('Casos ejecutados',a.cases);add('Tickets',a.ticketBugs.map((bug,j)=>({defecto:bug,caso:a.ticketCases[j]===null?null:a.ticketCases[j]+1,nota:a.ticketNotes[j]})));add('Decisión y defensa',a.defenseText);}
+    }
+    return lines.join('\n');
   }
 
   // =========================================================================
@@ -677,8 +744,8 @@ BaseIA.Semana1Retos = (() => {
     let s = decode(id, raw) || initial(id);
     // Estado efímero de simuladores interactivos (Día 3 exploración, Día 5 exploración, Día 6 sala)
     let restSim = createRestaurantState();
-    let boardSim = createBoardState();
-    let d6Occupied = [];
+    let boardSim = id===4&&s.current.boardActions?replayBoard(s.current.variant,s.current.boardActions):createBoardState();
+    let d6Occupied = id===5?(s.current.roomReset?[]:[...(s.current.cases.at(-1)?.observed.occupiedAfter||[])]):[];
     let d6DraftSeats = [];
 
     const head = el.querySelector('h3');
@@ -700,8 +767,10 @@ BaseIA.Semana1Retos = (() => {
       return b;
     };
     const persist = (next, focusHead = false) => {
+      const encoded=JSON.stringify(next);
+      if(!decode(id,encoded)){msg.textContent='Datos fuera de los límites del reto; revisa tu entrada. No se ha sustituido el intento guardado.';return false;}
       const g = gradeAttempt(id, next.current);
-      const res = save(JSON.stringify(next), g?.pass ?? false, Boolean(g));
+      const res = save(encoded, g?.pass ?? false, Boolean(g));
       if (!res.ok) {
         msg.textContent = 'Sin guardar. Conserva esta pestaña y revisa el almacenamiento.';
         return false;
@@ -736,14 +805,16 @@ BaseIA.Semana1Retos = (() => {
     function renderSummary(g) {
       const a = s.current;
       const box = mk('div', '', body, 's1-result-card');
-      mk('h4', g.pass ? (g.assisted ? 'Reto superado con ayuda' : 'Competencia demostrada') : 'Necesitas repasar', box);
+      mk('h4', g.pass ? (independent(id,s) ? 'Competencia demostrada en decisiones objetivas' : 'Reto superado · práctica formativa') : 'Necesitas repasar', box);
       mk('p', g.summary, box);
       mk('p', `Estado del intento: ${status(id, JSON.stringify(s))} · Intentos registrados: ${s.history.length + 1}.`, box);
-      if (g.assisted) mk('p', 'Usaste pistas en este intento. Para lograr «Competencia demostrada», repite con otra variante sin pistas.', box);
+      if (!independent(id,s)) mk('p', 'Para demostrar decisiones de forma independiente, supera una variante no vista sin pistas ni correcciones tras ver las respuestas. Repetir una conocida sirve para repasar.', box);
+      mk('p','Redacción y calidad del entregable pendientes de revisión humana.',box);
       const det = mk('details', '', box, 'fold');
       mk('summary', 'Contrastar solución y criterios', det);
       g.feedback.forEach(line => mk('p', line, det));
       const acts = mk('div', '', box, 's1-actions');
+      btn('Descargar mi evidencia y entregables',()=>{const url=URL.createObjectURL(new Blob([dossier(id,JSON.stringify(s))],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=`semana1-dia${id+1}-evidencia.txt`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},acts);
       if (onCopyNote) {
         btn('Copiar resumen al cuaderno', () => {
           onCopyNote(dossier(id, JSON.stringify(s)));
@@ -751,7 +822,7 @@ BaseIA.Semana1Retos = (() => {
         }, acts, 'secondary');
       }
       if (restart(id, s)) {
-        btn('Repetir con otra variante', () => {
+        btn(s.history.concat(s.current).some(a=>a.variant===restart(id,s).current.variant)?'Repasar una variante conocida':'Probar una variante nueva', () => {
           restSim = createRestaurantState();
           boardSim = createBoardState();
           d6Occupied = []; d6DraftSeats = [];
@@ -942,10 +1013,11 @@ BaseIA.Semana1Retos = (() => {
             msg.textContent = `En el caso #${i + 1} indica un importe válido en € o marca «Rechazado».`; return;
           }
         }
-        const next = clone(s); next.current.cases = a.cases; next.current.runs = (next.current.runs || 0) + 1; persist(next);
+        const next = clone(s); next.current.cases = a.cases; next.current.runs = (next.current.runs || 0) + 1; if(next.current.runs===1)next.current.firstRunCases=clone(a.cases); persist(next);
       }, actions, 'primary');
 
       if (a.runs > 0) {
+        mk('p','Puedes ajustar la batería y volver a probar: eso es práctica formativa. La acreditación independiente requiere una variante no vista, primera batería correcta y ninguna modificación después de ver resultados.',body,'s1-callout');
         const ev = evaluateParkingBattery(a.variant, a.cases);
         const badOracle = ev.oracleResults.map((r, i) => r.oracleOk ? null : `#${i + 1}`).filter(Boolean);
         if (badOracle.length) {
@@ -972,7 +1044,7 @@ BaseIA.Semana1Retos = (() => {
           const next = clone(s); next.current.cases = a.cases; next.current.explanations = a.explanations; next.current.finished = true; persist(next, true);
         }, body, 'primary');
       }
-      addHintBox(1, `Prueba fronteras exactas: 0, ${v.freeMax}, 60, un importe residente que supere el tope (p. ej. 600 min residente), ${v.maxMin}, ${v.maxMin + 1} y un decimal como 30,5.`);
+      addHintBox(1, `Prueba fronteras exactas: 0, ${v.freeMax}, 60, un importe residente que supere el tope (p. ej. ${Math.min(v.maxMin,Math.ceil(v.capCents/v.hourCents)*60+60)} min residente), ${v.maxMin}, ${v.maxMin + 1} y un decimal como ${v.freeMax},5.`);
     }
 
     // ---------- RENDER DÍA 3 (APP RESTAURANTE + TICKETS MÍNIMOS) ----------
@@ -1236,7 +1308,7 @@ BaseIA.Semana1Retos = (() => {
         return;
       }
       if (a.phase === 1) {
-        mk('p', 'Registro real del agente de IA en el gestor de fichas de incidencias: 1) Creó «Revisión servidor» y la vio en la lista. 2) La editó a «Revisión servidor semanal», guardó y vio el título nuevo en pantalla (no la reabrió). 3) La borró y la lista quedó vacía. 4) Intentó crear una ficha sin título y vio «Falta el título».', body, 's1-callout');
+        mk('p', 'Registro simulado del agente de IA en el gestor de fichas de incidencias: 1) Creó «Revisión servidor» y la vio en la lista. 2) La editó a «Revisión servidor semanal», guardó y vio el título nuevo en pantalla (no la reabrió). 3) La borró y la lista quedó vacía. 4) Intentó crear una ficha sin título y vio «Falta el título».', body, 's1-callout');
         d5Claims.forEach((c, i) => {
           const card = mk('fieldset', '', body, 's1-card');
           mk('legend', `Afirmación ${i + 1} de 6`, card);
@@ -1262,15 +1334,15 @@ BaseIA.Semana1Retos = (() => {
           const row = mk('div', '', app, 's1-inline-grid');
           const inT = mk('input', '', mk('label', 'Título de ficha', row)); inT.type = 'text'; inT.placeholder = 'Ej. Revisión servidor';
           const inB = mk('input', '', mk('label', 'Detalle', row)); inB.type = 'text'; inB.placeholder = 'Ej. Comprobar logs';
-          btn('Crear ficha', () => { const r = boardAction(boardSim, a.variant, 'create', { title: inT.value, body: inB.value }); msg.textContent = r.msg; syncBug(); }, row, 'primary');
-          if (boardSim.deleted) btn('Deshacer último borrado', () => { const r = boardAction(boardSim, a.variant, 'undo'); msg.textContent = r.msg; syncBug(); }, row);
+          btn('Crear ficha', () => { runBoard('create',{title:inT.value,body:inB.value}); }, row, 'primary');
+          if (boardSim.deleted) btn('Deshacer último borrado', () => { runBoard('undo'); }, row);
           if (boardSim.items.length) {
             boardSim.items.forEach(item => {
               const c = mk('div', '', app, 's1-card s1-step-line');
               mk('span', `#${item.id} · ${item.title || '(sin título)'} — ${item.body || '(sin detalle)'}`, c);
               const g = mk('div', '', c, 's1-actions');
-              btn('Abrir', () => { const r = boardAction(boardSim, a.variant, 'open', { id: item.id }); msg.textContent = r.msg; syncBug(); }, g);
-              btn('Borrar', () => { const r = boardAction(boardSim, a.variant, 'delete', { id: item.id }); msg.textContent = r.msg; syncBug(); }, g);
+              btn('Abrir', () => { runBoard('open',{id:item.id}); }, g);
+              btn('Borrar', () => { runBoard('delete',{id:item.id}); }, g);
             });
           } else mk('p', 'Lista vacía. Crea una ficha para empezar a explorar.', app);
         } else {
@@ -1279,13 +1351,16 @@ BaseIA.Semana1Retos = (() => {
           const inT = mk('input', '', mk('label', 'Título', app)); inT.type = 'text'; inT.value = item.title;
           const inB = mk('textarea', '', mk('label', 'Detalle', app)); inB.rows = 2; inB.value = item.body;
           const g = mk('div', '', app, 's1-actions');
-          btn('Guardar cambios', () => { const r = boardAction(boardSim, a.variant, 'save', { title: inT.value, body: inB.value }); msg.textContent = r.msg; syncBug(); }, g, 'primary');
-          btn('Cerrar y volver a la lista', () => { const r = boardAction(boardSim, a.variant, 'close'); msg.textContent = r.msg; syncBug(); }, g);
+          btn('Guardar cambios', () => { runBoard('save',{title:inT.value,body:inB.value}); }, g, 'primary');
+          btn('Cerrar y volver a la lista', () => { runBoard('close'); }, g);
         }
-        function syncBug() {
-          if (boardSim.bugTriggered && !s.current.bugReproduced) {
-            const next = clone(s); next.current.bugReproduced = true; next.current.bugEvidence = boardSim.bugEvidence; persist(next);
-          } else render();
+        function runBoard(op,payload={}){
+          const next=clone(s),log=next.current.boardActions||=[];
+          if(log.length>=80){msg.textContent='Límite de 80 acciones de exploración. Documenta el resultado o comienza otro intento.';return;}
+          const entry={op,payload};if(!boardStep(entry)){msg.textContent='Limita título y detalle a 500 caracteres.';return;}
+          log.push(entry);
+          const sim=replayBoard(a.variant,log);next.current.bugReproduced=sim.bugTriggered;next.current.bugEvidence=sim.bugEvidence||'';
+          const previous=boardSim;boardSim=sim;if(!persist(next))boardSim=previous;
         }
         if (a.bugReproduced) {
           mk('p', '✓ Evidencia de fallo capturada en tu exploración: ' + a.bugEvidence, body, 's1-ok');
@@ -1381,12 +1456,13 @@ BaseIA.Semana1Retos = (() => {
               userPred: { status: expSt, totalCents: expCents, occupiedCount: expOcc },
               observed, oracleMatchesUser
             };
-            d6Occupied = [...observed.occupiedAfter];
-            d6DraftSeats = [];
-            const next = clone(s); next.current.cases.push(entry); persist(next);
+            const priorOccupied=d6Occupied,priorDraft=d6DraftSeats;
+            d6Occupied=[...observed.occupiedAfter];d6DraftSeats=[];
+            const next=clone(s);next.current.cases.push(entry);next.current.roomReset=false;
+            if(!persist(next)){d6Occupied=priorOccupied;d6DraftSeats=priorDraft;}
           }, actRow, 'primary');
         }
-        btn('Reiniciar sala (vaciar butacas)', () => { d6Occupied = []; d6DraftSeats = []; msg.textContent = 'Sala reiniciada a 0 ocupadas.'; render(); }, actRow);
+        btn('Reiniciar sala (vaciar butacas)', () => { const before=d6Occupied,draft=d6DraftSeats;d6Occupied=[];d6DraftSeats=[];const next=clone(s);next.current.roomReset=true;if(persist(next))msg.textContent='Sala reiniciada a 0 ocupadas.';else{d6Occupied=before;d6DraftSeats=draft;} }, actRow);
         if (a.cases.length) {
           const tbl = mk('div', '', body, 's1-stack');
           a.cases.forEach((c, idx) => {
@@ -1433,6 +1509,7 @@ BaseIA.Semana1Retos = (() => {
           if (!a.ticketBugs[0] || !a.ticketBugs[1] || a.ticketCases[0] === null || a.ticketCases[1] === null || a.releaseChoice === null) {
             msg.textContent = 'Completa los 2 tickets, sus casos vinculados y la recomendación.'; return;
           }
+          if(!a.ticketNotes.every(visible)){msg.textContent='Redacta el resumen de cada ticket antes de continuar.';return;}
           const next = clone(s); next.current.ticketNotes = a.ticketNotes; next.current.phase = 3; persist(next, true);
         }, body, 'primary');
         return;
@@ -1458,7 +1535,7 @@ BaseIA.Semana1Retos = (() => {
       const g = gradeAttempt(id, s.current);
       if (g) { renderSummary(g); return; }
       if (s.history.length) {
-        mk('p', `Intento ${s.history.length + 1} · Variante distinta para evitar memorización. Se conserva el historial anterior.`, body, 's1-muted');
+        mk('p', `Intento ${s.history.length + 1} · ${s.history.some(a=>a.variant===s.current.variant)?'Repaso de variante conocida (no acredita competencia nueva)':'Variante no vista'}. Se conserva el historial anterior.`, body, 's1-muted');
       }
       if (id === 0) renderDay1();
       else if (id === 1) renderDay2();

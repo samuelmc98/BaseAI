@@ -59,6 +59,7 @@ test('Day 2 (Aparcamiento): oracle and 7 hidden mutants killed with <= 10 cases 
     s.current.partitions = 'Inválidos, gratis, horas, tope y residente';
     s.current.cases = cases;
     s.current.runs = 1;
+    s.current.firstRunCases = structuredClone(cases);
     for (const m of R.d2Mutants) s.current.explanations[m.id] = 'Rompe ' + m.rule;
     s.current.finished = true;
     assert.equal(R.gradeAttempt(1, s.current).pass, true, vKey);
@@ -118,25 +119,26 @@ test('Day 4 (Versión C): all 3 variants pass within 25 min, fail if publishing 
 test('Day 5 (Agente IA): BVA warm-up, invented claim gate, and live bug reproduction in all 3 variants', () => {
   // Reproducir los 3 fallos ocultos en la app viva
   for (const v of R.d5Variants) {
-    const sim = R.createBoardState();
-    R.boardAction(sim, v, 'create', { title: 'F1', body: 'B1' });
-    R.boardAction(sim, v, 'open', { id: 1 });
-    R.boardAction(sim, v, 'save', { title: 'F1 editada', body: 'B2' });
+    const sim = R.createBoardState(), actions=[];
+    const run=(op,payload={})=>{actions.push({op,payload});R.boardAction(sim,v,op,payload);};
+    run( 'create', { title: 'F1', body: 'B1' });
+    run('open', { id: 1 });
+    run('save', { title: 'F1 editada', body: 'B2' });
     if (v === 'reopenLoss') {
-      R.boardAction(sim, v, 'close');
-      R.boardAction(sim, v, 'open', { id: 1 });
+      run('close');
+      run('open', { id: 1 });
     } else if (v === 'undoStale') {
-      R.boardAction(sim, v, 'save', { title: 'F1 v3', body: 'B3' });
-      R.boardAction(sim, v, 'close');
-      R.boardAction(sim, v, 'delete', { id: 1 });
-      R.boardAction(sim, v, 'undo');
+      run('save', { title: 'F1 v3', body: 'B3' });
+      run('close');
+      run('delete', { id: 1 });
+      run('undo');
     }
     assert.equal(sim.bugTriggered, true, v);
     const s = R.initial(4, v);
     Object.assign(s.current, {
       warmup: ['29,99', '30,00', '30.01'],
       claims: [0, 0, 1, 2, 3, 1],
-      bugReproduced: sim.bugTriggered, bugEvidence: sim.bugEvidence, bugPick: v, bugNotes: 'Reproducido',
+      boardActions:actions, bugReproduced: sim.bugTriggered, bugEvidence: sim.bugEvidence, bugPick: v, bugNotes: 'Reproducido',
       promptOracle: 'Verificar persistencia', promptEvidence: 'Reabrir tras editar', promptBlocked: 'Si no se observa',
       finished: true
     });
@@ -176,4 +178,43 @@ test('Day 6 (Cine): detects 2 hidden bugs in <=12 cases, verifies ticket cases, 
   assert.equal(cleaned.evidence[5], r.evidence[5]);
   assert.equal(S.sessionState(cleaned, 5), 'Competencia demostrada');
   assert.equal(cleaned.done[5], undefined);
+});
+
+test('IT014 malformed v3 input is rejected before sessionState; old v1/v2 evidence is archived verbatim',()=>{
+ const raw=JSON.stringify({v:3,id:0,history:[],current:{variant:'gymA',phase:4,hints:[],finished:true}});
+ assert.equal(R.decode(0,raw),null);const rec=S.empty();rec.evidence[0]=raw;
+ rec.done[0]=true;rec.retos[0]='resuelto';rec.notes[0]='anterior';
+ const clean=S.clean(rec);assert.equal(clean.evidence[0],undefined);assert.equal(S.sessionState(clean,0),'Recorrida');assert.equal(S.stats(clean).xp,20);
+ assert.equal(S.archiveEvidence(rec,0,raw),true);assert.equal(S.archiveEvidence(rec,0,raw),true);assert.equal(Object.keys(rec.evidenceArchive).length,1);assert.equal(S.clean(rec).evidenceArchive['0:0'],raw);
+ for(const id of R.ids){const state=R.initial(id);assert.ok(R.decode(id,JSON.stringify(state)));state.current.variant='bad';assert.equal(R.decode(id,JSON.stringify(state)),null);}
+});
+test('IT014 all confirmations cannot pass D4; correct risk coverage and categories are mandatory',()=>{
+ const s=R.initial(3,'sinCupon'),a=s.current;
+ for(const i of [2,3,8])a.plan1[i]=a.plan2[i]=2;
+ Object.assign(a,{why1:'plan inicial',why2:'ajuste',preds:{2:'55',3:'63.75',8:'41'},verdicts:{2:1,3:1,8:0},closeChoice:1,findingChoice:1,releaseChoice:1,ticketText:'cupón omitido',finished:true});
+ assert.equal(R.gradeAttempt(3,a).pass,false);assert.equal(R.demonstrated(3,JSON.stringify(s)),false);
+});
+test('IT014 parking variants have a feasible seven-mutant battery; corrections after feedback cannot demonstrate independent mastery',()=>{
+ for(const v of R.d2Variants){
+  const cases=[0,v.freeMax,60,Math.min(v.maxMin,Math.ceil(v.capCents/v.hourCents)*60+60),v.maxMin,v.maxMin+1,v.freeMax+0.5].map((n,i)=>{const resident=i===3,val=R.parkingCalc(v.key,String(n),resident);return {minutes:String(n),resident,expectedRejected:val===null,expectedAmount:val===null?'':String(val/100)};});
+  const s=R.initial(1,v.key),a=s.current;Object.assign(a,{partitions:'fronteras',cases,firstRunCases:structuredClone(cases),runs:1,explanations:Object.fromEntries(R.d2Mutants.map(m=>[m.id,'frontera'])),finished:true});
+  assert.equal(R.gradeAttempt(1,a).pass,true,v.key);assert.equal(R.demonstrated(1,JSON.stringify(s)),true);
+  a.runs=2;assert.equal(R.gradeAttempt(1,a).pass,true);assert.equal(R.demonstrated(1,JSON.stringify(s)),false);
+  a.runs=1;a.firstRunCases[0].minutes='-1';assert.equal(R.demonstrated(1,JSON.stringify(s)),false);
+  assert.match(R.dossier(1,JSON.stringify(s)),/Batería diseñada/);
+ }
+});
+test('IT014 known variant is practice only; new gymnastics variants change order and critical observation',()=>{
+ const all=R.d1Variants.map(v=>{const s=R.initial(0,v.key),a=s.current;Object.assign(a,{questions:[{q:'q',a:'a',b:'b'},{q:'q',a:'a',b:'b'},{q:'q',a:'a',b:'b'}],preds:R.d1Scenarios(v).map(x=>x.key),obs:R.d1Observations(v).map(x=>x.key),topRisks:[0,1,2],riskNotes:['a','b','c'],finished:true});assert.equal(R.gradeAttempt(0,a).pass,true);return a;});
+ assert.equal(new Set(all.map(a=>a.variant)).size,4);assert.notDeepEqual(all[0].preds,all[2].preds);
+ const state={v:3,id:0,history:all.map(a=>({...a,hints:[0]})),current:all[0]};assert.equal(R.demonstrated(0,JSON.stringify(state)),false);assert.match(R.status(0,JSON.stringify(state)),/repetición/);
+});
+test('IT014 restaurant C/D new hidden bugs are reproducible by minimal tickets',()=>{
+ for(const [key,edit,adjust] of [['restC',{name:'Eva',shift:'21:00',guests:4},{name:'Eva',shift:'13:00',guests:4}],['restD',{name:'Ana',shift:'21:00',guests:6},{name:'Ana',shift:'13:00',guests:6}]]){
+  const first={op:'create',name:'Ana',shift:'13:00',guests:4};assert.equal(R.verifyRestaurantTicket(key,1,[first,{op:'edit',target:1,...edit}]).minimal,true,key);
+  assert.equal(R.verifyRestaurantTicket(key,2,[first,{op:'edit',target:1,...adjust},{op:'cancel',target:1}]).minimal,true,key);
+ }
+});
+test('IT014 every cinema defect pair can be distinguished from reference and no duplicate pair is advertised',()=>{
+ const pairs=new Set();for(const v of R.d6VariantPairs){const key=[...v.bugs].sort().join(',');assert.ok(!pairs.has(key));pairs.add(key);for(const bug of v.bugs){const [occupied,req]=({rejectedOccupies:[[],{seats:['A1'],age:25,paymentOk:false}],discountAt4:[[],{seats:['A1','A2','A3','A4'],age:25,paymentOk:true}],childAt12:[[],{seats:['A1'],age:12,paymentOk:true}],allows9:[[],{seats:R.D6_SEATS.slice(0,9),age:25,paymentOk:true}],doubleSellSeat:[['A1'],{seats:['A1'],age:25,paymentOk:true}]})[bug];assert.equal(R.cinemaDetectsBug({occupiedBefore:occupied,req},bug),true,bug);}}
 });
