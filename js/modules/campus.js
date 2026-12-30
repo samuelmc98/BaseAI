@@ -41,9 +41,9 @@ window.BaseIA.Campus = (() => {
   function validatedCopy(raw){
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
-    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts']){
+    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts','noteModes']){
       const section=raw[field];
-      if(section===undefined && ['attempts','archive','retos','workshops','drafts'].includes(field))continue;
+      if(section===undefined && ['attempts','archive','retos','workshops','drafts','noteModes'].includes(field))continue;
       if(!section || typeof section!=='object' || Array.isArray(section) ||
         Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
         throw new Error('La copia contiene datos incompatibles. Conserva el original.');
@@ -173,14 +173,14 @@ window.BaseIA.Campus = (() => {
     if(to==='review'){
       const box=root.querySelector('[data-review-summary]');
       const note=record.notes[week*6+day]||'';
-      const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):state.noteReady(note,week,day);
+      const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):state.noteReady(note,week,day,record.noteModes?.[week*6+day]);
       const complete=root.querySelector('[data-action="complete"]');
       const pending=storageMessage();
       const ready=!pending&&(saved||record.done[week*6+day]);
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
-      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
@@ -282,7 +282,7 @@ window.BaseIA.Campus = (() => {
   }
   function lesson(){
     const detail=detailed(),unit=detail.lessons[day],id=week*6+day;
-    const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.workshops[day]??record.stockReport):state.noteReady(record.notes[id],week,day);
+    const saved=week===0?BaseIA.Taller.delivered(day,record.notes[id]||'',record.workshops[day]??record.stockReport):state.noteReady(record.notes[id],week,day,record.noteModes?.[id]);
     const [question,concept,reason,example]=BaseIA.lecturas[id];
     const next=followingClass();
     const destination=next?(next.w===week?'clase '+(next.d+1):'semana '+(next.w+1)):'programa';
@@ -313,7 +313,7 @@ window.BaseIA.Campus = (() => {
         ${earlier}
         ${BaseIA.Taller.html(week,day,h)}
         <details class="fold notes-fold" data-notebook><summary><span data-note-label>${record.notes[id]?'Ver mis apuntes':'Añadir apuntes'}</span> <small data-note-status></small></summary>
-          ${week===0?'':button('Usar plantilla','worksheet','secondary')}<p role="status" data-sheet-message></p>
+          ${week===0?'':button('Usar plantilla','worksheet','secondary')+button('Usar apuntes libres','free-notes','secondary')}<p role="status" data-sheet-message>${record.noteModes?.[id]==='template'?'Modo plantilla: conserva los títulos y responde a todos los apartados.':''}</p>
           <label for="campus-notes">Cuaderno personal</label>
           <textarea id="campus-notes" maxlength="20000" rows="5" data-notes placeholder="Resultados, dudas o ideas para repasar"></textarea>
         </details>
@@ -554,8 +554,25 @@ window.BaseIA.Campus = (() => {
         root.querySelector('[data-sheet-message]').textContent='Tu cuaderno ya tiene contenido. Se conserva tal cual.';
         return;
       }
+      if(week>0){
+        (record.noteModes||={})[week*6+day]='template';
+        root.querySelector('[data-sheet-message]').textContent='Modo plantilla: conserva los títulos y responde a todos los apartados.';
+      }
       notes.value=worksheet();
       notes.oninput();
+      notes.focus();
+      return;
+    }
+    if(name==='free-notes'&&view==='lesson'&&week>0){
+      const notes=root.querySelector('[data-notes]'), id=week*6+day;
+      const message=root.querySelector('[data-sheet-message]');
+      if(notes.value.length){
+        message.textContent='Para cambiar de modo, guarda una copia de tu borrador y vacía el cuaderno. No se ha eliminado ningún texto.';
+        return;
+      }
+      delete record.noteModes[id];
+      notes.oninput();
+      message.textContent='Modo apuntes libres. Escribe tus resultados, dudas o ideas.';
       notes.focus();
       return;
     }
@@ -571,7 +588,7 @@ window.BaseIA.Campus = (() => {
       }
       const sessionId=week*6+day, alreadyDone=record.done[sessionId];
       const error=state.complete(record,week,day);
-      if(error){root.querySelector('[data-message]').textContent=error;const exam=root.querySelector('[data-exam]');if(exam&&state.noteReady(draft,week,day)&&!(record.grades[week]>=80)){exam.open=true;exam.scrollIntoView?.({block:'start'});}return;}
+      if(error){root.querySelector('[data-message]').textContent=error;const exam=root.querySelector('[data-exam]');if(exam&&state.noteReady(draft,week,day,record.noteModes?.[sessionId])&&!(record.grades[week]>=80)){exam.open=true;exam.scrollIntoView?.({block:'start'});}return;}
       save();
       if(saveError||readFailed){
         if(!alreadyDone)delete record.done[sessionId];

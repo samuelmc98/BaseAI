@@ -730,3 +730,33 @@ test('QA-005-12: formatted headings still require every answer',()=>{
     }
   }
 });
+
+test('Worksheet mode is durable: changed or deleted headings never become free notes',()=>{
+  const {CampusState:s,enero,guias}=environment();
+  for(let w=1;w<=7;w++)for(let d=0;d<6;d++){
+    const labels=(enero[w]||guias[w].detail).lessons[d].worksheet;
+    const id=w*6+d, r=s.empty();
+    for(let i=0;i<d;i++)r.done[id-d+i]=true;
+    r.grades[w]=100;
+    r.retos[id]='resuelto';r.noteModes[id]='template';
+    const xp=s.stats(r).xp;
+    const format=(values)=>labels.map((key,i)=>String.fromCharCode(65+i)+') '+key+': '+(values[i]??'')).join('\n');
+    for(const text of [format([]),format(['0']),format(labels.map(()=> '☐')),
+      labels.map((_,i)=>'Apartado '+i+': …').join('\n'),'Apuntes sin ningún título','0']){
+      r.notes[id]=text;
+      const snapshot=s.clean(JSON.parse(JSON.stringify(r)));
+      assert.equal(snapshot.noteModes[id],'template');
+      assert.match(s.complete(snapshot,w,d),/plantilla/);
+      assert.equal(snapshot.done[id],undefined);
+      assert.equal(snapshot.notes[id],text);
+      assert.equal(s.stats(snapshot).xp,xp);
+    }
+    const legacy=s.clean(r);delete legacy.noteModes[id];
+    legacy.notes[id]=format([]);
+    assert.match(s.complete(legacy,w,d),/plantilla/);
+    legacy.notes[id]='Nota libre: 日本語 0';
+    assert.equal(s.complete(legacy,w,d),null);
+    r.notes[id]=format(labels.map((_,i)=>i?'ผ่าน':'0'));
+    assert.equal(s.complete(s.clean(r),w,d),null);
+  }
+});

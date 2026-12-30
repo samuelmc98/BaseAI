@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const env = { console }; env.window = env; env.BaseIA = {};
 vm.createContext(env);
-for (const name of ['js/data/campus.js','js/modules/campus-state.js']) {
+for (const name of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/practicas.js','js/modules/campus-state.js']) {
   vm.runInContext(fs.readFileSync(name,'utf8'),env,{filename:name});
 }
 const s = env.BaseIA.CampusState;

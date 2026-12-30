@@ -2,7 +2,7 @@ window.BaseIA = window.BaseIA || {};
 window.BaseIA.CampusState = (() => {
   const VERSION=2, DAYS=6, PASS=80;
   const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
-  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{}});
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{},noteModes:{}});
   const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
   function clean(raw){
     const value=empty();
@@ -25,6 +25,13 @@ window.BaseIA.CampusState = (() => {
             Object.entries(draft.values).every(([name,v])=>/^(?:qty|(?:new|free|total|[pevr])[0-3])$/.test(name)&&
               typeof v==='string'&&v.length<=(name.startsWith('r')?1200:64)))value.drafts[key]=text;
         }catch{}
+      }
+    }
+    // Persist the provenance of a worksheet separately from its editable text.
+    if(raw.version===VERSION){
+      for(const [key,mode] of Object.entries(raw.noteModes||{})){
+        if(validIndex(key,total()) && Number(key)>=DAYS && mode==='template')
+          value.noteModes[key]=mode;
       }
     }
     const sections=['notes','done','grades','attempts'];
@@ -75,7 +82,7 @@ window.BaseIA.CampusState = (() => {
     return {solved,xp,level,sessions,totalSessions,percent:Math.round(sessions/totalSessions*100),exams,totalExams:totalSessions/DAYS,hours:sessions*2};
   }
   const hasVisibleNote=text=>typeof text==='string' && /[^\s\p{C}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/u.test(text);
-  function noteReady(text,week,day){
+  function noteReady(text,week,day,mode){
     if(!hasVisibleNote(text))return false;
     if(week===0)return true;
     const labels=(BaseIA.enero?.[week]||BaseIA.guias?.[week]?.detail)?.lessons?.[day]?.worksheet||[];
@@ -83,28 +90,38 @@ window.BaseIA.CampusState = (() => {
     const normalize=value=>value.normalize('NFKC')
       .replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu,'')
       .replace(/[\s\p{C}]+/gu,' ').trim();
-    // Compare headings independently of list markers, emphasis and case.
-    const heading=value=>normalize(value).toLowerCase()
-      .replace(/^(?:[\p{P}\p{S}\p{M} ]|\p{N}+ *[\p{P}\p{S}])+/u,'');
-    const keys=labels.map(heading).sort((a,b)=>b.length-a.length);
+    // Match the identities of the lesson's headings, not a list of possible
+    // bullets, prefixes, numbering styles or Markdown decorations. The text
+    // before a known heading is never counted as an answer.
+    const keys=labels.map(label=>normalize(label).toLowerCase()).sort((a,b)=>b.length-a.length);
     const answers=new Set();
     for(const row of text.split(/[\r\n\u0085\u2028\u2029]/u)){
-      const line=heading(row);
-      const label=keys.find(key=>line.startsWith(key) &&
-        /^(?:$| *[\p{P}\p{Sm}])/u.test(line.slice(key.length)));
-      if(!label)continue;
+      const line=normalize(row).toLowerCase();
+      let match=null;
+      for(const key of keys){
+        const at=line.indexOf(key);
+        if(at<0 || (at>0 && /[\p{L}\p{N}]/u.test(line[at-1])))continue;
+        const tail=line.slice(at+key.length);
+        if(!/^(?:$| *[\p{P}\p{Sm}])/u.test(tail))continue;
+        if(!match||at<match.at||(at===match.at&&key.length>match.key.length))match={at,key,tail};
+      }
+      if(!match)continue;
       // A delimiter run or placeholder alone supplies no answer.
-      const answer=line.slice(label.length).replace(/^[ \p{P}\p{Sm}\p{M}☐]+/u,'');
-      if(!hasVisibleNote(answer)||answers.has(label))return false;
-      answers.add(label);
+      const answer=match.tail.replace(/^[ \p{P}\p{Sm}\p{M}☐]+/u,'');
+      if(!hasVisibleNote(answer)||answers.has(match.key))return false;
+      answers.add(match.key);
     }
-    return answers.size===0||answers.size===labels.length;
+    // A selected worksheet never falls back to free notes, even if every
+    // label has been deleted or altered. Legacy/free notes remain valid only
+    // when they contain no recognizable worksheet heading at all.
+    return mode==='template'?keys.length>0&&answers.size===keys.length:
+      answers.size===0||answers.size===keys.length;
   }
   function complete(record,week,day){
     const id=week*DAYS+day;
     if(!Number.isInteger(week)||!Number.isInteger(day)||id<0||id>=total()||day<0||day>=DAYS)return 'Sesión incorrecta.';
     if(!hasVisibleNote(record.notes[id]))return 'Anota tu trabajo antes de completar la sesión.';
-    if(!noteReady(record.notes[id],week,day))return 'Responde a cada apartado de la plantilla o escribe apuntes libres.';
+    if(!noteReady(record.notes[id],week,day,record.noteModes?.[id]))return 'Responde a cada apartado de la plantilla o escribe apuntes libres.';
     for(let d=0;d<day;d++)if(!record.done[week*DAYS+d])return 'Completa los días anteriores de esta semana.';
     if(day===DAYS-1&&!(record.grades[week]>=PASS))return 'Supera el control semanal con un mínimo del 80 %.';
     record.done[id]=true;return null;
