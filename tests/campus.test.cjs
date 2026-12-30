@@ -94,8 +94,8 @@ test('Static HTML loads modules in dependency order and declarations exist',()=>
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
-  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/data/i18n-en.js','js/modules/language.js','js/app.js'];
-  assert.deepEqual(scripts.slice(-tail.length),tail);
+  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/data/i18n-en.js','js/modules/catalog-en.js','js/modules/language.js','js/app.js'];
+  assert.deepEqual(scripts.filter(s=>!/^js\/data\/i18n\/en-\d+\.js$/.test(s)).slice(-tail.length),tail);
   assert.ok(html.includes('id="view-inicio"'));
 });
 test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',async()=>{

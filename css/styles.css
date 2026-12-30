@@ -28,3 +28,6 @@ body {
     padding: 32px;
   }
 }
+/* Standalone legal-document locale chooser; campus controls retain experience.css. */
+.i18n-button{display:block;margin:10px 24px 10px auto;min-height:44px;border:1px solid #cbd5e1;border-radius:9px;padding:8px 14px;background:#0f172a;color:#fff;font-weight:650}
+body>#language-status:not([hidden]){max-width:1000px;margin:6px auto;padding:10px 15px;border-radius:9px}

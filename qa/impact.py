@@ -51,6 +51,8 @@ def select(repo,base,head,files):
     jobs=set();reasons=[];unknown=[]
     for f in files:
         if f.startswith(('docs/','legal/')) and f.endswith('.md') or f in ('README.md',):continue
+        if f.startswith('js/data/i18n/') or f.startswith('qa/i18n/') or f in ('js/modules/catalog-en.js','js/modules/translation-worker.js','js/modules/language.js','js/data/i18n-en.js'):
+            jobs.update(('qa_language','qa_i18n_gate',STATIC));continue
         if f.startswith(('css/','assets/')) or f=='index.html':
             jobs.update(('qa_experience',STATIC));continue
         if f=='js/modules/semana1-retos.js':
@@ -100,5 +102,7 @@ def select(repo,base,head,files):
             jobs.update((STATIC,'qa_experience'));continue
         unknown.append(f)
     if unknown:return None,['Dependencia no clasificada: '+', '.join(unknown)]
+    if (repo/'qa/i18n/gate.py').is_file() and any(f=='index.html' or f.startswith(('js/','labs/','legal/')) and f.endswith(('.js','.html')) for f in files):
+        jobs.add('qa_i18n_gate')
     if not jobs:reasons.append('Solo documentación, sin cambios ejecutables.')
     return jobs,reasons

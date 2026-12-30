@@ -1,0 +1,12 @@
+{
+  "status": "COVERAGE_PASS",
+  "screens": 159,
+  "viewport": 360,
+  "missing_unique": [],
+  "missing_by_screen": {},
+  "page_errors": [],
+  "toggle_ms": [
+    74.19999999995343
+  ],
+  "external_requests_after_toggle_main": 0
+}

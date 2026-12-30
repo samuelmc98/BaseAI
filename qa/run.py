@@ -74,6 +74,8 @@ def main():
     all_jobs[STATE[0]]=(["node",str(Path(__file__).with_name("progress_state.cjs"))],60)
     all_jobs[STATE[1]]=([sys.executable,"-u",str(Path(__file__).with_name("progress_guard.py"))],300)
     all_jobs["qa_impact"]=([sys.executable,"-u","qa/test_impact.py"],45)
+    if (repo/"qa/i18n/gate.py").is_file():
+        all_jobs["qa_i18n_gate"]=([sys.executable,"-u","qa/i18n/release.py"],420)
     if selected is None:
         selected=set(all_jobs)-{"node_campus_ui","node_static","qa_pages_smoke"}
     # A full suite supersedes its own subset; never execute both.

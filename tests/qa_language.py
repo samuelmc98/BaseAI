@@ -1,4 +1,4 @@
-"""IT-016: browser toggle, source integrity, focus, preference, and simulated translator. No inference-quality claim."""
+"""IT-017: browser toggle, source integrity, focus, preference, actual local catalogue."""
 import os
 from pathlib import Path
 from urllib.parse import urlparse
@@ -11,9 +11,6 @@ def shot(p,name):
 def route(r):
  u=urlparse(r.request.url)
  if u.hostname!='qa.github.io':r.abort();return
- if u.path.endswith('/translation-worker.js'):
-  # deterministic fixture: no actual model weights, records requested strings, preserves source values.
-  r.fulfill(content_type='application/javascript',body="""self.onmessage=({data})=>self.postMessage({id:data.id,type:'done',translations:data.texts.map(t=>'EN: '+t)});""");return
  f=(ROOT/(u.path[1:] or 'index.html')).resolve()
  if f.is_relative_to(ROOT) and f.is_file():r.fulfill(path=f)
  else:r.abort()
@@ -34,7 +31,7 @@ with sync_playwright() as pw:
   assert L('[data-action=resume]').inner_text()=='Start class'
   p.wait_for_function("Array.from(document.querySelectorAll('[data-nav=academia]')).some(e=>e.getClientRects().length&&e.textContent.trim()==='AI Library')")
   p.wait_for_timeout(300)
-  print('uncatalogued home (simulated)',w,p.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.childNodes.length===1&&e.textContent.startsWith('EN: ')&&e.getClientRects().length).map(e=>e.textContent)"),flush=True)
+  print('uncatalogued home',w,p.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.childNodes.length===1&&e.textContent.startsWith('EN: ')&&e.getClientRects().length).map(e=>e.textContent)"),flush=True)
   shot(p,f'{w}-dark-english.png')
   # The user selected a global theme. Secondary sections must keep it.
   for nav in ['academia','aprendizaje','laboratorio']:
@@ -79,21 +76,20 @@ with sync_playwright() as pw:
   assert not issues,issues
   print(f'{w}: default dark, persisted light, ES/EN, translations, active draft preserved, reload OK',flush=True)
   c.close()
- # Failure of the actual inference layer must be signalled; no fabricated translation.
+ # A newly introduced unreviewed translation must be signalled, not fetched or fabricated.
  c=b.new_context(viewport={'width':360,'height':800})
  c.add_init_script('Object.defineProperty(globalThis,"Translator",{value:undefined,configurable:true});')
  c.route('**/*',route)
- c.route('**/translation-worker.js*',lambda r:r.fulfill(content_type='application/javascript',body="self.onmessage=({data})=>self.postMessage({id:data.id,type:'error'});"))
  p=c.new_page();p.goto('https://qa.github.io/')
  p.locator('#language-toggle').click();p.locator('[data-action=resume]').click()
- # Most S1D1 visible text is reviewed; inject new, unlisted academic prose to force the worker.
+ # Insert an unlisted string to verify the strict missing-catalogue defect.
  p.evaluate("()=>{const el=document.createElement('p');el.id='qa-uncatalogued';el.textContent='La comprobación independiente comprueba datos inéditos del ejercicio.';document.querySelector('.reading').append(el);}")
- p.wait_for_function("document.querySelector('#language-status').textContent.includes('still in Spanish')")
+ p.wait_for_function("document.querySelector('#language-status').textContent.includes('incomplete in this preview')")
  assert p.locator('.reading h2').inner_text()=='What does a QA contribute to the team?'
  p.locator('#language-toggle').click()
  assert p.locator('.reading h2').inner_text()=='¿Qué aporta un QA al equipo?'
  assert p.locator('#language-status').is_hidden()
  assert p.locator('#qa-uncatalogued').inner_text()=='La comprobación independiente comprueba datos inéditos del ejercicio.'
  c.close()
- print('Translation worker failure: Spanish originals remain available. Worker inference is simulated.',flush=True)
+ print('Missing catalogue key: Spanish original remains available; no worker or inference.',flush=True)
  b.close()
