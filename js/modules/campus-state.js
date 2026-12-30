@@ -85,7 +85,7 @@ window.BaseIA.CampusState = (() => {
       .replace(/[\s\p{C}]+/gu,' ').trim();
     // Compare headings independently of list markers, emphasis and case.
     const heading=value=>normalize(value).toLowerCase()
-      .replace(/^(?:[\p{P}\p{Sm} ]|\d+[.)] )+/u,'');
+      .replace(/^(?:[\p{P}\p{S}\p{M} ]|\p{N}+[\p{P}\p{S}])+/u,'');
     const keys=labels.map(heading).sort((a,b)=>b.length-a.length);
     const answers=new Set();
     for(const row of text.split(/[\r\n\u0085\u2028\u2029]/u)){

@@ -119,7 +119,10 @@ for w in [360,1366]:
  assert sheet.count('…')==4
  empty=sheet.replace('…','')
  bullets='\n'.join('- '+line for line in empty.split('\n'))
- for draft in [empty.lower(),bullets,bullets.lower()] + [sheet.replace('…','').replace(':',sep) for sep in (' :','：','::','\u200b:')] + [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
+ rows=empty.lower().splitlines()
+ marked=['\n'.join(marker+line for line in rows) for marker in ('▪ ','☐ ')]
+ marked.append('\n'.join(f'{i}.{line}' for i,line in enumerate(rows,1)))
+ for draft in marked + [empty.lower(),bullets,bullets.lower()] + [sheet.replace('…','').replace(':',sep) for sep in (' :','：','::','\u200b:')] + [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
   notes.fill(draft);act('pane:review')
   assert L('[data-action=complete]').is_hidden()
   notes=second_week()

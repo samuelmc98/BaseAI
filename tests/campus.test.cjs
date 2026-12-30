@@ -713,7 +713,8 @@ test('QA-005-12: formatted headings still require every answer',()=>{
     r.grades[w]=100;
     const xp=s.stats(r).xp;
     for(const format of [k=>'- '+k,k=>k.toLowerCase(),k=>'- '+k.toLowerCase(),
-      k=>'• **'+k.toUpperCase()+'**',(k,i)=>(i+1)+'. '+k]){
+      k=>'• **'+k.toUpperCase()+'**',(k,i)=>(i+1)+'. '+k,
+      k=>'▪ '+k.toLowerCase(),k=>'☐ '+k.toLowerCase(),(k,i)=>(i+1)+'.'+k.toLowerCase()]){
       const sheet=values=>labels.map((k,i)=>format(k,i)+': '+(values[i]??'')).join('\n');
       for(const draft of [sheet([]),sheet(['dato']),sheet(['0','値','ผ่าน'])]){
         r.notes[id]=draft;
