@@ -122,8 +122,10 @@ for w in [360,1366]:
  rows=empty.lower().splitlines()
  marked=['\n'.join(marker+line for line in rows) for marker in ('▪ ','☐ ')]
  marked.append('\n'.join(f'{i}.{line}' for i,line in enumerate(rows,1)))
+ numbered='\n'.join(f'{i} - {line}' for i,line in enumerate(rows,1))
+ marked.extend([numbered,sheet.replace('…','☐'),sheet.replace('…','0',3).replace('…','☐')])
  for draft in marked + [empty.lower(),bullets,bullets.lower()] + [sheet.replace('…','').replace(':',sep) for sep in (' :','：','::','\u200b:')] + [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
-  notes.fill(draft);act('pane:review')
+  notes.fill(draft);L('[data-action="pane:review"]:visible').first.press('Enter')
   assert L('[data-action=complete]').is_hidden()
   notes=second_week()
   assert notes.input_value()==draft and p.evaluate("!JSON.parse(localStorage['campus2027:local']).done[6]")
