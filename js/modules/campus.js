@@ -143,8 +143,7 @@ window.BaseIA.Campus = (() => {
   function scrollContent(){
     const pane=root.querySelector('.campus-content');
     pane?.focus?.({preventScroll:true});
-    if(view==='lesson'&&window.matchMedia?.('(min-width:860px)').matches)pane?.scrollIntoView({block:'start',behavior:'instant'});
-    else window.scrollTo?.({top:0,behavior:'instant'});
+    window.scrollTo?.({top:0,behavior:'instant'});
   }
   function dayDate(w,d){
     const date=new Date(Date.UTC(2027,0,4+w*7+d));
@@ -156,7 +155,7 @@ window.BaseIA.Campus = (() => {
     return Math.round(n/length*100);
   }
   let slate=window.BaseAITheme?.isDark()??true;
-  if(!window.BaseAITheme)try { slate=localStorage.getItem('study-theme')!=='light'; } catch {}
+  if(!window.BaseAITheme)try { slate=sessionStorage.getItem('study-theme')!=='light'; } catch {}
   document.addEventListener?.('bai-theme-change',event=>{slate=event.detail.dark;root.classList.toggle('slate',slate);});
   const projects=BaseIA.Practicas.projects;
   const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
@@ -621,7 +620,7 @@ window.BaseIA.Campus = (() => {
     }
     if(name==='theme'){
       if(window.BaseAITheme)window.BaseAITheme.set(!slate);
-      else{slate=!slate;root.classList.toggle('slate',slate);try{localStorage.setItem('study-theme',slate?'slate':'light');}catch{}}
+      else{slate=!slate;root.classList.toggle('slate',slate);try{sessionStorage.setItem('study-theme',slate?'slate':'light');}catch{}}
       return;
     }
     if(name==='resume'){goNext();draw();scrollContent();return;}

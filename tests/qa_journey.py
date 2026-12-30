@@ -31,6 +31,7 @@ def run(b,w,t):
         assert max(ratio,1/ratio)>=4.5,(w,t,fg,bg,ratio)
     def shot(name):
         p.screenshot(path=str(OUT/f'{w}-{t}-{name}.png'),animations='disabled')
+    c.add_init_script("localStorage.setItem('study-theme','light')")
     p.goto('https://qa.github.io/')
     assert p.evaluate('document.documentElement.dataset.theme')=='slate'
     assert L('[data-theme-toggle]').get_attribute('aria-pressed')=='true'
@@ -57,6 +58,21 @@ def run(b,w,t):
             assert L('#levels-grid button').first.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(21, 43, 75)'
     L('[data-nav=inicio]:visible').press('Enter');act('resume')
     check('aprende');assert L('.desk-nav').bounding_box()['y']>=60;shot('aprende')
+    # Even during a long lesson, only the global header follows the viewport.
+    for pane in ['learn','lab','review']:
+        act('pane:'+pane)
+        before=p.eval_on_selector_all('.desk-nav,.week-index,.flow-steps','els=>els.map(e=>e.getBoundingClientRect().top)')
+        assert len(before)==3
+        p.evaluate("window.scrollTo({top:850,behavior:'instant'})")
+        dy=p.evaluate('scrollY')
+        after=p.eval_on_selector_all('.desk-nav,.week-index,.flow-steps','els=>els.map(e=>e.getBoundingClientRect().top)')
+        assert dy>0 and all(abs(a-b+dy)<2 for a,b in zip(after,before)),(w,t,pane,before,after,dy)
+        p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+    if t=='light':
+        fresh=c.new_page()
+        fresh.goto('https://qa.github.io/')
+        assert fresh.evaluate("document.documentElement.dataset.theme")=='slate'
+        fresh.close()
     for day in range(6):
         assert L('[data-action="day:'+str(day)+'"]').get_attribute('aria-current')=='step'
         act('pane:lab');assert L('[data-s1-challenge="'+str(day)+'"]').is_visible()

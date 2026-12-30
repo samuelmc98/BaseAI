@@ -239,15 +239,9 @@ body.legal-page h2{font-size:21px}
 @media(max-width:500px){body.journey-standalone main{padding:16px 12px 40px}body.journey-standalone main>h1,body.legal-page main>div:first-child{padding:18px}body.journey-standalone>header.top>span{display:none}body.legal-page .legal-header{padding:10px 12px}}
 @media print{body::before,body.portal-shell .portal-rail,.theme-control{display:none!important}body.portal-shell #main-study,body.portal-shell>footer{margin:0;width:100%}}
 
-/* QA refinements: keep the actual campus tabs visible after entering a lesson. */
-#view-inicio .desk-nav{position:sticky;top:78px;z-index:24;backdrop-filter:blur(16px)}
-#view-inicio .desk .campus-content{scroll-margin-top:155px}
-@media(min-width:860px){#view-inicio .week-index{top:155px}}
-@media(max-width:1119px){#view-inicio .desk-nav{top:127px}#view-inicio .desk .campus-content{scroll-margin-top:202px}}
-@media(max-width:500px){
- #view-inicio .desk-nav{top:115px;margin-bottom:12px}
- #view-inicio .desk .campus-content{scroll-margin-top:182px}
-}
+/* Internal navigation stays in document flow, including the weekly index. */
+#view-inicio :is(.desk-nav,.week-index,.flow-steps){position:static;top:auto}
+@media(max-width:500px){#view-inicio .desk-nav{margin-bottom:12px}}
 #view-inicio .desk .lesson-banner{
  background:linear-gradient(90deg,var(--hero) 0%,var(--hero) 47%,color-mix(in srgb,var(--hero) 73%,transparent)),var(--journey-scene) right 64% / cover;
 }

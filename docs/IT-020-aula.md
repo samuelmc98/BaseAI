@@ -1,0 +1,2 @@
+# IT-020 · Navegación interna y tema
+Los menús del aula, el índice semanal y las pestañas de clase se desplazan con el contenido. Se conserva la navegación general. Al abrir una pestaña independiente se inicia en oscuro, incluso cuando había una selección clara permanente de versiones anteriores. El modo claro es opcional durante la sesión de la pestaña, incluidas las recargas. El expediente se conserva en su almacenamiento habitual.
