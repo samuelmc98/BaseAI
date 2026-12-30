@@ -36,6 +36,7 @@ window.BaseIA.App = {
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.classList.toggle('nav-active', btn.dataset.nav === view);
+      if (btn.dataset.nav === view) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
     });
 
     if (view === 'inicio') window.BaseIA.Campus.render();

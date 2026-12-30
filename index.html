@@ -14,9 +14,11 @@
   <link rel="stylesheet" href="css/criterio.css?v=1">
   <link rel="stylesheet" href="css/limites.css?v=1">
   <link rel="stylesheet" href="css/experience.css?v=it015-tech">
+  <script src="js/modules/theme.js?v=it018"></script>
+  <link rel="stylesheet" href="css/journey.css?v=it018">
   <style>[data-tutor-ui][hidden]{display:none!important}</style>
 </head>
-<body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
+<body class="portal-shell bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
 
   <a class="skip-study" href="#main-study">Saltar al contenido</a>
   <!-- Cabecera del campus -->
@@ -27,15 +29,11 @@
           <span class="study-logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#10B981" d="M1 29L15 2h3l13 27h-7L16 12 8 29Z"/><path fill="#8B5CF6" d="M10 26l7-7 6 7-6-2Z"/></svg>Base <em>AI</em> Study</span>
         </button>
 
-        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
-          <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Campus</button>
-          <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Biblioteca IA</button>
-          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Progreso IA</button>
-          <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition">Proyectos</button>
-        </nav>
+
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 portal-controls">
+        <button type="button" class="theme-control" data-theme-toggle aria-pressed="true" aria-label="Modo oscuro activo; cambiar a claro"><span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>Oscuro</span></button>
         <button onclick="BaseIA.App.toggleTimer()" id="header-timer-btn" title="Cronómetro de estudio" class="hidden sm:flex items-center gap-1.5 font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-md border border-slate-200 transition">
           <span id="timer-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="header-timer-display">00:00:00</span>
@@ -56,13 +54,19 @@
     </div>
 
     <!-- Menú móvil -->
-    <div role="navigation" aria-label="Principal" class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 text-xs font-medium">
+    <div role="navigation" aria-label="Principal" class="portal-mobile-nav lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 text-xs font-medium">
       <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Campus</button>
       <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Biblioteca IA</button>
       <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA</button>
       <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Proyectos</button>
     </div>
   </header>
+  <nav class="portal-rail" aria-label="Principal">
+          <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">⌂</span><span>Campus</span></button>
+          <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">▤</span><span>Biblioteca IA</span></button>
+          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◷</span><span>Progreso IA</span></button>
+          <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◇</span><span>Proyectos</span></button>
+        </nav>
 
   <!-- ESPACIO PUBLICITARIO SUPERIOR MODULAR -->
   <div id="ad-slot-top" class="ad-slot hidden max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4">

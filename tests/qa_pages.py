@@ -29,7 +29,7 @@ for w in [360,1366]:
  p.goto('https://qa.github.io/')
  assert not L('[data-tutor-ui]:visible').count()
  for theme in ['light','dark']:
-  if theme=='dark':act('theme')
+  if (p.evaluate('document.documentElement.dataset.theme')=='slate') != (theme=='dark'):p.locator('[data-theme-toggle]').click()
   btn=L('[data-action=resume]:visible').first
   p.mouse.move(0,0);base=color();btn.focus();focus=color();btn.hover();hover=color()
   print(w,theme,base,focus,hover)

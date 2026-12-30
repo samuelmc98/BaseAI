@@ -6,6 +6,8 @@ def choose(*files):
     return select(repo,'base','head',files)[0]
 assert choose('css/experience.css')=={'qa_experience','node_static'}
 assert choose('docs/notes.md')==set()
+assert choose('css/journey.css')=={'qa_journey','node_static'}
+assert choose('js/modules/theme.js')=={'qa_journey','node_static'}
 assert choose('tests/qa_pages.py')=={'qa_pages_smoke'}
 assert choose('qa/impact.py')=={'qa_impact'}
 assert choose('unknown.py') is None
@@ -16,4 +18,4 @@ with patch('impact.ui_only',return_value=False):
     assert 'qa_semana1_full' in choose('js/modules/semana1-retos.js')
     assert 'qa_005_08' in choose('js/modules/campus.js')
 assert 'qa_005_08' in choose('js/modules/campus-state.js')
-print('QA por impacto: 9 verificaciones de selección superadas.')
+print('QA por impacto: 11 verificaciones de selección superadas.')

@@ -112,9 +112,9 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
   for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
-  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  assert.match(fakeRoot.innerHTML,/class="hero journey-hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
-  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero journey-hero"/);
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/data-pane="learn"/);
   assert.equal(storage['campus2027:local'],undefined);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});
@@ -139,8 +139,9 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.match(fakeRoot.innerHTML,/Ir a la práctica/);assert.match(fakeRoot.innerHTML,/Programa/);
   assert.equal((fakeRoot.innerHTML.match(/data-action="day:/g)||[]).length,6);
   assert.match(fakeRoot.innerHTML,/data-pane="lab" hidden/);
-  click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
+  assert.equal(themes.at(-1),true);
   click('theme');assert.equal(storage['study-theme'],'light');assert.equal(themes.at(-1),false);
+  click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
   click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
   notes.focus=()=>{};
   elements['[data-sheet-message]']={};
@@ -284,16 +285,16 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.equal(storage['campus2027:local'],other);
   storage['campus2027:2']='{';
   env.BaseIA.Store.state.user={id:2};env.BaseIA.Campus.render();
-  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  assert.match(fakeRoot.innerHTML,/class="hero journey-hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
-  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero journey-hero"/);
   notes.value='Temporal';notes.oninput();click('view:record');
   assert.match(fakeRoot.innerHTML,/No se pudo leer/);
   assert.equal(storage['campus2027:2'],'{');
   env.BaseIA.Store.state.user={id:1};env.BaseIA.Campus.render();
-  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  assert.match(fakeRoot.innerHTML,/class="hero journey-hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
-  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero journey-hero"/);
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.equal(notes.value,'');
 });
 test('Practice fixtures include boundaries, HTTP statuses and exact AI verdicts',()=>{
@@ -337,11 +338,11 @@ test('Study shell and labs use the new brand and local stylesheet',()=>{
 test('Landing page assets match the relative routes used on Pages',()=>{
   const shell=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const campus=fs.readFileSync(path.join(root,'js/modules/campus.js'),'utf8');
-  for(const [text,asset] of [[shell,'assets/mark.svg'],[campus,'assets/ruta.webp']]){
+  for(const [text,asset] of [[shell,'assets/mark.svg'],[campus,'assets/expedicion.webp']]){
     assert.ok(text.includes(asset));
     assert.ok(fs.statSync(path.join(root,asset)).size>0);
   }
-  assert.equal(fs.readFileSync(path.join(root,'assets/ruta.webp')).toString('ascii',8,12),'WEBP');
+  assert.equal(fs.readFileSync(path.join(root,'assets/expedicion.webp')).toString('ascii',8,12),'WEBP');
 });
 test('Static pages omit referrers and the practice page limits resources to local files',()=>{
   const read=p=>fs.readFileSync(path.join(root,p),'utf8');
@@ -574,9 +575,9 @@ test('Review requires a persisted receipt after quota failure or stale tab',()=>
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
   for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
   env.BaseIA.Campus.render();
-  assert.match(fakeRoot.innerHTML,/class="hero"/);
+  assert.match(fakeRoot.innerHTML,/class="hero journey-hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
-  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero"/);
+  assert.doesNotMatch(fakeRoot.innerHTML,/class="hero journey-hero"/);
   assert.match(fakeRoot.innerHTML,/Qué hace un QA/);assert.match(fakeRoot.innerHTML,/data-pane="learn"/);
   assert.equal(storage['campus2027:local'],undefined);
   const click=a=>handlers.click({target:{closest:()=>({dataset:{action:a}})}});

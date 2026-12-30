@@ -1,0 +1,87 @@
+"""IT-018 visual and navigation impact; no repeat of the old scoring suites."""
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+import os,json,re
+ROOT=Path.cwd()
+OUT=Path(os.environ.get('BAI_PREVIEW','/tmp/bai-journey'));OUT.mkdir(parents=True,exist_ok=True)
+def route(r):
+    u=urlparse(r.request.url)
+    f=(ROOT/(u.path[1:] or 'index.html')).resolve()
+    if u.hostname=='qa.github.io' and f.is_relative_to(ROOT) and f.is_file():r.fulfill(path=f)
+    else:r.abort()
+def run(b,w,t):
+    c=b.new_context(viewport={'width':w,'height':900 if w>500 else 780},is_mobile=w<500,has_touch=w<500,reduced_motion='reduce')
+    c.route('**/*',route);p=c.new_page();p.set_default_timeout(5000);errors=[]
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('console',lambda m:errors.append(m.text) if m.type=='error' and 'Content Security Policy' in m.text else None)
+    L=p.locator
+    def act(key):L('[data-action="'+key+'"]:visible').first.press('Enter')
+    def check(label):
+        p.wait_for_timeout(40)
+        dims=p.evaluate('({scroll:document.documentElement.scrollWidth,width:innerWidth,theme:document.documentElement.dataset.theme})')
+        assert dims['scroll']<=dims['width']+1,(w,t,label,dims)
+        assert dims['theme']==t,(w,t,label,dims)
+    def colors(loc):
+        fg,bg=loc.evaluate('e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]')
+        def lum(c):
+            v=[float(n)/255 for n in re.findall(r'\d+',c)[:3]]
+            return .05+sum(a*(n/12.92 if n<=.04045 else ((n+.055)/1.055)**2.4) for a,n in zip([.2126,.7152,.0722],v))
+        ratio=lum(fg)/lum(bg)
+        assert max(ratio,1/ratio)>=4.5,(w,t,fg,bg,ratio)
+    def shot(name):
+        p.screenshot(path=str(OUT/f'{w}-{t}-{name}.png'),animations='disabled')
+    p.goto('https://qa.github.io/')
+    assert p.evaluate('document.documentElement.dataset.theme')=='slate'
+    assert L('[data-theme-toggle]').get_attribute('aria-pressed')=='true'
+    if t=='light':L('[data-theme-toggle]').press('Enter')
+    check('portada');colors(L('[data-action=resume]'));shot('portada')
+    assert L('.journey-status').is_visible()
+    assert L('.journey-hero').evaluate("e=>getComputedStyle(e).backgroundImage.includes('expedicion.webp')")
+    assert L('[data-nav=inicio]:visible').count()==1
+    assert L('[data-nav=inicio]:visible').get_attribute('aria-current')=='page'
+    for nav in ['academia','aprendizaje','laboratorio']:
+        L('[data-nav="'+nav+'"]:visible').press('Enter')
+        assert L('#view-'+nav).is_visible()
+        assert L('[data-nav="'+nav+'"]:visible').get_attribute('aria-current')=='page'
+        check(nav);shot(nav)
+        if nav=='academia' and t=='slate':
+            assert L('#levels-grid button').first.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(21, 43, 75)'
+    L('[data-nav=inicio]:visible').press('Enter');act('resume')
+    check('aprende');assert L('.desk-nav').bounding_box()['y']>=60;shot('aprende')
+    for day in range(6):
+        assert L('[data-action="day:'+str(day)+'"]').get_attribute('aria-current')=='step'
+        act('pane:lab');assert L('[data-s1-challenge="'+str(day)+'"]').is_visible()
+        check('día '+str(day+1)+' práctica')
+        if day==0:
+            shot('practica')
+            # Change theme in place, preserving an in-progress field and navigation.
+            inp=L('[data-s1-challenge="0"] input[type=text]').first
+            inp.fill('Borrador de prueba')
+            original=p.evaluate('localStorage.getItem("campus2027:local")')
+            L('[data-theme-toggle]').press('Enter')
+            assert inp.input_value()=='Borrador de prueba'
+            assert p.evaluate('localStorage.getItem("campus2027:local")')==original
+            L('[data-theme-toggle]').press('Enter')
+            assert inp.input_value()=='Borrador de prueba'
+        act('pane:review');assert L('[data-pane=review]').is_visible();check('revisa')
+        if day==0:shot('revisa')
+        if day<5:act('next')
+    act('next');act('pane:lab');assert L('[data-lab]').is_visible();check('semana 2')
+    act('view:plan');check('programa');shot('programa')
+    act('view:record');check('progreso');shot('progreso')
+    # Standalone public surfaces, not hidden sandbox runner.
+    for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html','legal/aviso-legal.html','legal/privacidad.html','legal/cookies.html','legal/terminos.html']:
+        p.goto('https://qa.github.io/'+path);check(path)
+        assert L('[data-theme-toggle]').is_visible(),path
+        if path.startswith('legal/') and t=='slate':
+            assert L('article h2').first.evaluate('e=>getComputedStyle(e).color')=='rgb(248, 250, 252)'
+        if path in ['labs/index.html?area=qa','labs/reservas-review.html','legal/privacidad.html']:shot(path.split('/')[-1].split('?')[0])
+    p.goto('https://qa.github.io/');check('persistencia')
+    assert not errors,errors
+    c.close()
+    print(f'{w} {t}: portada, biblioteca, progreso IA, proyectos, seis clases y pestañas, semana 2, programa, expediente, cinco laboratorios/revisor y cuatro legales; tema y borrador OK',flush=True)
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
+    for w,t in [(1366,'slate'),(360,'slate'),(1366,'light'),(360,'light')]:run(b,w,t)
+    b.close()

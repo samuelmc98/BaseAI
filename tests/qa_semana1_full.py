@@ -11,7 +11,7 @@ def route(r):
 def run(b,w,t):
  c=b.new_context(viewport={'width':w,'height':820},is_mobile=w<500,has_touch=w<500,reduced_motion='reduce');c.route('**/*',route);p=c.new_page();p.set_default_timeout(12000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto('https://qa.github.io/');L=p.locator
  def act(k):L('[data-action="'+k+'"]:visible').first.press('Enter')
- if t=='dark':act('theme')
+ if t=='light':p.locator('[data-theme-toggle]').click()
  act('resume')
  def enter(d):
   act('view:plan');week=L('[data-action="week:0"]');week.locator('xpath=ancestor::details').evaluate('(e)=>e.open=true');week.press('Enter');L('[data-days]').evaluate('(e)=>e.open=true');act('day:'+str(d));act('pane:lab');return L('[data-s1-challenge="'+str(d)+'"]')

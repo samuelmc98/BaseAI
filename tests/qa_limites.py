@@ -21,7 +21,7 @@ for w in (360,1366):
   c.route('**/*',route);p=c.new_page();L=p.locator;p.set_default_timeout(5000)
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto('https://qa.github.io/')
-  if theme=='dark':act('theme')
+  if theme=='light':p.locator('[data-theme-toggle]').click()
   def enter():
    act('resume');act('next');act('pane:review');L('.limit-review').locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')
   enter()

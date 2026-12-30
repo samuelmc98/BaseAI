@@ -143,7 +143,8 @@ window.BaseIA.Campus = (() => {
   function scrollContent(){
     const pane=root.querySelector('.campus-content');
     pane?.focus?.({preventScroll:true});
-    pane?.scrollIntoView({block:'start',behavior:'instant'});
+    if(view==='lesson'&&window.matchMedia?.('(min-width:860px)').matches)pane?.scrollIntoView({block:'start',behavior:'instant'});
+    else window.scrollTo?.({top:0,behavior:'instant'});
   }
   function dayDate(w,d){
     const date=new Date(Date.UTC(2027,0,4+w*7+d));
@@ -154,8 +155,9 @@ window.BaseIA.Campus = (() => {
     let n=0;for(let i=start;i<start+length;i++)if(record.done[i])n++;
     return Math.round(n/length*100);
   }
-  let slate=false;
-  try { slate=localStorage.getItem('study-theme')==='slate'; } catch {}
+  let slate=window.BaseAITheme?.isDark()??true;
+  if(!window.BaseAITheme)try { slate=localStorage.getItem('study-theme')!=='light'; } catch {}
+  document.addEventListener?.('bai-theme-change',event=>{slate=event.detail.dark;root.classList.toggle('slate',slate);});
   const projects=BaseIA.Practicas.projects;
   const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
   function journey(stats){
@@ -225,10 +227,8 @@ window.BaseIA.Campus = (() => {
     const first=!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
     const topic=detailed(next.week)?.lessons[next.day];
     root.innerHTML=`
-      <div class="study-intro"><span>Tu campus de aprendizaje</span>
-        ${button(slate?'☀ Claro':'☾ Oscuro','theme','theme-switch','aria-label="Tema oscuro" aria-pressed="'+slate+'"')}
-      </div>
-      <div class="hero">
+
+      <div class="hero journey-hero">
         <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
         <h1>${first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
         <p>${first?'Empieza desde cero. Prueba una aplicación, aprende a programar y evalúa respuestas de IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
@@ -238,7 +238,11 @@ window.BaseIA.Campus = (() => {
         </div>
         <p class="up-next">${first?'Primera clase · Qué hace un QA · 2 horas':stats.percent+' % del itinerario completado'}</p>
         </div>
-        <img class="summit" src="assets/ruta.webp" width="960" height="640" fetchpriority="high" alt="">
+        <div class="journey-status" aria-label="Tu progreso">
+          <div class="journey-stat"><span>Nivel</span><strong>${stats.level}</strong></div>
+          <div class="journey-stat"><span>Experiencia</span><strong>${stats.xp} XP</strong></div>
+          <div class="journey-stat journey-progress"><span>Itinerario</span><strong>${stats.percent}%</strong><progress aria-label="Progreso del itinerario" max="100" value="${stats.percent}"></progress></div>
+        </div>
 
       </div>
       <p class="save-warning" role="alert" tabindex="-1" data-storage>${h(storageMessage())}</p>
@@ -248,13 +252,12 @@ window.BaseIA.Campus = (() => {
     root.innerHTML=`
       <nav class="desk-nav" aria-label="Campus">
         ${[['lesson','Aula'],['plan','Programa'],['record','Progreso']].map(([key,title])=>button(title,'view:'+key,'',view===key?'aria-current="page"':'')).join('')}
-        ${button(slate?'☀ Claro':'☾ Oscuro','theme','theme-switch','aria-label="Tema oscuro" aria-pressed="'+slate+'"')}
       </nav>
       <p class="save-warning" role="alert" tabindex="-1" data-storage>${h(storageMessage())}</p>
       ${view!=='lesson'?`<div class="back-class">${button(next.allDone?'Repasar clases':'Continuar · Semana '+(next.week+1)+' / Día '+(next.day+1),'resume','primary')}</div>`:''}
       <div class="desk ${view==='lesson'?'classroom':''}">
         ${view==='lesson'?`<aside class="week-index">
-          <div class="week-art"><img alt="" src="assets/ruta.webp"><span>SEMANA ${week+1}</span></div>
+          <div class="week-art"><img alt="" src="assets/expedicion.webp"><span>SEMANA ${week+1}</span></div>
           <details data-days><summary>${h(current().row[0])} · Día ${day+1}/6</summary>
           <nav aria-label="Clases de esta semana">${detailed().lessons.map((u,i)=>{const sid=week*6+i,st=state.sessionState(record,sid);const mark=st==='Competencia demostrada'?'★ ':record.done[sid]?'✓ ':('0'+(i+1)+'  ');return button(mark+u.title.split(' · ')[0],'day:'+i,'',i===day?'aria-current="step"':'');}).join('')}</nav>
           </details>
@@ -617,12 +620,8 @@ window.BaseIA.Campus = (() => {
       const a=document.createElement('a');a.href=url;a.download='BaseAI-semana-'+(week+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
     }
     if(name==='theme'){
-      slate=!slate;
-      root.classList.toggle('slate',slate);
-      const toggle=root.querySelector('.theme-switch');
-      toggle.textContent=slate?'Claro':'Oscuro';
-      toggle.setAttribute('aria-pressed',String(slate));
-      try { localStorage.setItem('study-theme',slate?'slate':'light'); } catch {}
+      if(window.BaseAITheme)window.BaseAITheme.set(!slate);
+      else{slate=!slate;root.classList.toggle('slate',slate);try{localStorage.setItem('study-theme',slate?'slate':'light');}catch{}}
       return;
     }
     if(name==='resume'){goNext();draw();scrollContent();return;}
