@@ -760,3 +760,30 @@ test('Worksheet mode is durable: changed or deleted headings never become free n
     assert.equal(s.complete(s.clean(r),w,d),null);
   }
 });
+
+test('QA-005-16: any symbol-only structured answer is insufficient; free text is independent of labels',()=>{
+  const {CampusState:s,enero,guias}=environment();
+  for(let w=1;w<=7;w++)for(let d=0;d<6;d++){
+    const labels=(enero[w]||guias[w].detail).lessons[d].worksheet;
+    const id=w*6+d,r=s.empty();
+    for(let i=0;i<d;i++)r.done[id-d+i]=true;
+    r.grades[w]=100;
+    r.noteModes[id]='template';
+    for(const symbol of ['□','☐','◻','◇','○','✗','…','---','😀','☑','✅','➖','\\','∅','⚪','❓']){
+      r.notes[id]=labels.map(k=>k+': '+symbol).join('\n');
+      assert.match(s.complete(s.clean(r),w,d),/plantilla/,symbol);
+    }
+    const prose='He documentado '+labels[0].toLowerCase()+'. El pedido no cambió.';
+    r.notes[id]=prose;
+    assert.match(s.complete(s.clean(r),w,d),/plantilla/);
+    const legacy=s.clean(r);delete legacy.noteModes[id];
+    assert.equal(s.complete(legacy,w,d),null);
+    r.noteModes[id]='free';
+    const explicit=s.clean(JSON.parse(JSON.stringify(r)));
+    assert.equal(explicit.noteModes[id],'free');
+    assert.equal(s.complete(explicit,w,d),null);
+    r.noteModes[id]='template';
+    r.notes[id]=labels.map((k,i)=>'A) '+k+': '+(i?'ผ่าน':'0')).join('\n');
+    assert.equal(s.complete(s.clean(r),w,d),null);
+  }
+});
