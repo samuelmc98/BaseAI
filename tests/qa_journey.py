@@ -31,7 +31,6 @@ def run(b,w,t):
         assert max(ratio,1/ratio)>=4.5,(w,t,fg,bg,ratio)
     def shot(name):
         p.screenshot(path=str(OUT/f'{w}-{t}-{name}.png'),animations='disabled')
-    c.add_init_script("localStorage.setItem('study-theme','light')")
     p.goto('https://qa.github.io/')
     assert p.evaluate('document.documentElement.dataset.theme')=='slate'
     assert L('[data-theme-toggle]').get_attribute('aria-pressed')=='true'
@@ -71,7 +70,13 @@ def run(b,w,t):
     if t=='light':
         fresh=c.new_page()
         fresh.goto('https://qa.github.io/')
+        assert fresh.evaluate("document.documentElement.dataset.theme")=='light'
+        fresh.locator('[data-theme-toggle]').click()
+        p.wait_for_function("document.documentElement.dataset.theme==='slate'")
+        fresh.reload()
         assert fresh.evaluate("document.documentElement.dataset.theme")=='slate'
+        fresh.locator('[data-theme-toggle]').click()
+        p.wait_for_function("document.documentElement.dataset.theme==='light'")
         fresh.close()
     for day in range(6):
         assert L('[data-action="day:'+str(day)+'"]').get_attribute('aria-current')=='step'

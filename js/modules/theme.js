@@ -1,9 +1,8 @@
 /* One theme for the campus and independent pages; no study data is changed. */
 (() => {
   const root = document.documentElement;
-  // A new tab starts dark even if an earlier release saved light permanently.
   let dark = true;
-  try { dark = sessionStorage.getItem('study-theme') !== 'light'; } catch {}
+  try { dark = localStorage.getItem('study-theme') !== 'light'; } catch {}
   function sync() {
     root.dataset.theme = dark ? 'slate' : 'light';
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
@@ -18,11 +17,18 @@
     isDark: () => dark,
     set(value) {
       dark = Boolean(value);
-      try { sessionStorage.setItem('study-theme', dark ? 'slate' : 'light'); } catch {}
+      try { localStorage.setItem('study-theme', dark ? 'slate' : 'light'); } catch {}
       sync();
       document.dispatchEvent(new CustomEvent('bai-theme-change', { detail: {dark} }));
     }
   };
+  window.addEventListener('storage', event => {
+    if (event.key !== 'study-theme' && event.key !== null) return;
+    if (event.storageArea !== localStorage) return;
+    dark = localStorage.getItem('study-theme') !== 'light';
+    sync();
+    document.dispatchEvent(new CustomEvent('bai-theme-change', { detail: {dark} }));
+  });
   sync();
   document.addEventListener('DOMContentLoaded', sync, { once: true });
   document.addEventListener('click', event => {
