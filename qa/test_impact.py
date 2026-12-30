@@ -17,3 +17,6 @@ with patch('impact.ui_only',return_value=False):
     assert 'qa_005_08' in choose('js/modules/campus.js')
 assert 'qa_005_08' in choose('js/modules/campus-state.js')
 print('QA por impacto: 9 verificaciones de selección superadas.')
+
+assert choose('js/data/i18n-en.js')=={'qa_language','node_static'}
+assert choose('js/modules/translation-worker.js')=={'qa_language','node_static'}

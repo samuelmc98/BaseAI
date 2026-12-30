@@ -16,7 +16,7 @@ def run(b,width,theme):
  p.goto('https://qa.github.io/');L=p.locator
  def act(x):L('[data-action="'+x+'"]:visible').first.press('Enter')
  def no_overflow():assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,theme,L('.flow-title').inner_text())
- if theme=='dark':act('theme')
+ if theme=='light':act('theme')
  act('resume')
  new_ids=p.evaluate('BaseIA.Competencias.ids.filter(id=>id>=6)')
  def record():return p.evaluate("JSON.parse(localStorage['campus2027:local']||'{}')")

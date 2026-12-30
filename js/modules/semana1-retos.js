@@ -776,7 +776,7 @@ BaseIA.Semana1Retos = (() => {
         return false;
       }
       const active=document.activeElement;
-      const matching=(node)=>[...body.querySelectorAll('button,input,select,textarea')].filter(e=>e.tagName===node.tagName&&e.type===node.type&&e.textContent===node.textContent&&e.name===node.name);
+      const matching=(node)=>[...body.querySelectorAll('button,input,select,textarea')].filter(e=>e.tagName===node.tagName&&e.type===node.type&&(BaseIA.Language?.sourceText(e)??e.textContent)===(BaseIA.Language?.sourceText(node)??node.textContent)&&e.name===node.name);
       const position=active&&body.contains(active)?matching(active).indexOf(active):-1;
       s = next;
       already = res.earned;
@@ -862,7 +862,7 @@ BaseIA.Semana1Retos = (() => {
             const list=mk('dl','',panel,'s1-review-list');
             const rows=previousDecisions(i);
             if(!rows.length)mk('p','No hay anotaciones registradas para esta fase.',panel);
-            rows.forEach(([name,value])=>{mk('dt',name,list);mk('dd',value,list);});
+            rows.forEach(([name,value])=>{mk('dt',name,list);const answer=mk('dd',value,list);answer.setAttribute('translate','no');});
             btn('Volver a '+labels[currentIdx],closeReview,panel,'secondary');
             title.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'});
           },li,'s1-stage');

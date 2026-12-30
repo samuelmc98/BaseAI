@@ -94,8 +94,8 @@ test('Static HTML loads modules in dependency order and declarations exist',()=>
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const scripts=[...html.matchAll(/<script defer src="([^"]+)"/g)].map(x=>x[1].split('?')[0]);
   for(const s of scripts)assert.ok(fs.existsSync(path.join(root,s)),s);
-  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/app.js'];
-  assert.deepEqual(scripts.slice(-9),tail);
+  const tail=['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js','js/data/i18n-en.js','js/modules/language.js','js/app.js'];
+  assert.deepEqual(scripts.slice(-tail.length),tail);
   assert.ok(html.includes('id="view-inicio"'));
 });
 test('Campus renderer initializes lessons, navigates, and persists notes (DOM stub)',async()=>{
@@ -139,8 +139,8 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   assert.match(fakeRoot.innerHTML,/Ir a la práctica/);assert.match(fakeRoot.innerHTML,/Programa/);
   assert.equal((fakeRoot.innerHTML.match(/data-action="day:/g)||[]).length,6);
   assert.match(fakeRoot.innerHTML,/data-pane="lab" hidden/);
-  click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
   click('theme');assert.equal(storage['study-theme'],'light');assert.equal(themes.at(-1),false);
+  click('theme');assert.equal(storage['study-theme'],'slate');assert.equal(themes.at(-1),true);
   click('complete');assert.match(elements['[data-message]'].textContent,/Anota/);
   notes.focus=()=>{};
   elements['[data-sheet-message]']={};

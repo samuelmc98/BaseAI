@@ -356,7 +356,7 @@ window.BaseIA.Taller = (() => {
       form.querySelector('[data-order]').textContent=states[current];
       return add(v.version+' · '+states[prev]+' → '+op+' → '+states[current]+(prev===current?' (bloqueado)':''));
     }
-    const inputs=[...form.querySelectorAll('input,select')].filter(el=>!el.closest('.daily')).map(el=>el.parentElement.childNodes[el.type==='checkbox'?1:0].textContent.trim()+' '+(el.type==='checkbox'?(el.checked?'Sí':'No'):el.value));
+    const inputs=[...form.querySelectorAll('input,select')].filter(el=>!el.closest('.daily')).map(el=>(BaseIA.Language?.sourceText(el.parentElement.childNodes[el.type==='checkbox'?1:0])??el.parentElement.childNodes[el.type==='checkbox'?1:0].textContent).trim()+' '+(el.type==='checkbox'?(el.checked?'Sí':'No'):el.value));
     add(inputs.join(' · ')+' → '+simulate(w,v));
    };
  }

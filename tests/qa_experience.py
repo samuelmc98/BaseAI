@@ -28,7 +28,7 @@ def run(b,w,t):
         if folder:
             Path(folder).mkdir(parents=True,exist_ok=True)
             p.screenshot(path=str(Path(folder)/f'{w}-{t}-{name}.png'),animations='disabled')
-    if t=='dark':act('theme')
+    if t=='light':act('theme')
     width('portada');colors(L('[data-action=resume]'));shot('portada')
     # Other top-level areas share the new brand; avoid executing their old academic suites.
     for nav in ['academia','aprendizaje','laboratorio']:

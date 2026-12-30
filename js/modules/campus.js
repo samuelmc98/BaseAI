@@ -154,8 +154,8 @@ window.BaseIA.Campus = (() => {
     let n=0;for(let i=start;i<start+length;i++)if(record.done[i])n++;
     return Math.round(n/length*100);
   }
-  let slate=false;
-  try { slate=localStorage.getItem('study-theme')==='slate'; } catch {}
+  let slate=true;
+  try { slate=localStorage.getItem('study-theme')!=='light'; } catch {}
   const projects=BaseIA.Practicas.projects;
   const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
   function journey(stats){
@@ -620,7 +620,7 @@ window.BaseIA.Campus = (() => {
       slate=!slate;
       root.classList.toggle('slate',slate);
       const toggle=root.querySelector('.theme-switch');
-      toggle.textContent=slate?'Claro':'Oscuro';
+      toggle.textContent=slate?'☀ Claro':'☾ Oscuro';
       toggle.setAttribute('aria-pressed',String(slate));
       try { localStorage.setItem('study-theme',slate?'slate':'light'); } catch {}
       return;

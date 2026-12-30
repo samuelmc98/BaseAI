@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/study.css?v=it005qa3">
   <link rel="stylesheet" href="css/criterio.css?v=1">
   <link rel="stylesheet" href="css/limites.css?v=1">
-  <link rel="stylesheet" href="css/experience.css?v=it015-tech">
+  <link rel="stylesheet" href="css/experience.css?v=it016">
   <style>[data-tutor-ui][hidden]{display:none!important}</style>
 </head>
 <body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
@@ -49,6 +49,7 @@
           Acceder
         </button>
 
+        <button id="language-toggle" class="language-toggle" type="button" aria-label="Cambiar idioma a inglés" aria-pressed="false" translate="no"><span data-lang-choice="es">ES</span><span class="lang-divider" aria-hidden="true">/</span><span data-lang-choice="en">EN</span></button>
         <button id="tutor-launch" data-tutor-ui hidden onclick="BaseIA.Tutor.toggle(true)" class="bg-slate-950 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
           <span>Tutor IA</span>
         </button>
@@ -64,6 +65,8 @@
     </div>
   </header>
 
+  <p id="language-status" role="status" aria-live="polite" translate="no" hidden></p>
+
   <!-- ESPACIO PUBLICITARIO SUPERIOR MODULAR -->
   <div id="ad-slot-top" class="ad-slot hidden max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4">
     <div class="bg-slate-100 border border-dashed border-slate-300 rounded-lg py-2.5 px-4 text-center text-xs font-mono text-slate-500">
@@ -74,7 +77,7 @@
   <main id="main-study" tabindex="-1" class="flex-1 w-full">
 
     <!-- VISTA 1: INICIO / TIENDA -->
-    <section id="view-inicio" class="view-section"></section>
+    <section id="view-inicio" class="view-section slate"></section>
 
     <!-- VISTA 2: ACADEMIA IA -->
     <section id="view-academia" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -274,15 +277,17 @@
   <script defer src="js/modules/limites.js?v=1"></script>
   <script defer src="js/data/competencias.js?v=it014"></script>
   <script defer src="js/modules/evidence.js?v=it014"></script>
-  <script defer src="js/modules/semana1-retos.js?v=it015"></script>
+  <script defer src="js/modules/semana1-retos.js?v=it016"></script>
   <script defer src="js/data/campus.js"></script>
   <script defer src="js/data/campus-enero.js"></script>
   <script defer src="js/data/campus-guias.js?v=cba0b99"></script>
   <script defer src="js/data/lecturas.js?v=it011"></script>
   <script defer src="js/data/practicas.js?v=it014"></script>
-  <script defer src="js/modules/taller.js?v=it005qa5"></script>
+  <script defer src="js/modules/taller.js?v=it016"></script>
   <script defer src="js/modules/campus-state.js?v=it014"></script>
-  <script defer src="js/modules/campus.js?v=it015"></script>
+  <script defer src="js/modules/campus.js?v=it016"></script>
+  <script defer src="js/data/i18n-en.js?v=it016"></script>
+  <script defer src="js/modules/language.js?v=it016"></script>
   <script defer src="js/app.js?v=pages-005"></script>
 </body>
 </html>
