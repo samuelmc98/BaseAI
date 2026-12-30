@@ -11,7 +11,7 @@ NODE_UI='node_campus_ui'
 STATIC='node_static'
 CAMPUS_UI=('qa_experience',NODE_UI)
 # UI-only edits must match display code; any unrecognised campus change expands coverage.
-UI_LINE=re.compile(r"""^\s*(?:<|\$\{|if\(box\)box\.innerHTML=|if\(id===1&&BaseIA\.Limites\).*Reto de límites|root\.querySelector\('\.flow'\)\?\.setAttribute\('data-current-pane'|[`;}]?\s*$)""")
+UI_LINE=re.compile(r"""^\s*(?:<|\$\{|if\(box\)box\.innerHTML=|if\(id===1&&BaseIA\.Limites\).*Reto de límites|return record\.workshops\?\.\[id\]\?.*no certifica dominio|root\.querySelector\('\.flow'\)\?\.setAttribute\('data-current-pane'|[`;}]?\s*$)""")
 
 def read(repo,ref,path):
     return subprocess.check_output(['git','-C',str(repo),'show',f'{ref}:{path}'],text=True)

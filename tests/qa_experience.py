@@ -51,7 +51,7 @@ def run(b,w,t):
         width('S1D'+str(d+1));colors(L('.flow-steps [data-action="pane:lab"]'))
         if d==0:shot('practica')
         act('pane:review');assert L('[data-s1-review="'+str(d)+'"]').is_visible()
-        assert 'o el taller' not in L('[data-review-summary]').inner_text()
+        assert 'taller' not in L('[data-review-summary]').inner_text().lower()
         colors(L('.flow-steps [data-action="pane:review"]'));width('review')
         if d==0:shot('revisa')
         if d<5:act('next')

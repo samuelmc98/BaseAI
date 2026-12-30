@@ -181,7 +181,7 @@ window.BaseIA.Campus = (() => {
     if(BaseIA.Evidence?.ids.includes(id))return id<=5&&record.evidence?.[id]?'Evidencia de actividad anterior · '+BaseIA.Evidence.status(id,record.evidence[id]):BaseIA.Evidence.status(id,record.evidence?.[id]);
     if(id===1&&BaseIA.Limites){const attempt=BaseIA.Limites.decode(record.limitReview);const g=attempt?.last&&BaseIA.Limites.grade(attempt.last);if(g?.pass)return 'Reto de límites anterior superado · conservado en tu expediente';if(g)return 'Reto de límites realizado · necesita repaso';}
     if(id>=6)return 'Sin evidencia registrada · evaluación práctica específica pendiente';
-    return record.workshops?.[id]?'Informe del taller registrado · no certifica dominio':'Sin evidencia de taller registrada';
+    return record.workshops?.[id]?'Informe de práctica anterior conservado · no certifica dominio':'Sin evidencia de práctica registrada';
   }
   function checkpoint(unit,id){
     if(id<=5&&BaseIA.Semana1Retos){
