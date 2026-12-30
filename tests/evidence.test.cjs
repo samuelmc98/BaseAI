@@ -88,7 +88,7 @@ test('Day 4 v2: all three variants pass with valid plan, never pass by publishin
     const reloaded=E.decode(3,JSON.stringify(partial));
     assert.equal(reloaded.current.variant,variant);
     assert.equal(reloaded.current.answers.length,3);
-    assert.deepEqual(reloaded.current.answers[2],day4Preds);
+    assert.deepEqual([...reloaded.current.answers[2]],day4Preds);
     // Repetir rota a una variante distinta
     const next=E.restart(3,s);
     assert.notEqual(next.current.variant,variant);
