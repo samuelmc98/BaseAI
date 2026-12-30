@@ -329,7 +329,7 @@ window.BaseIA.Campus = (() => {
         ${earlier}
         ${BaseIA.Taller.html(week,day,h)}
         <details class="fold notes-fold" data-notebook><summary><span data-note-label>${record.notes[id]?'Ver mis apuntes':'Añadir apuntes'}</span> <small data-note-status></small></summary>
-          ${week===0?'':button('Usar plantilla','worksheet','secondary')+button('Usar apuntes libres','free-notes','secondary')}<p role="status" data-sheet-message>${record.noteModes?.[id]==='template'?'Modo plantilla: conserva los títulos y responde a todos los apartados.':''}</p>
+          ${week===0?'':button('Usar plantilla','worksheet','secondary')+button('Usar apuntes libres','free-notes','secondary')}<p role="status" data-sheet-message>${record.noteModes?.[id]==='template'?'Modo plantilla: conserva los títulos y escribe texto o un número en cada apartado.':record.noteModes?.[id]==='free'?'Modo apuntes libres. Escribe tus resultados, dudas o ideas.':''}</p>
           <label for="campus-notes">Cuaderno personal</label>
           <textarea id="campus-notes" maxlength="20000" rows="5" data-notes placeholder="Resultados, dudas o ideas para repasar"></textarea>
         </details>
@@ -574,7 +574,7 @@ window.BaseIA.Campus = (() => {
       }
       if(week>0){
         (record.noteModes||={})[week*6+day]='template';
-        root.querySelector('[data-sheet-message]').textContent='Modo plantilla: conserva los títulos y responde a todos los apartados.';
+        root.querySelector('[data-sheet-message]').textContent='Modo plantilla: conserva los títulos y escribe texto o un número en cada apartado.';
       }
       notes.value=worksheet();
       notes.oninput();
@@ -588,7 +588,7 @@ window.BaseIA.Campus = (() => {
         message.textContent='Para cambiar de modo, guarda una copia de tu borrador y vacía el cuaderno. No se ha eliminado ningún texto.';
         return;
       }
-      delete record.noteModes[id];
+      (record.noteModes||={})[id]='free';
       notes.oninput();
       message.textContent='Modo apuntes libres. Escribe tus resultados, dudas o ideas.';
       notes.focus();
@@ -596,7 +596,7 @@ window.BaseIA.Campus = (() => {
     }
     if(name==='complete'&&view==='lesson'){
       const sheet=worksheet(), draft=record.notes[week*6+day]||'';
-      if(sheet && draft.trim() && sheet.split('\n').some(line=>draft.split('\n').some(row=>row.trim()===line))){
+      if(record.noteModes?.[week*6+day]!=='free' && sheet && draft.trim() && sheet.split('\n').some(line=>draft.split('\n').some(row=>row.trim()===line))){
         root.querySelector('[data-message]').textContent='Sustituye los puntos de la plantilla por tus respuestas antes de continuar.';
         return;
       }

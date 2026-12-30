@@ -31,7 +31,7 @@ window.BaseIA.CampusState = (() => {
     // Persist the provenance of a worksheet separately from its editable text.
     if(raw.version===VERSION){
       for(const [key,mode] of Object.entries(raw.noteModes||{})){
-        if(validIndex(key,total()) && Number(key)>=DAYS && mode==='template')
+        if(validIndex(key,total()) && Number(key)>=DAYS && ['template','free'].includes(mode))
           value.noteModes[key]=mode;
       }
     }
@@ -85,7 +85,7 @@ window.BaseIA.CampusState = (() => {
   const hasVisibleNote=text=>typeof text==='string' && /[^\s\p{C}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/u.test(text);
   function noteReady(text,week,day,mode){
     if(!hasVisibleNote(text))return false;
-    if(week===0)return true;
+    if(week===0||mode==='free')return true;
     const labels=(BaseIA.enero?.[week]||BaseIA.guias?.[week]?.detail)?.lessons?.[day]?.worksheet||[];
     // Normalize only the comparison copy. The stored draft stays verbatim.
     const normalize=value=>value.normalize('NFKC')
@@ -102,6 +102,10 @@ window.BaseIA.CampusState = (() => {
       for(const key of keys){
         const at=line.indexOf(key);
         if(at<0 || (at>0 && /[\p{L}\p{N}]/u.test(line[at-1])))continue;
+        // In legacy notes, only a standalone heading or a decorative/list
+        // prefix is a worksheet field. Prose mentioning a label is not.
+        const prefix=line.slice(0,at).trim();
+        if(mode!=='template'&&prefix&&!/^[\p{P}\p{S}\p{M} ]*(?:[\p{L}\p{N}]+ *[\p{P}\p{S}][\p{P}\p{S}\p{M} ]*)?$/u.test(prefix))continue;
         const tail=line.slice(at+key.length);
         if(!/^(?:$| *[\p{P}\p{Sm}])/u.test(tail))continue;
         if(!match||at<match.at||(at===match.at&&key.length>match.key.length))match={at,key,tail};
@@ -109,11 +113,13 @@ window.BaseIA.CampusState = (() => {
       if(!match)continue;
       // A delimiter run or placeholder alone supplies no answer.
       const answer=match.tail.replace(/^[ \p{P}\p{Sm}\p{M}☐]+/u,'');
-      if(!hasVisibleNote(answer)||answers.has(match.key))return false;
+      // Structured evidence needs a letter or number; all symbol-only
+      // markers (including any Unicode empty checkbox) are insufficient.
+      if(!/[\p{L}\p{N}]/u.test(answer)||answers.has(match.key))return false;
       answers.add(match.key);
     }
     // A selected worksheet never falls back to free notes, even if every
-    // label has been deleted or altered. Legacy/free notes remain valid only
+    // label has been deleted or altered. Unclassified legacy notes remain valid only
     // when they contain no recognizable worksheet heading at all.
     return mode==='template'?keys.length>0&&answers.size===keys.length:
       answers.size===0||answers.size===keys.length;
@@ -122,7 +128,7 @@ window.BaseIA.CampusState = (() => {
     const id=week*DAYS+day;
     if(!Number.isInteger(week)||!Number.isInteger(day)||id<0||id>=total()||day<0||day>=DAYS)return 'Sesión incorrecta.';
     if(!hasVisibleNote(record.notes[id]))return 'Anota tu trabajo antes de completar la sesión.';
-    if(!noteReady(record.notes[id],week,day,record.noteModes?.[id]))return 'Responde a cada apartado de la plantilla o escribe apuntes libres.';
+    if(!noteReady(record.notes[id],week,day,record.noteModes?.[id]))return 'Responde con texto o un número en cada apartado de la plantilla, o elige apuntes libres.';
     for(let d=0;d<day;d++)if(!record.done[week*DAYS+d])return 'Completa los días anteriores de esta semana.';
     if(day===DAYS-1&&!(record.grades[week]>=PASS))return 'Supera el control semanal con un mínimo del 80 %.';
     record.done[id]=true;return null;

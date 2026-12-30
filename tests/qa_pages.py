@@ -123,7 +123,7 @@ for w in [360,1366]:
  marked=['\n'.join(marker+line for line in rows) for marker in ('▪ ','☐ ')]
  marked.append('\n'.join(f'{i}.{line}' for i,line in enumerate(rows,1)))
  numbered='\n'.join(f'{i} - {line}' for i,line in enumerate(rows,1))
- marked.extend([numbered,sheet.replace('…','☐'),sheet.replace('…','0',3).replace('…','☐'),
+ marked.extend([numbered,sheet.replace('…','☐'),sheet.replace('…','□'),sheet.replace('…','◻'),sheet.replace('…','◇'),sheet.replace('…','0',3).replace('…','☐'),
                 '\n'.join(f'{chr(65+i)}) {line}' for i,line in enumerate(rows)),
                 'Encabezados eliminados por completo', '0'])
  for draft in marked + [empty.lower(),bullets,bullets.lower()] + [sheet.replace('…','').replace(':',sep) for sep in (' :','：','::','\u200b:')] + [sheet.replace('…',''),sheet.replace('…','dato',1).replace('…','\u200b')]:
@@ -139,17 +139,18 @@ for w in [360,1366]:
  act('free-notes')
  p.reload()
  notes=second_week()
- assert notes.input_value()=='' and p.evaluate("!JSON.parse(localStorage['campus2027:local']).noteModes[6]")
+ assert notes.input_value()=='' and p.evaluate("JSON.parse(localStorage['campus2027:local']).noteModes[6]==='free'")
  act('worksheet')
  answered=sheet.replace('…','値は 0')
  notes.fill(answered);act('pane:review');act('complete');p.reload()
  assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s}",answered)
  p.evaluate('localStorage.clear()')
  notes=second_week()
- original=' 日本語 می\u200cروم 👩‍💻 '
+ act('free-notes')
+ original='He documentado entrada y condición inicial. El pedido no cambió.'
  notes.fill(original);L('[data-action="pane:review"]:visible').first.press('Enter')
  L('[data-action=complete]').press('Enter');p.reload()
- assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s}",original)
+ assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s && r.noteModes[6]==='free'}",original)
  print('08 OK',w)
  c.close()
 assert not errors,errors
