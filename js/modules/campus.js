@@ -304,9 +304,6 @@ window.BaseIA.Campus = (() => {
         }
         const sState=state.sessionState(record,id);
         const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
-        const sState=state.sessionState(record,id);
-        const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
-        const headState=root.querySelector('[data-header-state]');if(headState)headState.textContent=(record.done[id]?'✓ Completada · ':'')+sState+' · Día '+(day+1)+' de 6';
         const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
         const headState=root.querySelector('[data-header-state]');if(headState)headState.textContent=(record.done[id]?'✓ Completada · ':'')+sState+' · Día '+(day+1)+' de 6';
         const quest=root.querySelector('.quest');if(quest)quest.outerHTML=journey(state.stats(record));
@@ -326,7 +323,10 @@ window.BaseIA.Campus = (() => {
           if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
           return {ok:false};
         }
+        const sState=state.sessionState(record,id);
         const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
+        const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
+        const headState=root.querySelector('[data-header-state]');if(headState)headState.textContent=(record.done[id]?'✓ Completada · ':'')+sState+' · Día '+(day+1)+' de 6';
         const quest=root.querySelector('.quest');if(quest)quest.outerHTML=journey(state.stats(record));
         const xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+state.stats(record).level+' · '+state.stats(record).xp+' XP';
         return {ok:true,earned:record.retos[id]==='resuelto'};
