@@ -645,10 +645,19 @@ BaseIA.Semana1Retos = (() => {
     if (r.some(g => g.pass)) return 'Práctica superada con ayuda';
     return 'Práctica realizada · necesita repaso';
   }
+  function variantList(id) {
+    if (id === 0) return d1Variants.map(x => x.key);
+    if (id === 1) return d2Variants.map(x => x.key);
+    if (id === 2) return d3Variants.map(x => x.key);
+    if (id === 3) return d4Variants;
+    if (id === 4) return d5Variants;
+    return d6VariantPairs.map(x => x.key);
+  }
   function restart(id, s) {
     if (!s?.current?.finished || s.history.length >= MAX_ATTEMPTS - 1) return null;
-    const nextIdx = s.history.length + 1;
-    const nextVar = defaultVariant(id, nextIdx);
+    const list = variantList(id);
+    const curIdx = list.indexOf(s.current.variant);
+    const nextVar = curIdx >= 0 ? list[(curIdx + 1) % list.length] : defaultVariant(id, s.history.length + 1);
     return { v: VERSION, id, history: [...s.history, s.current], current: makeAttempt(id, nextVar) };
   }
   function dossier(id, raw) {
