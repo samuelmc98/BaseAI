@@ -215,3 +215,53 @@ return {projects,lessons,snippets,facts,rules};
  ['Una IA da por válida una devolución que nadie ha ejecutado. ¿Qué estado corresponde?',['Pendiente','Superada','Fallida'],0,'Falta evidencia de ejecución.']
  ];
 })();
+
+// IT-011 · mejoras originales a partir de BR-004/005/007/009–012.
+// Conservar las etiquetas de informes y hojas: los comprobantes históricos
+// dependen de ellas. Sustituimos el reto de recuerdo, no el taller base.
+(() => {
+ const lessons=BaseIA.enero.flatMap(w=>w.lessons);
+ const improve=(id,objective,theory,task,plan)=>{
+  const u=lessons[id];u.objectives.push(objective);u.theory.push(theory);u.tasks.push(task);u.timePlan=plan;
+ };
+ improve(0,'Distinguir un defecto de un requisito ambiguo y formular una pregunta verificable.',
+  'Una observación no es un defecto si falta el criterio de aceptación. Escribe dos interpretaciones posibles y pregunta cuál exige Producto. Una vez aclarado, convierte la respuesta en un resultado que puedas observar.',
+  'En Revisa, intenta los dos casos de criterio sin mirar la solución: redacta tu pregunta y contrasta la respuesta con el requisito aclarado.',
+  ['20 min: concepto y ejemplo.','55 min: taller de stock.','25 min: criterio y transferencia.','20 min: corrección y cuaderno.']);
+ improve(1,'Justificar frontera, validez, respuesta prevista y veredicto con datos nuevos.',
+  'No confundas entrada inválida con prueba fallida. Comprueba también un incremento inválido dentro de un rango y explica qué regla tiene prioridad. Predice antes de observar para no ajustar el esperado a lo que hace el sistema.',
+  'En Revisa, aplica el método a las seis descargas; cierra cada predicción y explica los defectos.',
+  ['20 min: equivalencia y frontera.','50 min: taller de descuentos.','30 min: descargas y diagnóstico.','20 min: corrección y dossier.']);
+ improve(2,'Redactar un ticket que otra persona pueda ejecutar sin ver tus apuntes.',
+  'Un revisor debe recuperar versión, estado inicial, entradas y pasos exactos solo a partir del ticket. Incluye esperado, observado, impacto y prioridad. Si necesita preguntar por un dato imprescindible, el ticket todavía no es reproducible. Una nota automática sobre decisiones no acredita la redacción.',
+  'En Revisa, transfiere el diseño a siete reservas: predice, ejecuta, investiga dos síntomas y entrega tu ticket de 32 minutos. Usa la revisión por otra persona si está disponible.',
+  ['10 min: recuperar INC-01.','20 min: teoría y ejemplo.','55 min: taller de portes y dos tickets.','20 min: reservas y ticket independiente.','15 min: contraste y cuaderno.']);
+ improve(3,'Elegir regresiones por riesgo y distinguir cierre de tickets de autorización de lanzamiento.',
+  'Un caso que hoy confirma un arreglo puede convertirse en una regresión de referencia en la siguiente versión. Cerrar el ticket prueba que el síntoma original no se reproduce en el alcance ensayado; no garantiza que el producto esté listo. Conserva casos que protegían reglas relacionadas y documenta cualquier incidencia nueva por separado.',
+  'En Revisa, la versión didáctica C requiere elegir dos regresiones propias antes de observar resultados. Decide los cierres, diagnostica la diferencia y justifica la recomendación.',
+  ['10 min: recuperación de los tickets.','20 min: concepto y ejemplo.','45 min: taller B.','18 min: decisión en C.','17 min: corrección.','10 min: dossier.']);
+ improve(5,'Recuperar conceptos sin mirar las soluciones, en un caso diferente.',
+  'Antes del control semanal, intenta los dos casos de recuperación: una corrección de aforo con una regresión nueva y un informe sobre exportación. Comprueba tu respuesta solo después de formular el dictamen.',
+  'Sustituye tres minutos de repaso leyendo apuntes por la recuperación sin ayudas en Revisa.',
+  ['10 min: recuperación (incluye 3 min sin apuntes).','20 min: teoría.','55 min: taller y dossier.','25 min: control y corrección.','10 min: decisión final.']);
+ improve(6,'Predecir valores y tipos, corregir una expresión y ejecutarla con entradas nuevas.',
+  'Una constante que coincide con una sola prueba no implementa una regla. Si el campo contiene "18", x + 5 devuelve texto; comprueba el tipo antes de corregir. En Revisa registrarás predicción, modificación, ejecución con tres entradas y razonamiento. Es evidencia de un ejercicio, independiente de haber recorrido la sesión.',
+  'Dedica 12 minutos del bloque de práctica a la expresión guiada de Revisa; utiliza el taller libre para los demás ejercicios de JavaScript.',
+  ['25 min: valores, tipos y variables.','50 min: taller JavaScript.','12 min: evaluación de conversión.','23 min: corregir y explicar casos.','10 min: cuaderno.']);
+ improve(8,'Recuperar el significado de confirmación y regresión en un caso técnico nuevo.',
+  'Cuando escribas una función, conserva como prueba el caso que reveló un error. Añade entradas relacionadas para detectar efectos secundarios. Recuerda que comparar con el requisito es distinto de copiar una salida.',
+  'Resuelve dos minutos de recuperación en Revisa antes de consultar soluciones.',
+  ['25 min: funciones y parámetros.','60 min: práctica.','2 min: recuperación.','23 min: corrección.','10 min: cuaderno.']);
+ improve(9,'Trazar valores por iteración y verificar el contador con una entrada inédita.',
+  'Un bucle mantiene estado: antes de ejecutar, anota el valor de caso.ok y el contador antes y después de cada vuelta. Si no cambia cuando la condición es falsa, la traza respeta la regla. Una prueba final acertada puede ocultar un error de iteración.',
+  'En Revisa, completa la traza de tres casos antes de observar la ejecución y predice el resultado de otra batería (mínimo 8 de 10 y dos criterios críticos).',
+  ['25 min: arrays, objetos y bucles.','55 min: taller del contador.','12 min: traza y transferencia.','18 min: corrección.','10 min: cuaderno.']);
+ improve(10,'Localizar, explicar y corregir dos errores de un contador sin alterar la entrada.',
+  'Depurar consiste en aislar una diferencia, predecir su consecuencia y comprobar la corrección. En un array el índice inicial es 0. Una asignación (=) modifica el dato; una comparación (===) no lo modifica. Dos errores pueden ocultarse entre sí: comprueba tanto la cuenta como el estado de entrada.',
+  'En Revisa, diagnostica el contador defectuoso, elige ambas correcciones y predice el resultado de dos casos nuevos.',
+  ['25 min: depuración y errores de lógica.','50 min: taller de código.','15 min: contador con dos errores.','20 min: explicación y corrección.','10 min: cuaderno.']);
+ improve(16,'Revisar el alcance de una prueba de API propuesta por IA y añadir aserciones observables.',
+  'Un código HTTP correcto no demuestra que la operación haya cumplido todas sus obligaciones. Una prueba de negocio contrasta contenido de la respuesta, estado posterior y persistencia. Cuando una IA propone una prueba, vuelve al contrato y añade verificaciones específicas antes de aceptar su resultado.',
+  'En Revisa, audita una prueba sugerida por IA, identifica tres comprobaciones ausentes y contrasta la evidencia simulada del servicio.',
+  ['25 min: flujo y contratos.','50 min: práctica de extremo a extremo.','15 min: auditoría de la prueba de IA.','20 min: corrección.','10 min: cuaderno.']);
+})();

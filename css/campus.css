@@ -115,3 +115,17 @@
 #view-inicio .daily [data-result]:not(:empty){display:block;padding:9px 12px;border-left:3px solid #08786c;background:#def6eb;color:#113e38;margin:5px 0;font-weight:500}
 #view-inicio .extra{padding:10px 0;border-top:1px solid #b6cadd;color:#172640}
 #view-inicio .extra summary{cursor:pointer;font-weight:650}
+
+/* IT-011 · evaluación aplicada. Mantiene el patrón y tema del taller. */
+#view-inicio .evidence-review{border-top-color:#6750cf;overflow-wrap:anywhere;}
+#view-inicio .evidence-review form{display:grid;grid-template-columns:1fr;align-items:start;gap:12px;margin:12px 0;}
+#view-inicio .evidence-review form button{justify-self:start;}
+#view-inicio .evidence-review form button[type=submit]{background:#205b56;color:#fff;border-color:#205b56;}
+#view-inicio .evidence-review [aria-invalid=true]{outline:2px solid #b91c1c;outline-offset:1px;}
+#view-inicio .evidence-review h3:focus{outline:2px solid #6750cf;outline-offset:3px;}
+#view-inicio .evidence-review a{display:inline-block;padding:10px 0;text-decoration:underline;font-weight:600;}
+#view-inicio .evidence-review .evidence-code{font-family:ui-monospace,Consolas,monospace;}
+#view-inicio .evidence-label{margin:.5rem 0;color:var(--campus-ink);}
+
+/* Keep focused or scrolled controls clear of the persistent top navigation. */
+#view-inicio button,#view-inicio input,#view-inicio select,#view-inicio textarea{scroll-margin-top:96px;}

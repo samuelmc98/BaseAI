@@ -59,7 +59,7 @@ def main():
     else:
         jobs.append(("node",[sys.executable,"-c","raise SystemExit('No hay tests Node')"],5))
     # Known local-only browser suites. New suites must be reviewed before inclusion.
-    for name in ("qa_pages","qa_criterio","qa_limites"):
+    for name in ("qa_pages","qa_criterio","qa_limites","qa_evidence"):
         if (repo/"tests"/(name+".py")).is_file():
             jobs.append((name,[sys.executable,"-u","tests/"+name+".py"],300))
         elif name=="qa_pages":

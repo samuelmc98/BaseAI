@@ -2,7 +2,7 @@ window.BaseIA = window.BaseIA || {};
 window.BaseIA.CampusState = (() => {
   const VERSION=2, DAYS=6, PASS=80;
   const total=()=>BaseIA.programa.reduce((n,mod)=>n+mod[2].length*DAYS,0);
-  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{},noteModes:{}});
+  const empty=()=>({version:VERSION,done:{},notes:{},grades:{},attempts:{},archive:{},retos:{},workshops:{},drafts:{},noteModes:{},evidence:{}});
   const validIndex=(key,limit)=>/^(0|[1-9]\d*)$/.test(key)&&Number(key)<limit;
   function clean(raw){
     const value=empty();
@@ -33,6 +33,13 @@ window.BaseIA.CampusState = (() => {
       for(const [key,mode] of Object.entries(raw.noteModes||{})){
         if(validIndex(key,total()) && Number(key)>=DAYS && ['template','free'].includes(mode))
           value.noteModes[key]=mode;
+      }
+    }
+    // Structured evidence is optional for historical v2 records. Validate the
+    // versioned attempt, not a claimed grade or completion flag.
+    if(raw.version===VERSION && raw.evidence && typeof raw.evidence==='object' && !Array.isArray(raw.evidence)){
+      for(const [key,entry] of Object.entries(raw.evidence)){
+        if(validIndex(key,48)&&BaseIA.Evidence?.decode(Number(key),entry))value.evidence[key]=entry;
       }
     }
     const sections=['notes','done','grades','attempts'];

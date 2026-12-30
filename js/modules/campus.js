@@ -42,9 +42,9 @@ window.BaseIA.Campus = (() => {
     if(raw?.version!==state.VERSION)throw new Error('Versión incompatible.');
     const candidate=state.clean(raw);
     if(raw.limitReview!==undefined && candidate.limitReview!==raw.limitReview)throw new Error('El reto de límites contiene datos incompatibles. Conserva el original.');
-    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts','noteModes']){
+    for(const field of ['notes','done','grades','attempts','archive','retos','workshops','drafts','noteModes','evidence']){
       const section=raw[field];
-      if(section===undefined && ['attempts','archive','retos','workshops','drafts','noteModes'].includes(field))continue;
+      if(section===undefined && ['attempts','archive','retos','workshops','drafts','noteModes','evidence'].includes(field))continue;
       if(!section || typeof section!=='object' || Array.isArray(section) ||
         Object.entries(section).some(([i,v])=>candidate[field][i]!==v))
         throw new Error('La copia contiene datos incompatibles. Conserva el original.');
@@ -132,7 +132,7 @@ window.BaseIA.Campus = (() => {
   function scrollContent(){
     const pane=root.querySelector('.campus-content');
     pane?.focus?.({preventScroll:true});
-    pane?.scrollIntoView({block:'start',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    pane?.scrollIntoView({block:'start',behavior:'instant'});
   }
   function dayDate(w,d){
     const date=new Date(Date.UTC(2027,0,4+w*7+d));
@@ -161,7 +161,18 @@ window.BaseIA.Campus = (() => {
       <div class="badges">${projects.map((p,i)=>button((earned[i]?'◆ ':'◇ ')+p[2],'week:'+i,earned[i]?'earned':'secondary')).join('')}</div></details>
     </section>`;
   }
+  function evidencePanel(id,secondary=false){
+    const title=BaseIA.Evidence.titles[id];
+    return `<section class="workshop evidence-review" ${secondary?'':'data-check'} data-evidence="${id}"><small></small><h3 tabindex="-1">${h(title)}</h3><div data-evidence-body></div><p role="status" data-evidence-status></p></section>`;
+  }
+  function evidenceLabel(id){
+    if(BaseIA.Evidence?.ids.includes(id))return BaseIA.Evidence.status(id,record.evidence?.[id]);
+    if(id===1&&BaseIA.Limites){const attempt=BaseIA.Limites.decode(record.limitReview);const g=attempt?.last&&BaseIA.Limites.grade(attempt.last);if(g?.pass)return 'Reto de límites superado · consulta el primer intento en Revisa';if(g)return 'Reto de límites realizado · necesita repaso';}
+    if(id>=6)return 'Sin evidencia registrada · evaluación práctica específica pendiente';
+    return record.workshops?.[id]?'Informe del taller registrado · no certifica dominio':'Sin evidencia de taller registrada';
+  }
   function checkpoint(unit,id){
+    if(BaseIA.Evidence?.rewardIds.includes(id))return evidencePanel(id);
     if(id===1&&BaseIA.Limites)return '<section class="workshop limit-review" data-check><small></small><h3 tabindex="-1">¿La descarga cumple la regla?</h3><div data-limites-body></div><p role="status" data-limites-status></p></section>';
     const [question,opts]=unit.challenge;
     return `<section class="workshop check" data-check><small>RETO BREVE · ${record.retos[id]==='resuelto'?'✓ RESUELTO':'+20 XP'}</small><h3>${h(question)}</h3>
@@ -182,7 +193,7 @@ window.BaseIA.Campus = (() => {
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
-      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada (recorrida)':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+'<p class="evidence-label"><strong>Práctica: </strong><span data-evidence-label>'+h(evidenceLabel(week*6+day))+'</span></p>'+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
@@ -270,6 +281,21 @@ window.BaseIA.Campus = (() => {
         const stats=state.stats(record),xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+stats.level+' · '+stats.xp+' XP';
         return {ok:true,earned:record.retos[id]==='resuelto'};
       });
+      const panel=root.querySelector('[data-evidence]');
+      if(panel&&BaseIA.Evidence)BaseIA.Evidence.mount(panel,+panel.dataset.evidence,record.evidence?.[id],record.retos[id]==='resuelto',(raw,passed,finished)=>{
+        const previous=record.evidence?.[id], prior=record.retos[id];
+        (record.evidence||={})[id]=raw;
+        if(finished&&BaseIA.Evidence.rewardIds.includes(id))state.challenge(record,id,passed);
+        if(!save()){
+          if(previous===undefined)delete record.evidence[id];else record.evidence[id]=previous;
+          if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
+          return {ok:false};
+        }
+        const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
+        const quest=root.querySelector('.quest');if(quest)quest.outerHTML=journey(state.stats(record));
+        const xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+state.stats(record).level+' · '+state.stats(record).xp+' XP';
+        return {ok:true,earned:record.retos[id]==='resuelto'};
+      });
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{
         record.notes[id]=notes.value;save();
@@ -307,7 +333,7 @@ window.BaseIA.Campus = (() => {
     return `
     <div class="flow">
       <header class="flow-title">
-        <div class="flow-meta"><span>${h(projects[week][0])}</span><span>${record.done[id]?'✓ Completada':'Día '+(day+1)+' de 6'}</span></div>
+        <div class="flow-meta"><span>${h(projects[week][0])}</span><span>${record.done[id]?'✓ Completada (recorrida)':'Día '+(day+1)+' de 6'}</span></div>
         <h1>${h(main)}</h1>
         ${sub.length?'<p>'+h(sub.join(' · '))+'</p>':''}
       </header>
@@ -321,6 +347,7 @@ window.BaseIA.Campus = (() => {
           ${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}
           ${link(detail.resource[1],detail.resource[0]+' ↗','target="_blank" rel="noopener noreferrer"')}</details>
         </div>
+        ${unit.timePlan?`<details class="fold"><summary>Organiza tus 120 minutos</summary><ul>${unit.timePlan.map(t=>'<li>'+h(t)+'</li>').join('')}</ul></details>`:''}
         <div class="flow-actions">${button('Ir a la práctica →','pane:lab','primary')}${saved?button('Revisar mi trabajo','pane:review','secondary'):''}</div>
       </section>
       <section data-pane="lab" hidden>
@@ -337,6 +364,7 @@ window.BaseIA.Campus = (() => {
       </section>
       <section data-pane="review" hidden>
         <div data-review-summary></div>
+        ${BaseIA.Evidence?.ids.includes(id)&&!BaseIA.Evidence.rewardIds.includes(id)?evidencePanel(id,true):''}
         ${checkpoint(unit,id)}
         ${id===0?'<qa-criterio></qa-criterio>':''}
         <details class="fold"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer||unit.hint)}</p><p>${h(unit.review)}</p></details>
@@ -425,12 +453,13 @@ window.BaseIA.Campus = (() => {
     return `<header class="lesson-banner"><p>Expediente local</p><h2>Seguimiento académico</h2><p>Resultados y entregas de tu propio itinerario.</p></header>
     <div class="campus-work">
       ${journey(stats)}
-      <p>${stats.sessions} de ${stats.totalSessions} sesiones completadas · ${stats.exams} controles superados. Las calificaciones pertenecen a los controles de conocimientos, no certifican el desempeño de los proyectos.</p>
+      <p>${stats.sessions} de ${stats.totalSessions} sesiones recorridas · ${stats.exams} controles superados. Recorrer una sesión registra actividad; no acredita el dominio. Las prácticas con evidencia se muestran por separado. Las calificaciones no certifican el desempeño profesional.</p>
       <p>Este navegador guarda tus apuntes y resultados. Quien use el mismo perfil del navegador puede verlos. El archivo JSON incluye el cuaderno y los apuntes archivados sin cifrar. Guárdalo en privado.</p>
       <div class="practice-links">${button('Exportar progreso y cuaderno','export','primary')}${button('Importar una copia','import','secondary')}
       <input type="file" data-import accept="application/json,.json" hidden></div>
       <p class="muted">Antes de importar, exporta tu progreso actual. La copia sustituirá los datos de este perfil en este navegador.</p>
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
+      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${BaseIA.Evidence.ids.map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h(BaseIA.Evidence.titles[id])+'</strong><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         if(!available[w]&&record.grades[w]===undefined)return "";
@@ -503,7 +532,7 @@ window.BaseIA.Campus = (() => {
     }
     if(name==='check'&&view==='lesson'&&/^[012]$/.test(arg)){
       const id=week*6+day,unit=detailed().lessons[day],ok=+arg===unit.challenge[2];
-      if(id===1&&BaseIA.Limites)return;
+      if(id===1&&BaseIA.Limites||BaseIA.Evidence?.rewardIds.includes(id))return;
       const previous=record.retos[id];
       const reward=state.challenge(record,id,ok);
       if(!save()){
@@ -531,7 +560,7 @@ window.BaseIA.Campus = (() => {
     }
 
     if(name==='dossier'){
-      const content=detailed().lessons.map((unit,i)=>'Día '+(i+1)+' · '+unit.title+'\n'+(record.notes[week*6+i]||'Pendiente')).join('\n\n');
+      const content=detailed().lessons.map((unit,i)=>'Día '+(i+1)+' · '+unit.title+'\n'+(record.notes[week*6+i]||'Pendiente')+(record.evidence?.[week*6+i]&&BaseIA.Evidence?'\n\n'+BaseIA.Evidence.dossier(week*6+i,record.evidence[week*6+i]):'')).join('\n\n');
       const url=URL.createObjectURL(new Blob([projects[week][0]+' · Práctica simulada\n\n'+content],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='BaseAI-semana-'+(week+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
     }
