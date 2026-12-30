@@ -1,0 +1,15 @@
+#view-inicio qa-criterio {display:block;min-width:0}
+#view-inicio .flow qa-criterio summary {font-size:1rem;min-height:44px}
+#view-inicio qa-criterio .decision {padding:clamp(12px,3vw,22px);background:var(--tile);border:1px solid var(--edge);border-radius:16px;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
+#view-inicio qa-criterio small {display:block;color:var(--muted);font-size:.875rem}
+#view-inicio qa-criterio h3 {margin:.3rem 0 .75rem;font-size:1.2rem;font-weight:700;scroll-margin-top:100px}
+#view-inicio qa-criterio blockquote {background:var(--hero);padding:12px 14px;border-left:4px solid var(--tone);border-radius:0 10px 10px 0;margin:0;font-weight:600}
+#view-inicio qa-criterio p {margin:.7rem 0}
+#view-inicio qa-criterio ul {list-style:disc;padding-left:1.3rem;margin:.5rem 0}
+#view-inicio qa-criterio :is(h4,label) {display:block;font-weight:700;margin:1rem 0 .4rem}
+#view-inicio qa-criterio :is(button,textarea) {width:100%;display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--paper);color:var(--text);font-size:1rem;line-height:1.45;min-height:46px;text-align:left;white-space:normal}
+#view-inicio qa-criterio button:is(:hover,[aria-pressed=true]) {background:var(--hero);box-shadow:inset 4px 0 var(--tone)}
+#view-inicio qa-criterio [data-response]:not(:empty) {padding:12px;background:var(--hero);border-radius:10px}
+#view-inicio qa-criterio [data-nav] button {background:var(--tone);color:var(--tile);font-weight:700;text-align:center}
+#view-inicio qa-criterio :focus-visible {outline:3px solid var(--ring);outline-offset:3px}
+#view-inicio qa-criterio [data-local] {margin-top:14px}

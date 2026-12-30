@@ -9,6 +9,7 @@ window.BaseIA.CampusState = (() => {
     if(!raw || typeof raw!=='object' || Array.isArray(raw))return value;
     if(raw.version===VERSION && typeof raw.stockReport==='string' && /^[PF]{2}$/.test(raw.stockReport))
       value.stockReport=raw.stockReport;
+    if(raw.version===VERSION && BaseIA.Limites?.decode(raw.limitReview))value.limitReview=raw.limitReview;
     if(raw.version===VERSION){
       for(const [key,report] of Object.entries(raw.workshops||{})){
         if(validIndex(key,DAYS) && typeof report==='string' && report.length<=20000 && report.trim())
