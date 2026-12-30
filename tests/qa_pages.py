@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from urllib.parse import urlparse
-import os,re
+import os,re,sys
 # Run from the repository root with Python Playwright. BAI_CHROMIUM may
 # point to an existing local Chromium executable instead of the bundled one.
 pw=sync_playwright().start()
@@ -35,52 +35,17 @@ for w in [360,1366]:
   print(w,theme,base,focus,hover)
  p.mouse.move(0,0)
  L('[data-action=resume]:visible').first.press('Enter');act('pane:lab')
- def field(name):
-  q=L('[name='+name+']')
-  if q.is_hidden():q.locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')
-  return q
- field('e0').select_option('0');field('e1').select_option('1');stage('run')
- assert field('v0').evaluate('e=>e===document.activeElement')
- field('v0').select_option('0');field('v1').select_option('0');stage('judge')
- for missing,blank in [((0,1,2),'   '),((0,),'\u200b'),((1,),' \u200b '),((2,),'\u200b'),((0,1,2),' \u200b ')]:
-  for i in range(3):field(f'r{i}').fill(blank if i in missing else 'Prueba')
-  field('r2').press('Tab');p.keyboard.press('Enter')
-  assert field(f'r{missing[0]}').evaluate('e=>e===document.activeElement')
-  for i in range(3):
-   item=field(f'r{i}')
-   assert (item.get_attribute('aria-invalid')=='true')==(i in missing)
-   if i in missing:assert item.evaluate("e=>document.getElementById(e.getAttribute('aria-describedby')).textContent.includes(e.labels[0].firstChild.textContent)")
- assert p.evaluate("!JSON.parse(localStorage['campus2027:local']).workshops[0]")
- p.reload();act('resume');act('pane:lab')
- assert field('r2').input_value()==' \u200b '
- field('r2').fill('')
- field('r0').fill('Sobreventa');field('r1').fill('Venta perdida')
- stage('save');act('next');act('previous');act('pane:lab')
- print('after navigation:',repr(field('r0').input_value()),flush=True)
- assert field('r0').input_value()=='Sobreventa'
- assert field('r0').is_visible()
- act('pane:review');assert not L('[data-action=complete]').is_visible()
- p.reload();act('resume');act('pane:lab')
- assert field('r1').input_value()=='Venta perdida'
- field('r2').fill('¿Qué pasa con cero?')
- p.reload();act('resume');act('pane:lab')
- assert field('r2').input_value()=='¿Qué pasa con cero?'
- p.evaluate("window.originalSet=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};void 0")
- stage('save');act('pane:review')
- assert not L('[data-action=complete]').is_visible() and 'Sin guardar' in L('[data-review-summary]').inner_text()
- p.evaluate("Storage.prototype.setItem=window.originalSet;void 0")
- act('pane:lab');stage('save');act('complete');p.reload();act('resume')
- assert 'Casos positivos' in L('.flow-title').inner_text()
- assert p.evaluate("JSON.parse(localStorage['campus2027:local']).done[0]===true")
- assert p.evaluate('document.documentElement.scrollWidth')<=w
- print('reload, quota, retry OK',w,flush=True)
- act('previous')
+ assert L('[data-s1-challenge="0"]').is_visible()
+ assert not L('[data-lab]').count()
+ act('pane:learn')
+ if '--smoke-only' in sys.argv:
+  c.close();continue
  for i in range(48):
   assert L('[data-pane]').count()==3
   assert L('[data-pane=learn]').is_visible()
   assert p.evaluate('document.documentElement.scrollWidth')<=w
   if i<47:act('next')
- assert p.evaluate("Object.keys(JSON.parse(localStorage['campus2027:local']).done).length")==1
+ assert p.evaluate("Object.keys(JSON.parse(localStorage.getItem('campus2027:local') || '{}').done || {}).length")==0
  print('48 lessons OK',w)
  p.evaluate('localStorage.clear()');p.reload();act('resume');act('pane:review')
  # The original one-click challenge was replaced by the full D1 assessment.

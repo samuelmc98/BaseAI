@@ -775,10 +775,14 @@ BaseIA.Semana1Retos = (() => {
         msg.textContent = 'Sin guardar. Conserva esta pestaña y revisa el almacenamiento.';
         return false;
       }
+      const active=document.activeElement;
+      const matching=(node)=>[...body.querySelectorAll('button,input,select,textarea')].filter(e=>e.tagName===node.tagName&&e.type===node.type&&e.textContent===node.textContent&&e.name===node.name);
+      const position=active&&body.contains(active)?matching(active).indexOf(active):-1;
       s = next;
       already = res.earned;
       render();
       if (focusHead) head?.focus?.();
+      else if(position>=0)matching(active)[position]?.focus({preventScroll:true});
       return true;
     };
     const addHintBox = (stepKey, hintText) => {
@@ -794,11 +798,84 @@ BaseIA.Semana1Retos = (() => {
         }, body, 'secondary s1-hint-btn');
       }
     };
+    // Reading previous decisions never changes the attempt, unlocks a future phase,
+    // or reveals a solution. Only the learner's own already-entered evidence is shown.
+    function previousDecisions(step) {
+      const a=s.current, rows=[];
+      const add=(name,value)=>rows.push([name,String(value??'Sin registrar')]);
+      if(id===0){
+        const v=d1Variants.find(v=>v.key===a.variant)||d1Variants[0];
+        if(step===0)a.questions.forEach((q,i)=>add('Pregunta '+(i+1),q.q+' · A: '+q.a+' · B: '+q.b));
+        if(step===1)d1Scenarios(v).forEach((sc,i)=>add(sc.text,d1PredOpts[a.preds[i]]));
+        if(step===2)d1Observations(v).forEach((ob,i)=>add(ob.text,d1ObsOpts[a.obs[i]]));
+      }
+      if(id===1&&step===0)add('Particiones y fronteras',a.partitions);
+      if(id===2){
+        if(step===0){add('Veredicto',['Cumple (prueba negativa pasa)','Defecto (bloquea una edición)'][a.warmup]);add('Justificación',a.warmupWhy);}
+        if(step===1)a.explorerLog.forEach((line,i)=>add('Acción '+(i+1),typeof line==='string'?line:JSON.stringify(line)));
+        if(step===2)[a.ticket1,a.ticket2].forEach((t,i)=>{add('Ticket '+(i+1)+' · esperado',t.expected);add('Observado',t.observed);add('Severidad / prioridad',t.severity+' / '+t.priority);add('Justificación',t.why);});
+      }
+      if(id===3){
+        if(step<2){const plan=step===0?a.plan1:a.plan2;d4Selected(plan).forEach(k=>add(d4Catalog[k].title,d4Roles[plan[k]]+' · '+d4Catalog[k].minutes+' min'));add('Justificación',step===0?a.why1:a.why2);}
+        if(step===2)d4Selected(a.plan2).forEach(k=>{const c=d4Catalog[k];add(c.title,c.kind==='ui'?[c.uiOk,'Error en pantalla'][Number(a.preds[k])]:a.preds[k]);});
+      }
+      if(id===4){
+        if(step===0)a.warmup.forEach((v,i)=>add('Frontera '+(i+1),v+' €'));
+        if(step===1)d5Claims.forEach((c,i)=>add(c.text,d5ClaimOpts[a.claims[i]]));
+        if(step===2){add('Evidencia capturada',a.bugEvidence);add('Notas de exploración',a.bugNotes);}
+      }
+      if(id===5){
+        if(step===0){add('Pregunta y riesgos',a.ambigQuestion);add('Regla seleccionada',['De 1 a 8 por compra','Adulto 9 € y menor de 12 años 6 €','10 % de descuento desde 5 entradas','Una butaca ocupada no se vende','Un pago rechazado no ocupa butacas','Se puede devolver antes de la sesión'][a.ambigPick]);}
+        if(step===1)a.cases.forEach((c,i)=>add('Caso '+(i+1)+' · '+c.req.seats.join(', '),'Edad '+c.req.age+' · Pago '+(c.req.paymentOk?'aceptado':'rechazado')+' · Predicción: '+c.userPred.status+(c.userPred.totalCents!==null?' '+money(c.userPred.totalCents):'')+' ('+c.userPred.occupiedCount+' ocupadas) · Observado: '+c.observed.status+(c.observed.totalCents!==null?' '+money(c.observed.totalCents):'')+' ('+c.observed.occupiedAfter.length+' ocupadas)'));
+        if(step===2)a.ticketNotes.forEach((n,i)=>add('Ticket '+(i+1)+' · caso '+(a.ticketCases[i]+1),n));
+      }
+      return rows;
+    }
     const renderStepper = (labels, currentIdx) => {
-      const nav = mk('ol', '', body, 's1-stepper');
+      const wrapper=mk('section','',body,'s1-progress');
+      const top=mk('div','',wrapper,'s1-progress-heading');
+      mk('strong','Paso '+(currentIdx+1)+' de '+labels.length,top);
+      mk('span',labels[currentIdx],top);
+      const meter=mk('progress','',wrapper);meter.max=labels.length;meter.value=currentIdx+1;meter.setAttribute('aria-label','Progreso del reto');
+      const nav = mk('ol', '', wrapper, 's1-stepper');
+      nav.setAttribute('aria-label','Fases del reto');
+      const panel=mk('section','',wrapper,'s1-phase-review');
+      panel.hidden=true;panel.id='s1-phase-review-'+id;panel.setAttribute('aria-label','Respuestas anteriores');
+      const controls=[];
+      let selected=-1;
+      function closeReview(){
+        panel.hidden=true;panel.replaceChildren();
+        controls.forEach(x=>x.setAttribute('aria-expanded','false'));
+        if(selected>=0)controls[selected]?.focus();
+        selected=-1;
+      }
       labels.forEach((lbl, i) => {
-        const li = mk('li', `${i + 1}. ${lbl}`, nav, i === currentIdx ? 'active' : i < currentIdx ? 'done' : '');
-        if (i === currentIdx) li.setAttribute('aria-current', 'step');
+        const li = mk('li', '', nav, i === currentIdx ? 'active' : i < currentIdx ? 'done' : 'locked');
+        if (i < currentIdx) {
+          const button=btn('',()=>{
+            if(selected===i){closeReview();return;}
+            selected=i;controls.forEach(x=>x.setAttribute('aria-expanded','false'));
+            button.setAttribute('aria-expanded','true');
+            panel.replaceChildren();panel.hidden=false;
+            const title=mk('h4','Tus respuestas · '+lbl,panel);title.tabIndex=-1;
+            mk('p','Consulta de solo lectura. Tu fase actual y tus predicciones quedan intactas.',panel,'s1-muted');
+            const list=mk('dl','',panel,'s1-review-list');
+            const rows=previousDecisions(i);
+            if(!rows.length)mk('p','No hay anotaciones registradas para esta fase.',panel);
+            rows.forEach(([name,value])=>{mk('dt',name,list);mk('dd',value,list);});
+            btn('Volver a '+labels[currentIdx],closeReview,panel,'secondary');
+            title.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'});
+          },li,'s1-stage');
+          button.setAttribute('aria-label','Consultar '+lbl+' (fase completada)');
+          button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
+          mk('span','✓',button,'s1-stage-number');mk('span',lbl,button);mk('small','Consultar',button);
+          controls.push(button);
+        } else {
+          const stage=mk('div','',li,'s1-stage');
+          if(i===currentIdx)li.setAttribute('aria-current','step');
+          mk('span',String(i+1),stage,'s1-stage-number');mk('span',lbl,stage);
+          mk('small',i===currentIdx?'En curso':'Pendiente',stage);
+        }
       });
     };
 

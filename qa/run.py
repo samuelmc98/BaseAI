@@ -9,13 +9,14 @@ import re
 import subprocess
 import sys
 import time
+from impact import BROWSER, STATE, select
 
 def git(repo, *args):
     return subprocess.check_output(["git","-C",str(repo),*args],text=True).strip()
 
 def run_one(repo, output, name, command, timeout):
     start=time.monotonic()
-    path=output/(name+".log")
+    path=output/(name.replace(":", "_").replace("/", "_")+".log")
     state="INCOMPLETO"
     exit_code=None
     with path.open("w",encoding="utf-8") as log:
@@ -41,6 +42,7 @@ def main():
     p.add_argument("--repo",type=Path,required=True)
     p.add_argument("--expected-sha",required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--base-sha",help="SHA validado de referencia; sin él se ejecuta la batería completa explícita.")
     options=p.parse_args()
     repo=options.repo.resolve()
     output=options.output.resolve()
@@ -53,19 +55,34 @@ def main():
         p.error("El checkout tiene cambios locales. Ejecutar sobre una copia limpia.")
     output.mkdir(parents=True,exist_ok=True)
     tests=sorted(str(x.relative_to(repo)) for x in (repo/"tests").glob("*.test.cjs"))
-    jobs=[]
-    if tests:
-        jobs.append(("node",["node","--test",*tests],180))
-    else:
-        jobs.append(("node",[sys.executable,"-c","raise SystemExit('No hay tests Node')"],5))
-    # Known local-only browser suites. New suites must be reviewed before inclusion.
-    for name in ("qa_pages","qa_criterio","qa_limites","qa_evidence","qa_competencias","qa_js_practice","qa_semana1_full"):
-        if (repo/"tests"/(name+".py")).is_file():
-            jobs.append((name,[sys.executable,"-u","tests/"+name+".py"],720 if name=="qa_competencias" else 420))
-        elif name=="qa_pages":
-            jobs.append((name,[sys.executable,"-c","raise SystemExit('No hay regresión de Pages')"],5))
-    jobs.append(("qa_005_08_state",["node",str(Path(__file__).with_name("progress_state.cjs"))],60))
-    jobs.append(("qa_005_08",[sys.executable,"-u",str(Path(__file__).with_name("progress_guard.py"))],300))
+    base=options.base_sha
+    files=[]
+    reasons=[]
+    selected=None
+    if base:
+        base=git(repo,"rev-parse","--verify",base+"^{commit}")
+        files=git(repo,"diff","--name-only",base,head).splitlines()
+        selected,reasons=select(repo,base,head,files)
+    mode="completo" if selected is None else "por_impacto"
+    all_jobs={}
+    for test in tests:all_jobs["node:"+test]=(["node","--test",test],180)
+    all_jobs["node_campus_ui"]=(["node","--test","--test-name-pattern=Campus renderer|Static HTML loads|Study shell|Landing page assets|campus shell loads|lesson banner scrolls","tests/campus.test.cjs"],90)
+    all_jobs["node_static"]=(["node","--test","--test-name-pattern=Navigation exposes|Pages hides tutor","tests/pages.test.cjs"],60)
+    for name in BROWSER:
+        all_jobs[name]=([sys.executable,"-u","tests/"+name+".py"],720 if name=="qa_competencias" else 420)
+    all_jobs["qa_pages_smoke"]=([sys.executable,"-u","tests/qa_pages.py","--smoke-only"],90)
+    all_jobs[STATE[0]]=(["node",str(Path(__file__).with_name("progress_state.cjs"))],60)
+    all_jobs[STATE[1]]=([sys.executable,"-u",str(Path(__file__).with_name("progress_guard.py"))],300)
+    all_jobs["qa_impact"]=([sys.executable,"-u","qa/test_impact.py"],45)
+    if selected is None:
+        selected=set(all_jobs)-{"node_campus_ui","node_static","qa_pages_smoke"}
+    # A full suite supersedes its own subset; never execute both.
+    if "qa_pages" in selected:selected.discard("qa_pages_smoke")
+    if "node:tests/campus.test.cjs" in selected:selected.discard("node_campus_ui")
+    if "node:tests/pages.test.cjs" in selected:selected.discard("node_static")
+    jobs=[(name,*all_jobs[name]) for name in sorted(selected)]
+    omitted=sorted(set(all_jobs)-selected)
+    print("QA scope:",mode,"base:",base,"changed:",files,"selected:",sorted(selected),"omitted:",omitted,"reasons:",reasons,flush=True)
     results=[]
     for name,cmd,timeout in jobs:
         print("Ejecutando",name,flush=True)
@@ -85,10 +102,10 @@ def main():
     report={"schema":2,"timestamp_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "sha":head,"tree":git(repo,"rev-parse",head+"^{tree}"),"checkout_unchanged":unchanged,
             "automated_status":status,"independent_qa":"PENDIENTE","publication":"NO_AUTORIZADA",
-            "checks":results,"run_id":os.environ.get("GITHUB_RUN_ID"),"ref":os.environ.get("GITHUB_REF")}
+            "scope":mode,"base_sha":base,"changed_files":files,"omitted_checks":omitted,"scope_reasons":reasons,"checks":results,"run_id":os.environ.get("GITHUB_RUN_ID"),"ref":os.environ.get("GITHUB_REF")}
     (output/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     md=["# Base AI Study · Regresiones automáticas","",f"SHA: `{head}`",f"Árbol: `{report['tree']}`",
-        f"Estado automático: **{status}**",f"QA independiente: **PENDIENTE**. Publicación no autorizada.","",
+        f"Estado automático: **{status}**",f"Alcance: **{mode}** · Base: {base or 'batería completa explícita'}",f"Pruebas no repetidas: {len(omitted)}",f"QA independiente: **PENDIENTE**. Publicación no autorizada.","",
         "| Prueba | Resultado | Tiempo (s) | Log |","|---|---|---:|---|"]
     for row in results:
         md.append(f"| {row['name']} | {row['result']} | {row['seconds']} | {row['log']} |")

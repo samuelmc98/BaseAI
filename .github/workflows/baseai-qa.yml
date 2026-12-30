@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -30,7 +31,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Ejecutar regresiones y generar informe
         run: |
-          python qa/run.py --repo . --expected-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/baseai-regression"
+          BASE_SHA=$(git merge-base "$GITHUB_SHA" origin/campus-qa-ia-2027)
+          python qa/run.py --repo . --expected-sha "$GITHUB_SHA" --base-sha "$BASE_SHA" --output "$RUNNER_TEMP/baseai-regression"
       - name: Conservar evidencias
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
