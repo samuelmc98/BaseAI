@@ -166,12 +166,17 @@ window.BaseIA.Campus = (() => {
     return `<section class="workshop evidence-review" ${secondary?'':'data-check'} data-evidence="${id}"><small></small><h3 tabindex="-1">${h(title)}</h3><div data-evidence-body></div><p role="status" data-evidence-status></p></section>`;
   }
   function evidenceLabel(id){
+    if(BaseIA.Semana1Retos?.decode(id,record.evidence?.[id]))return BaseIA.Semana1Retos.status(id,record.evidence?.[id]);
     if(BaseIA.Evidence?.ids.includes(id))return BaseIA.Evidence.status(id,record.evidence?.[id]);
     if(id===1&&BaseIA.Limites){const attempt=BaseIA.Limites.decode(record.limitReview);const g=attempt?.last&&BaseIA.Limites.grade(attempt.last);if(g?.pass)return 'Reto de límites superado · consulta el primer intento en Revisa';if(g)return 'Reto de límites realizado · necesita repaso';}
     if(id>=6)return 'Sin evidencia registrada · evaluación práctica específica pendiente';
     return record.workshops?.[id]?'Informe del taller registrado · no certifica dominio':'Sin evidencia de taller registrada';
   }
   function checkpoint(unit,id){
+    if(id>=2&&id<=5&&BaseIA.Semana1Retos){
+      const doneS1=BaseIA.Semana1Retos.completed(id,record.evidence?.[id]);
+      return `<section class="workshop evidence-review" data-check data-s1-review="${id}"><small>RETO DE PRÁCTICA · ${h(BaseIA.Semana1Retos.durations[id])}</small><h3>${h(BaseIA.Semana1Retos.titles[id])}</h3><p>${doneS1?'Reto registrado: '+h(BaseIA.Semana1Retos.status(id,record.evidence?.[id]))+'. Puedes revisar el detalle o repetir con otra variante en Practica.':'Este reto interactivo se realiza en la pestaña Practica ('+h(BaseIA.Semana1Retos.durations[id])+').'}</p>${button(doneS1?'Abrir reto en Practica':'Ir al reto práctico →','pane:lab','primary')}</section>`;
+    }
     if(BaseIA.Evidence?.rewardIds.includes(id))return evidencePanel(id);
     if(id===1&&BaseIA.Limites)return '<section class="workshop limit-review" data-check><small></small><h3 tabindex="-1">¿La descarga cumple la regla?</h3><div data-limites-body></div><p role="status" data-limites-status></p></section>';
     const [question,opts]=unit.challenge;
@@ -186,14 +191,16 @@ window.BaseIA.Campus = (() => {
     if(to==='review'){
       const box=root.querySelector('[data-review-summary]');
       const note=record.notes[week*6+day]||'';
-      const saved=week===0?BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport):state.noteReady(note,week,day,record.noteModes?.[week*6+day]);
+      const s1Done=week===0&&!!BaseIA.Semana1Retos?.completed(day,record.evidence?.[day])&&state.hasVisibleNote(note);
+      const saved=week===0?(s1Done||BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport)):state.noteReady(note,week,day,record.noteModes?.[week*6+day]);
       const complete=root.querySelector('[data-action="complete"]');
       const pending=storageMessage();
       const ready=!pending&&(saved||record.done[week*6+day]);
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
-      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada (recorrida)':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el taller y pulsa «Guardar y revisar». Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+'<p class="evidence-label"><strong>Práctica: </strong><span data-evidence-label>'+h(evidenceLabel(week*6+day))+'</span></p>'+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      const sessionStatus=state.sessionState(record,week*6+day);
+      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada (recorrida)':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el reto interactivo (o el taller) en Practica. Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+'<p class="evidence-label"><strong>Estado: </strong><span class="session-state-pill" data-session-state="'+h(sessionStatus)+'">'+h(sessionStatus)+'</span></p><p class="evidence-label"><strong>Práctica: </strong><span data-evidence-label>'+h(evidenceLabel(week*6+day))+'</span></p>'+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
@@ -237,7 +244,7 @@ window.BaseIA.Campus = (() => {
         ${view==='lesson'?`<aside class="week-index">
           <div class="week-art"><img alt="" src="assets/ruta.webp"><span>SEMANA ${week+1}</span></div>
           <details data-days><summary>${h(current().row[0])} · Día ${day+1}/6</summary>
-          <nav aria-label="Clases de esta semana">${detailed().lessons.map((u,i)=>button((record.done[week*6+i]?'✓ ':('0'+(i+1)+'  '))+u.title.split(' · ')[0],'day:'+i,'',i===day?'aria-current="step"':'')).join('')}</nav>
+          <nav aria-label="Clases de esta semana">${detailed().lessons.map((u,i)=>{const sid=week*6+i,st=state.sessionState(record,sid);const mark=st==='Competencia demostrada'?'★ ':record.done[sid]?'✓ ':('0'+(i+1)+'  ');return button(mark+u.title.split(' · ')[0],'day:'+i,'',i===day?'aria-current="step"':'');}).join('')}</nav>
           </details>
           <div class="side-xp">Nivel ${stats.level} · ${stats.xp} XP</div>
         </aside>`:''}
@@ -277,9 +284,34 @@ window.BaseIA.Campus = (() => {
           if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
           return {ok:false};
         }
+        const sState=state.sessionState(record,id);
+        const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
+        const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
+        const headState=root.querySelector('[data-header-state]');if(headState)headState.textContent=(record.done[id]?'✓ Completada · ':'')+sState+' · Día '+(day+1)+' de 6';
         const panel=root.querySelector('.quest');if(panel)panel.outerHTML=journey(state.stats(record));
         const stats=state.stats(record),xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+stats.level+' · '+stats.xp+' XP';
         return {ok:true,earned:record.retos[id]==='resuelto'};
+      });
+      const s1El=root.querySelector('[data-s1-challenge]');
+      if(s1El&&BaseIA.Semana1Retos)BaseIA.Semana1Retos.mount(s1El,+s1El.dataset.s1Challenge,record.evidence?.[id],record.retos[id]==='resuelto',(raw,passed,finished)=>{
+        const previous=record.evidence?.[id], prior=record.retos[id];
+        (record.evidence||={})[id]=raw;
+        if(finished)state.challenge(record,id,passed);
+        if(!save()){
+          if(previous===undefined)delete record.evidence[id];else record.evidence[id]=previous;
+          if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
+          return {ok:false};
+        }
+        const sState=state.sessionState(record,id);
+        const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
+        const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
+        const headState=root.querySelector('[data-header-state]');if(headState)headState.textContent=(record.done[id]?'✓ Completada · ':'')+sState+' · Día '+(day+1)+' de 6';
+        const quest=root.querySelector('.quest');if(quest)quest.outerHTML=journey(state.stats(record));
+        const xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+state.stats(record).level+' · '+state.stats(record).xp+' XP';
+        return {ok:true,earned:record.retos[id]==='resuelto'};
+      },summaryText=>{
+        const merged=[notes.value,summaryText].filter(Boolean).join('\n\n');
+        if(merged.length<=20000){notes.value=merged;notes.oninput();}
       });
       const panel=root.querySelector('[data-evidence]');
       if(panel&&BaseIA.Evidence)BaseIA.Evidence.mount(panel,+panel.dataset.evidence,record.evidence?.[id],record.retos[id]==='resuelto',(raw,passed,finished)=>{
@@ -291,7 +323,10 @@ window.BaseIA.Campus = (() => {
           if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
           return {ok:false};
         }
+        const sState=state.sessionState(record,id);
         const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
+        const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
+        const headState=root.querySelector('[data-header-state]');if(headState)headState.textContent=(record.done[id]?'✓ Completada · ':'')+sState+' · Día '+(day+1)+' de 6';
         const quest=root.querySelector('.quest');if(quest)quest.outerHTML=journey(state.stats(record));
         const xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+state.stats(record).level+' · '+state.stats(record).xp+' XP';
         return {ok:true,earned:record.retos[id]==='resuelto'};
@@ -333,7 +368,7 @@ window.BaseIA.Campus = (() => {
     return `
     <div class="flow">
       <header class="flow-title">
-        <div class="flow-meta"><span>${h(projects[week][0])}</span><span>${record.done[id]?'✓ Completada (recorrida)':'Día '+(day+1)+' de 6'}</span></div>
+        <div class="flow-meta"><span>${h(projects[week][0])}</span><span data-header-state>${record.done[id]?'✓ Completada · ':''}${h(state.sessionState(record,id))} · Día ${day+1} de 6</span></div>
         <h1>${h(main)}</h1>
         ${sub.length?'<p>'+h(sub.join(' · '))+'</p>':''}
       </header>
@@ -354,17 +389,18 @@ window.BaseIA.Campus = (() => {
         <div class="lab-brief"><p>${h(unit.tasks[0])}</p>
         <details class="fold"><summary>Pasos y pista</summary><ol>${unit.tasks.slice(1).map(t=>'<li>'+h(t)+'</li>').join('')}</ol><p>${h(unit.hint)}</p><p><strong>Ejemplo de la actividad</strong> ${h(unit.example)}</p></details></div>
         ${earlier}
-        ${BaseIA.Taller.html(week,day,h)}
+        ${week===0&&BaseIA.Semana1Retos?`<section class="workshop s1-challenge" data-s1-challenge="${day}"><small></small><h3 tabindex="-1">${h(BaseIA.Semana1Retos.titles[day])}</h3><div data-s1-body></div><p role="status" data-s1-status></p></section>`:''}
+        ${week===0&&day>0&&BaseIA.Semana1Retos?`<details class="fold"><summary>Taller complementario del carrito (versión base)</summary>${BaseIA.Taller.html(week,day,h)}</details>`:BaseIA.Taller.html(week,day,h)}
         <details class="fold notes-fold" data-notebook><summary><span data-note-label>${record.notes[id]?'Ver mis apuntes':'Añadir apuntes'}</span> <small data-note-status></small></summary>
           ${week===0?'':button('Usar plantilla','worksheet','secondary')+button('Usar apuntes libres','free-notes','secondary')}<p role="status" data-sheet-message>${record.noteModes?.[id]==='template'?'Modo plantilla: conserva los títulos y escribe texto o un número en cada apartado.':record.noteModes?.[id]==='free'?'Modo apuntes libres. Escribe tus resultados, dudas o ideas.':''}</p>
           <label for="campus-notes">Cuaderno personal</label>
           <textarea id="campus-notes" maxlength="20000" rows="5" data-notes placeholder="Resultados, dudas o ideas para repasar"></textarea>
         </details>
-        ${BaseIA.STATIC_HOST&&week===0?'':`<div class="flow-actions">${BaseIA.STATIC_HOST?'':button('Pedir ayuda','tutor','secondary')}${week===0?'':button('Ir al repaso →','pane:review','primary')}</div>`}
+        <div class="flow-actions">${BaseIA.STATIC_HOST?'':button('Pedir ayuda','tutor','secondary')}${button('Ir al repaso →','pane:review','primary')}</div>
       </section>
       <section data-pane="review" hidden>
         <div data-review-summary></div>
-        ${BaseIA.Evidence?.ids.includes(id)&&!BaseIA.Evidence.rewardIds.includes(id)?evidencePanel(id,true):''}
+        ${!(id<=5&&BaseIA.Semana1Retos)&&BaseIA.Evidence?.ids.includes(id)&&!BaseIA.Evidence.rewardIds.includes(id)?evidencePanel(id,true):''}
         ${checkpoint(unit,id)}
         ${id===0?'<qa-criterio></qa-criterio>':''}
         <details class="fold"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer||unit.hint)}</p><p>${h(unit.review)}</p></details>
@@ -453,13 +489,13 @@ window.BaseIA.Campus = (() => {
     return `<header class="lesson-banner"><p>Expediente local</p><h2>Seguimiento académico</h2><p>Resultados y entregas de tu propio itinerario.</p></header>
     <div class="campus-work">
       ${journey(stats)}
-      <p>${stats.sessions} de ${stats.totalSessions} sesiones recorridas · ${stats.exams} controles superados. Recorrer una sesión registra actividad; no acredita el dominio. Las prácticas con evidencia se muestran por separado. Las calificaciones no certifican el desempeño profesional.</p>
+      <p>${stats.sessions} de ${stats.totalSessions} sesiones recorridas · ${stats.demonstrated} con competencia demostrada · ${stats.exams} controles superados. Recorrer una sesión registra actividad; no acredita el dominio. Los tres estados visibles (Pendiente, Recorrida y Competencia demostrada) se calculan desde la evidencia local sin borrar progreso anterior.</p>
       <p>Este navegador guarda tus apuntes y resultados. Quien use el mismo perfil del navegador puede verlos. El archivo JSON incluye el cuaderno y los apuntes archivados sin cifrar. Guárdalo en privado.</p>
       <div class="practice-links">${button('Exportar progreso y cuaderno','export','primary')}${button('Importar una copia','import','secondary')}
       <input type="file" data-import accept="application/json,.json" hidden></div>
       <p class="muted">Antes de importar, exporta tu progreso actual. La copia sustituirá los datos de este perfil en este navegador.</p>
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
-      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${BaseIA.Evidence.ids.map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h(BaseIA.Evidence.titles[id])+'</strong><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
+      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[0,1,2,3,4,5,6,8,9,10,16].map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         if(!available[w]&&record.grades[w]===undefined)return "";
@@ -560,7 +596,7 @@ window.BaseIA.Campus = (() => {
     }
 
     if(name==='dossier'){
-      const content=detailed().lessons.map((unit,i)=>'Día '+(i+1)+' · '+unit.title+'\n'+(record.notes[week*6+i]||'Pendiente')+(record.evidence?.[week*6+i]&&BaseIA.Evidence?'\n\n'+BaseIA.Evidence.dossier(week*6+i,record.evidence[week*6+i]):'')).join('\n\n');
+      const content=detailed().lessons.map((unit,i)=>{const sid=week*6+i,raw=record.evidence?.[sid];const extra=raw&&(BaseIA.Semana1Retos?.decode(sid,raw)?BaseIA.Semana1Retos.dossier(sid,raw):BaseIA.Evidence?.dossier(sid,raw));return 'Día '+(i+1)+' · '+unit.title+'\n'+(record.notes[sid]||'Pendiente')+(extra?'\n\n'+extra:'');}).join('\n\n');
       const url=URL.createObjectURL(new Blob([projects[week][0]+' · Práctica simulada\n\n'+content],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='BaseAI-semana-'+(week+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
     }
@@ -629,7 +665,8 @@ window.BaseIA.Campus = (() => {
         root.querySelector('[data-message]').textContent='Sustituye los puntos de la plantilla por tus respuestas antes de continuar.';
         return;
       }
-      if(week===0&&!record.done[day]&&draft.trim()&&!BaseIA.Taller.delivered(day,draft,record.workshops[day]??record.stockReport)){
+      const s1Finished=week===0&&!!BaseIA.Semana1Retos?.completed(day,record.evidence?.[day]);
+      if(week===0&&!record.done[day]&&draft.trim()&&!s1Finished&&!BaseIA.Taller.delivered(day,draft,record.workshops[day]??record.stockReport)){
         root.querySelector('[data-message]').textContent='Ejecuta los casos, comprueba los veredictos y guarda el informe de esta práctica antes de completar la sesión.';
         return;
       }
