@@ -37,7 +37,15 @@ def run(b,w,t):
     if t=='light':L('[data-theme-toggle]').press('Enter')
     check('portada');colors(L('[data-action=resume]'));shot('portada')
     assert L('.journey-status').is_visible()
-    assert L('.journey-hero').evaluate("e=>getComputedStyle(e).backgroundImage.includes('qa-career.webp')")
+    # On small screens the illustration occupies its own row below the text.
+    layer='::before' if w<=950 else None
+    assert L('.journey-hero').evaluate("""(e,layer)=>{
+        const style=getComputedStyle(e,layer);
+        return style.backgroundImage.includes('qa-career.webp') &&
+            (!layer || (style.content!=='none' && parseFloat(style.height)>0));
+    }""",layer),(w,t,layer)
+    assert p.evaluate("""async()=>{const img=new Image();img.src='assets/qa-career.webp';
+        await img.decode();return img.naturalWidth>0}""")
     assert L('[data-nav=inicio]:visible').count()==1
     assert L('[data-nav=inicio]:visible').get_attribute('aria-current')=='page'
     for nav in ['academia','aprendizaje','laboratorio']:
