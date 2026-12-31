@@ -159,6 +159,38 @@ window.BaseIA.Campus = (() => {
   document.addEventListener?.('bai-theme-change',event=>{slate=event.detail.dark;root.classList.toggle('slate',slate);});
   const projects=BaseIA.Practicas.projects;
   const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
+  function startPath(){
+    const total=Array.from({length:12},(_,i)=>Number(!!record.done[i])).reduce((a,b)=>a+b,0);
+    return `<section class="start-path"><div><strong>Primeras dos semanas</strong><small>${total} / 12</small></div>
+      ${button('01 · Investiga fallos y decide si publicar','start:0','secondary')}
+      ${button('02 · Programa y prueba seis funciones','start:1','secondary')}</section>`;
+  }
+  const transfer=[
+  "Una norma permite cancelar «con antelación». ¿Puedes denunciar un fallo si se rechaza una cancelación a las 18:00?",
+  "Faltan la hora de inicio y el límite exacto. Pregunta si se acepta el instante del corte y diseña un caso a cada lado.",
+  "Un aparcamiento ofrece 15 minutos gratis. ¿Qué distingue cobrar a partir del minuto 15 de cobrar después del 15?",
+  "Prueba 15. Ambas versiones podrían coincidir en 14 y 16. Una batería grande puede omitir justo el dato decisivo.",
+  "Dos personas repiten los mismos pasos y solo una obtiene un descuento. ¿Qué falta en el ticket?",
+  "Anota el estado inicial de cada cuenta y la versión. Repite con la misma cesta y cambia solo la condición de socio para aislar su efecto.",
+  "Se corrigió un cobro duplicado. ¿Basta con volver a pulsar dos veces?",
+  "Comprueba que hay un único cargo. Después prueba una compra normal y su devolución. La primera prueba confirma el arreglo y las otras buscan regresiones.",
+  "Una IA afirma que todos los cambios quedan guardados porque se ve «Guardado». ¿Cómo lo pondrías a prueba?",
+  "Introduce un valor único, recarga y vuelve a abrir el registro. Si el valor desaparece tienes un contraejemplo. Si permanece solo has verificado ese recorrido.",
+  "¿Publicarías si pasan 19 de 20 pruebas y falla una devolución de dinero?",
+  "El porcentaje oculta el daño. Documenta el importe, a quién afecta, la posibilidad de recuperar el dinero y qué prueba permitiría levantar el bloqueo.",
+  "¿Qué devuelve \"08\" + 2 y qué devuelve Number(\"08\") + 2?",
+  "\"082\" es texto y 10 es un número. Comprueba también el tipo. Una pantalla puede mostrar 10 tanto para \"10\" como para 10.",
+  "Si se exige un mínimo de 18, ¿por qué probar solo 17 y 19 no basta?",
+  "Ambos casos dan lo mismo con > y >=. En 18, el primero devuelve false y el segundo true.",
+  "Una función imprime QA-0 y la prueba recibe undefined. ¿Se contradicen?",
+  "console.log muestra el texto. return entrega el valor a quien llamó a la función. Comprueba la salida asignando la llamada a una variable.",
+  "Un contador empieza en 0. ¿Qué valor tiene tras cada elemento de [false, true, true]?",
+  "La traza es 0, 1, 2 si solo sumas al encontrar true. Prueba también la lista vacía para comprobar la inicialización.",
+  "Si cada victoria vale tres puntos, ¿qué dato oculta que se ha olvidado el multiplicador?",
+  "Con cero victorias, ambas fórmulas coinciden. Una victoria sin empates aísla el fallo. Conserva los dos casos al corregirlo.",
+  "¿Es lo mismo aprobar cero de cinco pruebas que no ejecutar ninguna?",
+  "El primer porcentaje es 0. En el segundo no hay denominador válido. El contrato usa null para distinguir la falta de datos de un resultado medido."
+];
   function journey(stats){
     const pending=Object.keys(record.retos).filter(k=>record.retos[k]==='repasar');
     const earned=badges(), count=earned.filter(Boolean).length;
@@ -203,7 +235,8 @@ window.BaseIA.Campus = (() => {
     if(to==='review'){
       const box=root.querySelector('[data-review-summary]');
       const note=record.notes[week*6+day]||'';
-      const s1Done=week===0&&!!BaseIA.Semana1Retos?.completed(day,record.evidence?.[day])&&state.hasVisibleNote(note);
+      const finished=week===0&&!!BaseIA.Semana1Retos?.completed(day,record.evidence?.[day]);
+      const s1Done=finished&&state.hasVisibleNote(note);
       const saved=week===0?(s1Done||BaseIA.Taller.delivered(day,note,record.workshops[day]??record.stockReport)):state.noteReady(note,week,day,record.noteModes?.[week*6+day]);
       const complete=root.querySelector('[data-action="complete"]');
       const pending=storageMessage();
@@ -212,7 +245,7 @@ window.BaseIA.Campus = (() => {
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
       const sessionStatus=state.sessionState(record,week*6+day);
-      if(box)box.innerHTML=(pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada (recorrida)':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el reto interactivo en Practica. Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+'<p class="evidence-label"><strong>Estado: </strong><span class="session-state-pill" data-session-state="'+h(sessionStatus)+'">'+h(sessionStatus)+'</span></p><p class="evidence-label"><strong>Práctica: </strong><span data-evidence-label>'+h(evidenceLabel(week*6+day))+'</span></p>'+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
+      if(box)box.innerHTML=(finished&&!ready&&!pending?'<p>Reto registrado. Guarda el resumen en tu cuaderno para completar la clase.</p>'+button('Guardar resumen','save-summary','secondary'):pending?'<p role="status">Sin guardar. '+h(pending)+' Vuelve a Practica para revisar el borrador.</p>':ready?'<strong>✓ '+(record.done[week*6+day]?'Clase completada (recorrida)':week===0?'Informe registrado':'Apuntes registrados')+'</strong>':'<p>'+(week===0?'Completa el reto interactivo en Practica. Los apuntes por sí solos no acreditan la práctica.':record.noteModes?.[week*6+day]==='template'?'En Practica, completa todos los apartados de la plantilla. Para cambiar a apuntes libres, vacía el cuaderno y elige «Usar apuntes libres».':'En Practica, responde a cada apartado de la plantilla o añade texto visible como apunte libre.')+'</p>')+'<p class="evidence-label"><strong>Estado: </strong><span class="session-state-pill" data-session-state="'+h(sessionStatus)+'">'+h(sessionStatus)+'</span></p><p class="evidence-label"><strong>Práctica: </strong><span data-evidence-label>'+h(evidenceLabel(week*6+day))+'</span></p>'+(note?'<details class="fold"><summary>Ver mi trabajo</summary><pre>'+h(note)+'</pre></details>':'');
     }
     root.querySelector('.flow')?.setAttribute('data-current-pane',to);
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
@@ -230,7 +263,7 @@ window.BaseIA.Campus = (() => {
       <div class="hero journey-hero">
         <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
         <h1>${first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
-        <p>${first?'Empieza desde cero. Prueba una aplicación, aprende a programar y evalúa respuestas de IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
+        <p>${first?'Empieza desde cero con dos semanas de QA y JavaScript. Después, sigue con web, automatización e IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
           ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
           ${button('Ver programa','view:plan','secondary')}
@@ -245,7 +278,7 @@ window.BaseIA.Campus = (() => {
 
       </div>
       <p class="save-warning" role="alert" tabindex="-1" data-storage>${h(storageMessage())}</p>
-      <div class="road">${journey(stats)}${button('Ver progreso','view:record','secondary')}</div>`;
+      ${startPath()}<div class="road">${journey(stats)}${button('Ver progreso','view:record','secondary')}</div>`;
       return;
     }
     root.innerHTML=`
@@ -327,7 +360,8 @@ window.BaseIA.Campus = (() => {
         return {ok:true,earned:record.retos[id]==='resuelto'};
       },summaryText=>{
         const merged=[notes.value,summaryText].filter(Boolean).join('\n\n');
-        if(merged.length<=20000){notes.value=merged;notes.oninput();}
+        if(merged.length>20000)return false;
+        notes.value=merged;notes.oninput();return !saveError&&!readFailed;
       });
       const panel=root.querySelector('[data-evidence]');
       if(panel&&BaseIA.Evidence)BaseIA.Evidence.mount(panel,+panel.dataset.evidence,record.evidence?.[id],record.retos[id]==='resuelto',(raw,passed,finished)=>{
@@ -359,7 +393,7 @@ window.BaseIA.Campus = (() => {
     }
   }
   function worksheet(){
-    return detailed()?.lessons[day]?.worksheet?.map(label=>label+': …').join('\n')||'';
+    return detailed()?.lessons[day]?.worksheet?.map(label=>(BaseIA.Language?.localize(label)??label)+': …').join('\n')||'';
   }
   function followingClass(){
     const w=day<5?week:published[published.indexOf(week)+1];
@@ -395,6 +429,7 @@ window.BaseIA.Campus = (() => {
           <h2>${h(question)}</h2>
           <p>${h(concept)}</p><p>${h(reason)}</p>
           <aside class="worked"><h3>Ejemplo explicado</h3><p>${h(example)}</p></aside>
+          ${id<12?`<aside class="worked transfer"><h3>Antes de practicar</h3><p>${h(transfer[id*2])}</p><details><summary>Contrastar mi razonamiento</summary><p>${h(transfer[id*2+1])}</p></details></aside>`:''}
           <details class="fold"><summary>Profundizar en el tema</summary>
           ${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}
           ${link(detail.resource[1],detail.resource[0]+' ↗','target="_blank" rel="noopener noreferrer"')}</details>
@@ -487,7 +522,7 @@ window.BaseIA.Campus = (() => {
   }
   function planView(){
     return `<header class="lesson-banner"><p>Plan académico · 2027</p><h2>Programa de estudios</h2><p>Dos especialidades conectadas: QA Automation e ingeniería de IA.</p></header>
-    <div class="resources">
+    ${startPath()}<div class="resources">
       <details class="resource"><summary><span>Laboratorios adicionales<small>Explora cuatro entornos de práctica</small></span></summary>
         <nav class="lab-grid" aria-label="Laboratorios adicionales">${['qa','js','web','ai'].map((key,i)=>`<a href="labs/index.html?area=${key}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${labIcons[i]}</svg>${['QA','JavaScript','Web','IA'][i]} ↗</a>`).join('')}</nav>
       </details>
@@ -572,6 +607,18 @@ window.BaseIA.Campus = (() => {
       message.textContent='';
       rows[quizIndex].querySelector('input:checked,input').focus();return;
     }
+    if(name==='save-summary'&&view==='lesson'&&week===0&&BaseIA.Semana1Retos?.completed(day,record.evidence?.[day])){
+      const notes=root.querySelector('[data-notes]');
+      if(!notes.value.trim()){
+        const summary=BaseIA.Semana1Retos.dossier(day,record.evidence[day]);
+        if(summary.length>notes.maxLength){
+          root.querySelector('[data-message]').textContent='Escribe un resumen breve en el cuaderno de Practica.';
+          return;
+        }
+        notes.value=summary;notes.oninput();
+      }
+      switchPane('review',false);return;
+    }
     if(name==='pane'){
       switchPane(arg);
       if(arg==='lab'&&record.notes[week*6+day]&&week>0){
@@ -614,8 +661,9 @@ window.BaseIA.Campus = (() => {
     }
 
     if(name==='dossier'){
-      const content=detailed().lessons.map((unit,i)=>{const sid=week*6+i,raw=record.evidence?.[sid];const extra=raw&&(BaseIA.Semana1Retos?.decode(sid,raw)?BaseIA.Semana1Retos.dossier(sid,raw):BaseIA.Evidence?.dossier(sid,raw));return 'Día '+(i+1)+' · '+unit.title+'\n'+(record.notes[sid]||'Pendiente')+(extra?'\n\n'+extra:'');}).join('\n\n');
-      const url=URL.createObjectURL(new Blob([projects[week][0]+' · Práctica simulada\n\n'+content],{type:'text/plain;charset=utf-8'}));
+      const en=BaseIA.Language?.language==='en',tr=t=>BaseIA.Language?.localize(t)??t;
+      const content=detailed().lessons.map((unit,i)=>{const sid=week*6+i,raw=record.evidence?.[sid];const extra=raw&&(BaseIA.Semana1Retos?.decode(sid,raw)?BaseIA.Semana1Retos.dossier(sid,raw):BaseIA.Evidence?.dossier(sid,raw));return (en?'Day ':'Día ')+(i+1)+' · '+tr(unit.title)+'\n'+(record.notes[sid]||tr('Pendiente'))+(extra&&!record.notes[sid]?.includes(extra)?'\n\n'+extra:'');}).join('\n\n');
+      const url=URL.createObjectURL(new Blob([tr(projects[week][0])+' · '+(en?'Simulated practice':'Práctica simulada')+'\n\n'+content],{type:'text/plain;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;a.download='BaseAI-semana-'+(week+1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
     }
     if(name==='theme'){
@@ -625,7 +673,7 @@ window.BaseIA.Campus = (() => {
     }
     if(name==='resume'){goNext();draw();scrollContent();return;}
     if(name==='view'&&['lesson','plan','record'].includes(arg)){view=arg;lastQuiz=null;draw();scrollContent();return;}
-    if(name==='week'){setWeek(Number(arg));return;}
+    if(name==='week'||name==='start'){setWeek(Number(arg));return;}
     if(name==='day'){
       if(view!=='lesson'||!/^[0-5]$/.test(arg))return;
       if(day===Number(arg)){const menu=root.querySelector('[data-days]');if(menu&&!window.matchMedia?.('(min-width: 860px)').matches)menu.open=false;return;}

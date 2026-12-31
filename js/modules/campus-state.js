@@ -134,11 +134,13 @@ window.BaseIA.CampusState = (() => {
     // bullets, prefixes, numbering styles or Markdown decorations. The text
     // before a known heading is never counted as an answer.
     const keys=labels.map(label=>normalize(label).toLowerCase()).sort((a,b)=>b.length-a.length);
+    const aliases=new Map(labels.map(label=>[normalize(BaseIA.Language?.english(label)??label).toLowerCase(),normalize(label).toLowerCase()]));
+    const headings=[...new Set([...keys,...aliases.keys()])];
     const answers=new Set();
     for(const row of text.split(/[\r\n\u0085\u2028\u2029]/u)){
       const line=normalize(row).toLowerCase();
       let match=null;
-      for(const key of keys){
+      for(const key of headings){
         const at=line.indexOf(key);
         if(at<0 || (at>0 && /[\p{L}\p{N}]/u.test(line[at-1])))continue;
         // In legacy notes, only a standalone heading or a decorative/list
@@ -151,6 +153,7 @@ window.BaseIA.CampusState = (() => {
       }
       if(!match)continue;
       // A delimiter run or placeholder alone supplies no answer.
+      match.key=aliases.get(match.key)??match.key;
       const answer=match.tail.replace(/^[ \p{P}\p{Sm}\p{M}☐]+/u,'');
       // Structured evidence needs a letter or number; all symbol-only
       // markers (including any Unicode empty checkbox) are insufficient.

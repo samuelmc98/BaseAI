@@ -286,7 +286,8 @@ window.BaseIA.Taller = (() => {
     if(op==='Copiar evidencia al cuaderno'){
       const note=root.querySelector('[data-notes]');
       if(!history.length){log.textContent='Ejecuta una prueba antes de copiar.';return;}
-      const text=(note.value+'\n'+history.join('\n')).trim();
+      const output=history.join('\n');
+      const text=(note.value+'\n'+(w===1&&BaseIA.Language?.language==='en'?output.split('\n').map(BaseIA.ReviewEN.log).join('\n'):output)).trim();
       if(text.length>20000){log.textContent='No hay espacio. Conserva tus apuntes y resume los resultados.';return;}
       note.value=text;note.oninput();history.length=0;log.textContent='Evidencia añadida. Explica qué demuestra en el cuaderno.';return;
     }
@@ -356,7 +357,7 @@ window.BaseIA.Taller = (() => {
       form.querySelector('[data-order]').textContent=states[current];
       return add(v.version+' · '+states[prev]+' → '+op+' → '+states[current]+(prev===current?' (bloqueado)':''));
     }
-    const inputs=[...form.querySelectorAll('input,select')].filter(el=>!el.closest('.daily')).map(el=>el.parentElement.childNodes[el.type==='checkbox'?1:0].textContent.trim()+' '+(el.type==='checkbox'?(el.checked?'Sí':'No'):el.value));
+    const inputs=[...form.querySelectorAll('input,select')].filter(el=>!el.closest('.daily')).map(el=>(BaseIA.Language?.sourceText(el.parentElement.childNodes[el.type==='checkbox'?1:0])??el.parentElement.childNodes[el.type==='checkbox'?1:0].textContent).trim()+' '+(el.type==='checkbox'?(el.checked?'Sí':'No'):el.value));
     add(inputs.join(' · ')+' → '+simulate(w,v));
    };
  }

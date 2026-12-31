@@ -22,7 +22,7 @@ BaseIA.Semana1Retos = (() => {
     ? Math.round(Number(String(s).trim().replace(',', '.')) * 100) : NaN;
   const parseMoneyOrBlock = s => {
     const t = String(s ?? '').trim();
-    if (/^bloquead[oa]$/i.test(t)) return 'BLOCKED';
+    if (/^(?:bloquead[oa]|blocked)$/i.test(t)) return 'BLOCKED';
     return parseMoney(t);
   };
   const parseDecimal = s => {
@@ -722,11 +722,13 @@ BaseIA.Semana1Retos = (() => {
   }
   function dossier(id, raw) {
     const s=decode(id,raw); if(!s)return '';
-    const seen=new Set(), lines=[`Día ${id+1} · ${titles[id]} · ${status(id,raw)}`, 'Caso ficticio. La redacción, calidad del ticket y autoría quedan pendientes de revisión humana.'];
+    const en=BaseIA.Language?.language==='en',tr=t=>BaseIA.Language?.localize(t)??t;
+    const seen=new Set(), lines=en?['Day '+(id+1)+' · '+tr(titles[id])+' · '+tr(status(id,raw)), 'Simulated case. Writing, ticket quality and authorship await human review.']:[`Día ${id+1} · ${titles[id]} · ${status(id,raw)}`, 'Caso ficticio. La redacción, calidad del ticket y autoría quedan pendientes de revisión humana.'];
     for(const [i,a] of [...s.history,s.current].entries()){
       const g=gradeAttempt(id,a),fresh=!seen.has(a.variant);seen.add(a.variant);
-      lines.push(`Intento ${i+1} · ${a.variant} · ${fresh?'variante nueva':'repaso de una variante conocida'} · ${g?g.summary:'en curso'} · ${g?.assisted?'con ayuda o retroalimentación':'sin pistas registradas'}`);
-      const add=(label,value)=>lines.push(label+': '+(typeof value==='string'?value:JSON.stringify(value)));
+      if(en)lines.push(`Attempt ${i+1} · ${a.variant} · ${fresh?'new variant':'repeat variant'} · ${g?tr(g.summary):'in progress'} · ${g?.assisted?'assisted':'no hints recorded'}`);
+      else lines.push(`Intento ${i+1} · ${a.variant} · ${fresh?'variante nueva':'repaso de una variante conocida'} · ${g?g.summary:'en curso'} · ${g?.assisted?'con ayuda o retroalimentación':'sin pistas registradas'}`);
+      const add=(label,value)=>lines.push(tr(label)+': '+(typeof value==='string'?value:JSON.stringify(value)));
       if(id===0){add('Preguntas e interpretaciones',a.questions);add('Predicciones',d1Scenarios(d1Variants.find(v=>v.key===a.variant)).map((x,j)=>({caso:x.text,esperado:d1PredOpts[a.preds[j]]||'Pendiente'})));if(a.phase>=2||a.finished)add('Observaciones juzgadas',d1Observations(d1Variants.find(v=>v.key===a.variant)).map((x,j)=>({observacion:x.text,juicio:d1ObsOpts[a.obs[j]]||'Pendiente'})));add('Riesgos priorizados',a.topRisks.map((k,j)=>({riesgo:d1Risks[k],razon:a.riskNotes[j]})));}
       if(id===1){add('Particiones',a.partitions);add('Batería diseñada',a.cases);add('Primera batería ejecutada',a.firstRunCases??'No registrado (versión anterior)');add('Ejecuciones',a.runs);add('Reglas diagnosticadas',a.explanations);if(a.runs>0)add('Ejecución simulada final',evaluateParkingBattery(a.variant,a.cases));}
       if(id===2){add('Bitácora',a.explorerLog);add('Ticket 1',a.ticket1);add('Ticket 2',a.ticket2);add('Respuesta a Soporte',a.nonBugReply);}
@@ -894,8 +896,8 @@ BaseIA.Semana1Retos = (() => {
       btn('Descargar mi evidencia y entregables',()=>{const url=URL.createObjectURL(new Blob([dossier(id,JSON.stringify(s))],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=`semana1-dia${id+1}-evidencia.txt`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},acts);
       if (onCopyNote) {
         btn('Copiar resumen al cuaderno', () => {
-          onCopyNote(dossier(id, JSON.stringify(s)));
-          msg.textContent = 'Resumen añadido al cuaderno de la clase.';
+          const ok=onCopyNote(dossier(id, JSON.stringify(s)));
+          msg.textContent = ok===false?'No se pudo guardar el resumen. Revisa el espacio del cuaderno.':'Resumen añadido al cuaderno de la clase.';
         }, acts, 'secondary');
       }
       if (restart(id, s)) {

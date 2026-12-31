@@ -1,7 +1,7 @@
 // Cada ficha reúne un encargo, una comprobación corta y su explicación.
 window.BaseIA.Practicas = (() => {
 const projects=[
- ['Mercado · Comercio electrónico','Informe de calidad del carrito con límites de precio, stock y dos incidencias.','Compras fiables'],
+ ['QA · De los requisitos al lanzamiento','Seis retos de análisis, pruebas y decisión de lanzamiento.','Criterio QA'],
  ['Taller · JavaScript','Seis funciones probadas con entradas normales y casos límite.','Código comprobado'],
  ['Andén · Web y HTTP','Colección de peticiones, evidencias de interfaz y propuesta de corrección.','Detective web'],
  ['Faro · Evaluación de IA','Comparativa reproducible de dos asistentes de soporte.','Criterio de IA'],

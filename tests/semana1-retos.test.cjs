@@ -110,6 +110,8 @@ test('Day 4 (Versión C): all 3 variants pass within 25 min, fail if publishing 
     a.ticketText = 'Incidencia documentada en C; pendiente 50,01 y 74,99.';
     a.finished = true;
     assert.equal(R.gradeAttempt(3, a).pass, true, v);
+    const english = structuredClone(a); english.preds[7]='Blocked';
+    assert.equal(R.gradeAttempt(3, english).pass, true, v+' English');
     const pub = structuredClone(a); pub.releaseChoice = 0;
     assert.equal(R.gradeAttempt(3, pub).pass, false, v + ' publishing must fail');
     assert.notEqual(R.restart(3, s).current.variant, v);

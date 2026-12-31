@@ -99,17 +99,16 @@ def run(b,w,t):
     act('next');act('pane:lab');assert L('[data-lab]').is_visible();check('semana 2')
     act('view:plan');check('programa');shot('programa')
     act('view:record');check('progreso');shot('progreso')
+    assert L('a[href^="legal/"]').count()==0 and not list((ROOT/"legal").glob("*.html"))
     # Standalone public surfaces, not hidden sandbox runner.
-    for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html','legal/aviso-legal.html','legal/privacidad.html','legal/cookies.html','legal/terminos.html']:
+    for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html']:
         p.goto('https://qa.github.io/'+path);check(path)
         assert L('[data-theme-toggle]').is_visible(),path
-        if path.startswith('legal/') and t=='slate':
-            assert L('article h2').first.evaluate('e=>getComputedStyle(e).color')=='rgb(248, 250, 252)'
-        if path in ['labs/index.html?area=qa','labs/reservas-review.html','legal/privacidad.html']:shot(path.split('/')[-1].split('?')[0])
+        if path in ['labs/index.html?area=qa','labs/reservas-review.html']:shot(path.split('/')[-1].split('?')[0])
     p.goto('https://qa.github.io/');check('persistencia')
     assert not errors,errors
     c.close()
-    print(f'{w} {t}: portada, biblioteca, progreso IA, proyectos, seis clases y pestañas, semana 2, programa, expediente, cinco laboratorios/revisor y cuatro legales; tema y borrador OK',flush=True)
+    print(f'{w} {t}: portada, biblioteca, progreso IA, proyectos, seis clases y pestañas, semana 2, programa, expediente, cinco laboratorios/revisor sin borradores legales; tema y borrador OK',flush=True)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
     for w,t in [(1366,'slate'),(360,'slate'),(1366,'light'),(360,'light')]:run(b,w,t)

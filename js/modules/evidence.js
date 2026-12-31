@@ -340,7 +340,8 @@ BaseIA.Evidence = (() => {
   function dossier(id,raw){
     const s=decode(id,raw);if(!s)return '';
     const g=results(id,s);
-    const lines=[titles[id]+' · '+status(id,raw),...g.map((r,i)=>'Intento '+(i+1)+': '+r.score+'/'+r.max+(r.assisted?' · con ayuda':' · sin pistas')+(r.pass?' · superado':' · repasar'))];
+    const tr=t=>BaseIA.Language?.localize(t)??t,en=BaseIA.Language?.language==='en';
+    const lines=en?[tr(titles[id])+' · '+tr(status(id,raw)),...g.map((r,i)=>'Attempt '+(i+1)+': '+r.score+'/'+r.max+(r.assisted?' · assisted':' · no hints')+(r.pass?' · passed':' · review'))]:[titles[id]+' · '+status(id,raw),...g.map((r,i)=>'Intento '+(i+1)+': '+r.score+'/'+r.max+(r.assisted?' · con ayuda':' · sin pistas')+(r.pass?' · superado':' · repasar'))];
     const hasCurrent=Boolean(grade(id,s.current,s.history.length));
     const latest=hasCurrent?s.current:s.history.at(-1);
     const latestIndex=hasCurrent?s.history.length:s.history.length-1;
@@ -348,7 +349,7 @@ BaseIA.Evidence = (() => {
       const t=ticket(id,latest);
       if(t)lines.push('Texto del alumno (redacción pendiente de revisión):\n'+t);
       const latestVariant=isDay4V2Attempt(latest)?latest.variant:null;
-      lines.push('Respuestas registradas (datos simulados):\n'+steps(id,latest.answers,latestIndex,latestVariant).map((q,i)=>q.title+'\n'+q.body+'\n'+q.fields.map((f,j)=>f.label+': '+(f.options?f.options[+latest.answers[i][j]]:latest.answers[i][j])).join('\n')).join('\n'));
+      lines.push((en?'Recorded answers (simulated data):\n':'Respuestas registradas (datos simulados):\n')+steps(id,latest.answers,latestIndex,latestVariant).map((q,i)=>tr(q.title)+'\n'+tr(q.body)+'\n'+q.fields.map((f,j)=>tr(f.label)+': '+(f.options?tr(f.options[+latest.answers[i][j]]):latest.answers[i][j])).join('\n')).join('\n'));
     }
     return lines.join('\n');
   }

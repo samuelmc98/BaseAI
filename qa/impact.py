@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-BROWSER=('qa_experience','qa_pages','qa_evidence','qa_competencias','qa_js_practice','qa_semana1_full','qa_journey')
+BROWSER=('qa_experience','qa_pages','qa_evidence','qa_competencias','qa_js_practice','qa_semana1_full','qa_journey','qa_bilingual','qa_first_steps')
 STATE=('qa_005_08_state','qa_005_08')
 NODE_UI='node_campus_ui'
 STATIC='node_static'
@@ -46,6 +46,8 @@ def select(repo,base,head,files):
     jobs=set();reasons=[];unknown=[]
     for f in files:
         if f.startswith(('docs/','legal/')) and f.endswith('.md') or f in ('README.md',):continue
+        if f.startswith('js/data/i18n') or f in ('js/data/review-en.js','js/modules/catalog-en.js','js/modules/language.js','css/start.css'):
+            jobs.update(('qa_bilingual','qa_first_steps',STATIC));continue
         if f in ('css/journey.css','assets/qa-career.webp','js/modules/theme.js') or f.startswith('legal/') and f.endswith('.html'):
             jobs.update(('qa_journey',STATIC));continue
         if f.startswith(('css/','assets/')) or f=='index.html':

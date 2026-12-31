@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Aprende QA e inteligencia artificial en español con clases, ejercicios de JavaScript, laboratorios y controles de autoevaluación.">
+  <meta name="description" content="Aprende QA e inteligencia artificial con clases en español e inglés, ejercicios de JavaScript, laboratorios y controles de autoevaluación.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <title>Base AI Study · QA e inteligencia artificial</title>
   <link rel="stylesheet" href="css/utilities.css">
@@ -17,6 +17,7 @@
   <script src="js/modules/theme.js?v=it020"></script>
   <link rel="stylesheet" href="css/journey.css?v=it020">
   <style>[data-tutor-ui][hidden]{display:none!important}</style>
+<link rel="stylesheet" href="css/start.css?v=it021">
 </head>
 <body class="portal-shell bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
 
@@ -33,6 +34,7 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 portal-controls">
+        <button id="language-toggle" class="language-toggle" type="button" aria-label="Cambiar idioma a inglés" aria-pressed="false" translate="no"><span data-lang-choice="es">ES</span><span class="lang-divider" aria-hidden="true">/</span><span data-lang-choice="en">EN</span></button>
         <button type="button" class="theme-control" data-theme-toggle aria-pressed="true" aria-label="Modo oscuro activo; cambiar a claro"><span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>Oscuro</span></button>
         <button onclick="BaseIA.App.toggleTimer()" id="header-timer-btn" title="Cronómetro de estudio" class="hidden sm:flex items-center gap-1.5 font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-md border border-slate-200 transition">
           <span id="timer-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -61,6 +63,7 @@
       <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Proyectos</button>
     </div>
   </header>
+<p id="language-status" role="status" translate="no" hidden></p>
   <nav class="portal-rail" aria-label="Principal">
           <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">⌂</span><span>Campus</span></button>
           <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">▤</span><span>Biblioteca IA</span></button>
@@ -255,10 +258,7 @@
     <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
       <span>© Base AI Study · QA e inteligencia artificial</span>
       <div class="flex flex-wrap justify-center items-center gap-4">
-        <a href="legal/aviso-legal.html" class="hover:text-slate-900 transition">Aviso Legal</a>
-        <a href="legal/privacidad.html" class="hover:text-slate-900 transition">Privacidad</a>
-        <a href="legal/cookies.html" class="hover:text-slate-900 transition">Cookies</a>
-        <a href="legal/terminos.html" class="hover:text-slate-900 transition">Términos de Uso y Venta</a>
+        <span>El progreso se guarda en este navegador.</span>
         <button id="cookie-settings" onclick="document.getElementById('cookie-banner').classList.remove('hidden')" class="font-mono text-blue-600 hover:underline">
           Configurar Cookies
         </button>
@@ -267,6 +267,25 @@
   </footer>
 
   <!-- Carga modular de scripts -->
+<script defer src="js/data/i18n-en.js?v=it021"></script>
+<script defer src="js/data/i18n/en-00.js?v=it021"></script>
+<script defer src="js/data/i18n/en-01.js?v=it021"></script>
+<script defer src="js/data/i18n/en-02.js?v=it021"></script>
+<script defer src="js/data/i18n/en-03.js?v=it021"></script>
+<script defer src="js/data/i18n/en-04.js?v=it021"></script>
+<script defer src="js/data/i18n/en-05.js?v=it021"></script>
+<script defer src="js/data/i18n/en-06.js?v=it021"></script>
+<script defer src="js/data/i18n/en-07.js?v=it021"></script>
+<script defer src="js/data/i18n/en-08.js?v=it021"></script>
+<script defer src="js/data/i18n/en-09.js?v=it021"></script>
+<script defer src="js/data/i18n/en-10.js?v=it021"></script>
+<script defer src="js/data/i18n/en-11.js?v=it021"></script>
+<script defer src="js/data/i18n/en-12.js?v=it021"></script>
+<script defer src="js/data/i18n/en-13.js?v=it021"></script>
+<script defer src="js/data/i18n/en-14.js?v=it021"></script>
+<script defer src="js/data/review-en.js?v=it021"></script>
+<script defer src="js/modules/catalog-en.js?v=it021"></script>
+<script defer src="js/modules/language.js?v=it021"></script>
   <script defer src="js/data/curriculum.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/modules/academia.js?v=pages-005"></script>
@@ -277,16 +296,16 @@
   <script defer src="js/modules/criterio.js?v=1"></script>
   <script defer src="js/modules/limites.js?v=1"></script>
   <script defer src="js/data/competencias.js?v=it014"></script>
-  <script defer src="js/modules/evidence.js?v=it014"></script>
-  <script defer src="js/modules/semana1-retos.js?v=it015"></script>
+  <script defer src="js/modules/evidence.js?v=it021"></script>
+  <script defer src="js/modules/semana1-retos.js?v=it021"></script>
   <script defer src="js/data/campus.js"></script>
   <script defer src="js/data/campus-enero.js"></script>
   <script defer src="js/data/campus-guias.js?v=cba0b99"></script>
   <script defer src="js/data/lecturas.js?v=it011"></script>
-  <script defer src="js/data/practicas.js?v=it014"></script>
-  <script defer src="js/modules/taller.js?v=it005qa5"></script>
-  <script defer src="js/modules/campus-state.js?v=it014"></script>
-  <script defer src="js/modules/campus.js?v=it020"></script>
+  <script defer src="js/data/practicas.js?v=it021"></script>
+  <script defer src="js/modules/taller.js?v=it021"></script>
+  <script defer src="js/modules/campus-state.js?v=it021"></script>
+  <script defer src="js/modules/campus.js?v=it021"></script>
   <script defer src="js/app.js?v=pages-005"></script>
 </body>
 </html>

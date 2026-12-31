@@ -145,8 +145,9 @@ def run(b, width, theme):
     ctx.close()
     print(f'{width} {theme} Semana 1 + evidencia + legado OK', flush=True)
 
-with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'), args=['--no-sandbox', '--disable-gpu'])
-    for w, t in [(360, 'light'), (1366, 'dark'), (360, 'dark'), (1366, 'light')]:
-        run(b, w, t)
-    b.close()
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'), args=['--no-sandbox', '--disable-gpu'])
+        for w, t in [(360, 'light'), (1366, 'dark'), (360, 'dark'), (1366, 'light')]:
+            run(b, w, t)
+        b.close()
