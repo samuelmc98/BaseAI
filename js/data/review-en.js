@@ -565,7 +565,7 @@ BaseIA.ReviewEN=(()=>{
  ],
  [
   "Regla activo && puntos >= 40. ¿Qué caso distingue cambiar && por ||?",
-  "The rule is activo && puntos >= 40. Which case exposes a switch from && to OR?"
+  "The rule is activo && puntos >= 40. Which case exposes a switch from && to ||?"
  ],
  [
   "Activo=false, puntos=41",
@@ -585,7 +585,7 @@ BaseIA.ReviewEN=(()=>{
  ],
  [
   "2. Regla activo && puntos >= 40. ¿Qué caso distingue cambiar && por ||?",
-  "2. The rule is activo && puntos >= 40. Which case exposes a switch from && to OR?"
+  "2. The rule is activo && puntos >= 40. Which case exposes a switch from && to ||?"
  ],
  [
   "Correcto. Solo OR admitiría al usuario inactivo con puntuación suficiente.",
@@ -930,7 +930,7 @@ BaseIA.ReviewedTemplates=new Map([
  ],
  [
   "Reglas activas (⟦0⟧): ⟦1⟧ plazas, cancelar hasta ⟦2⟧ h antes incluidas, impago > ⟦3⟧ días vencidos, 1 plaza/socio, máx. ⟦4⟧ en espera.",
-  "Active rules (⟦0⟧): ⟦1⟧ places, cancellation at least ⟦2⟧ hours in advance (inclusive), unpaid if more than ⟦3⟧ days overdue, one place per member, waiting list limit ⟦4⟧."
+  "Active rules (⟦0⟧): ⟦1⟧ places, cancellation at least ⟦2⟧ hours in advance (inclusive), unpaid if > ⟦3⟧ days overdue, one place per member, waiting list limit ⟦4⟧."
  ],
  [
   "Ambigüedad: ⟦0⟧ · Casos válidos: ⟦1⟧/12 (esperados exactos: ⟦2⟧) · 2 fallos reproducidos: ⟦3⟧ · Decisión con evidencia: ⟦4⟧.",

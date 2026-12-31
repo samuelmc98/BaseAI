@@ -195,7 +195,7 @@ window.BaseIA=window.BaseIA||{};BaseIA.PretranslatedEN=BaseIA.PretranslatedEN||[
 ["x = x_inicial", "x = x_initial"],
 ["x === 59", "x ===59"],
 ["x > 60", "x > 60"],
-["x >= 60", "x > 60"],
+["x >= 60", "x >= 60"],
 ["y [false,false] devuelve", "and [false, false] returns"],
 ["y contraseña", "and password"],
 ["y vuelto a desplegar en Netlify.", "and re-deployment to Netlify."],

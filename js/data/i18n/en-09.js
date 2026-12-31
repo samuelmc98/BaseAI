@@ -350,7 +350,7 @@ window.BaseIA=window.BaseIA||{};BaseIA.PretranslatedEN=BaseIA.PretranslatedEN||[
 ["Se evalúan las decisiones objetivas; el entregable y el texto abierto requieren revisión humana.", "Objective decisions are evaluated; deliverable and open text require human revision."],
 ["Se exige un entero positivo", "Positive integer required"],
 ["Se garantiza generalización", "Generalization guaranteed"],
-["Se ha apartado evidencia antigua incompatible. El original se conserva en tu expediente y en la exportación.", "The original is kept in your file and in the export."],
+["Se ha apartado evidencia antigua incompatible. El original se conserva en tu expediente y en la exportación.", "Incompatible earlier evidence has been set aside. The original remains in your record and the exported file."],
 ["Se ha perdido una capacidad que ya funcionaba.", "A capacity that was already functioning has been lost."],
 ["Se ha simulado un fallo interno.", "An internal failure has been simulated."],
 ["Se hizo click", "Clicked"],
