@@ -192,6 +192,7 @@ with sync_playwright() as pw:
    op('git diff')
    assert 'QA-02' in L('[data-log]').inner_text()
   else:
+   assert L('[name=route] option').all_text_contents()==['GET /viajes','GET /viajes/7','GET /viajes/99','POST /reservas']
    op('Ver viaje')
    assert 'GET /viajes/7' in L('[data-log]').inner_text()
    L('[name=route]').select_option('POST /reservas')
@@ -218,6 +219,10 @@ with sync_playwright() as pw:
     if lang=='es':L('#language-toggle').click()
     with p.expect_download() as download:act('dossier')
     report=download.value.path().read_text()
+    if lang=='en':
+     assert 'GET /bicis/7' in report and 'GET /bikes/7' not in report
+     assert 'Sample reasoning for manual review' in report
+     assert 'Registra tus expectativas' not in report and 'Estado después de la petición' not in report
     assert ('Day 6' if lang=='en' else 'Día 6') in report
     assert all(('QA evidence '+str(k)) in report for k in range(12,18))
    L('#language-toggle').click()

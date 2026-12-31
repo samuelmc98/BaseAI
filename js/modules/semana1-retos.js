@@ -900,6 +900,17 @@ BaseIA.Semana1Retos = (() => {
       const det = mk('details', '', box, 'fold');
       mk('summary', 'Contrastar solución y criterios', det);
       g.feedback.forEach(line => mk('p', line, det));
+      if(id===4){
+        const check=mk('fieldset','',box,'s1-card');
+        mk('legend','Registro nuevo · Un agente pulsa «Archivar» y ve «Hecho». Afirma que el archivo seguirá disponible mañana. ¿Qué acredita el registro?',check);
+        const result=mk('p','',check);result.setAttribute('role','status');
+        ['La confirmación visible','La conservación hasta mañana','El borrado del archivo'].forEach((label,i)=>{
+          btn(label,()=>{
+            result.textContent=i===0?'Correcto. Guarda el identificador y consulta el archivo mañana para comprobar la duración.':'Falta una lectura posterior. El mensaje solo acredita la confirmación visible.';
+          },check,'secondary');
+        });
+        check.append(result);
+      }
       const acts = mk('div', '', box, 's1-actions');
       btn('Descargar mi evidencia y entregables',()=>{const url=URL.createObjectURL(new Blob([dossier(id,JSON.stringify(s))],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=`semana1-dia${id+1}-evidencia.txt`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},acts);
       if (onCopyNote) {

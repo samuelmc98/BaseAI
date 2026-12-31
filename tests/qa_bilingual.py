@@ -20,7 +20,7 @@ def inspect(p,label):
  p.wait_for_timeout(15)
  assert p.evaluate("document.documentElement.lang")=='en',label
  m=p.evaluate("BaseIA.Language.missing()")
- if m:miss[label]=m
+ if m:miss[label]=m;print('Missing',label,m,flush=True)
  pages+=1
  return len(m)
 with sync_playwright() as pw:
@@ -46,6 +46,10 @@ with sync_playwright() as pw:
  assert p.locator('.week-sheet [data-action^="session:"]').evaluate_all("els=>els.map(e=>e.dataset.action)")==['session:'+str(i) for i in range(18)]
  assert not p.locator('.syllabus :disabled,.future-topics button,.future-topics a').count()
  assert '🔒' not in p.locator('.syllabus').inner_text()
+ p.locator('[data-http]').evaluate('e=>e.open=true')
+ for answer in ['changed','same','changed','same','same','changed']:
+  act('audit:'+answer);inspect(p,'HTTP '+answer)
+ assert '6 correct' in p.locator('[data-audit]').inner_text()
  act('session:17')
  assert not p.locator('[data-action="next"]:visible').count()
  act('view:record');inspect(p,'record')

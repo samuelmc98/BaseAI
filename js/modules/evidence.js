@@ -382,7 +382,14 @@ BaseIA.Evidence = (() => {
         node('p',status(id,JSON.stringify(s))+'. '+(id===2?'Objetivo 56/70 y criterios críticos. La nota mide decisiones; la redacción queda pendiente de revisión.':id===3?'El resultado verifica presupuesto, confirmaciones, predicciones, veredictos y bloqueo de C. El texto libre figura como «redacción pendiente de revisión».':id===6?'La prueba verifica tres entradas, el tipo y el razonamiento en este ejercicio; no certifica dominio completo de JavaScript.':additional.includes(id)?'Se evalúan las decisiones objetivas; el entregable y el texto abierto requieren revisión humana.':'El resultado se limita al caso simulado.'));
         if(!g.critical)node('p','Faltan criterios obligatorios. Revisa las evidencias antes de repetir.');
         const details=node('details');details.className='fold';node('summary','Contrastar respuestas y solución',details);g.feedback.forEach(t=>node('p',t,details));
-        const review=node('details');review.className='fold';node('summary','Ver mis decisiones y entrega',review);list.forEach((q,k)=>{node('h4',q.title,review);q.fields.forEach((f,j)=>node('p',f.label+': '+(f.options?f.options[+a.answers[k][j]]:a.answers[k][j]),review));});
+        const review=node('details');review.className='fold';node('summary','Ver mis decisiones y entrega',review);list.forEach((q,k)=>{node('h4',q.title,review);q.fields.forEach((f,j)=>{
+          const value=f.options?f.options[+a.answers[k][j]]:a.answers[k][j];
+          if(id<12||id>17){node('p',f.label+': '+value,review);return;}
+          const row=node('p','',review);
+          node('strong',f.label,row);row.append(': ');
+          const answer=node('span',value,row);
+          if(!f.options)answer.setAttribute('data-user-text','');
+        });});
         if(id===2){const t=ticket(id,a);node('p','Redacción pendiente de revisión independiente. Comparte únicamente tu texto con otra persona. Pídele que use el reproductor sin ver el ejercicio ni esta solución. La revisión de 5 criterios no se verifica automáticamente.');action('Descargar mi ticket sin solución',()=>{const url=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='ticket-reservas.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});const link=node('a','Abrir reproductor para el revisor');link.href='labs/reservas-review.html';link.target='_blank';link.rel='noopener noreferrer';}
         if(restart(id,s))action(id===6?'Practicar con dos entradas nuevas':id===3?'Repetir con otra variante de C':'Repetir práctica',()=>commit(restart(id,s)));
         return;

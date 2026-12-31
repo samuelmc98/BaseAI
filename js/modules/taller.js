@@ -275,7 +275,24 @@ window.BaseIA.Taller = (() => {
    if(w===0)return qaBind(root,form,d,onSaved,draft,onDraft);
    const log=root.querySelector('[data-log]'),box=form.closest('section'),history=[];
    let current=0,left=2,committed="",staged=null,run=0;
-   const add=line=>{if(history.length>=80)history.shift();history.push(line);log.textContent=history.slice(-6).join('\n');};
+   // Keep API payloads and learner text separate from translatable labels.
+   const literal=text=>({text:String(text)});
+   const webText=parts=>parts.map(part=>typeof part==='string'?(BaseIA.Language?.localize(part)??part):part.text).join('');
+   const add=line=>{
+    if(history.length>=80)history.shift();
+    if(w!==2){history.push(line);log.textContent=history.slice(-6).join('\n');return;}
+    history.push(Array.isArray(line)?line:[line]);
+    log.replaceChildren();
+    history.slice(-6).forEach((parts,i)=>{
+     if(i)log.append('\n');
+     for(const part of parts){
+      const span=document.createElement('span');
+      if(typeof part==='string')span.textContent=part;
+      else{span.setAttribute('data-user-text','');span.textContent=part.text;}
+      log.append(span);
+     }
+    });
+   };
    const reset=()=>{current=0;left=2;if(history.length)add('— Nueva prueba —');else log.textContent='Prueba reiniciada.';if(w===6)form.querySelector('[data-order]').textContent=states[0];};
    form.onsubmit=e=>e.preventDefault();
    if(w===6)form.elements.version.onchange=reset;
@@ -286,7 +303,7 @@ window.BaseIA.Taller = (() => {
     if(op==='Copiar evidencia al cuaderno'){
       const note=root.querySelector('[data-notes]');
       if(!history.length){log.textContent='Ejecuta una prueba antes de copiar.';return;}
-      const output=history.join('\n');
+      const output=(w===2?history.map(webText):history).join('\n');
       const text=(note.value+'\n'+(w===1&&BaseIA.Language?.language==='en'?output.split('\n').map(BaseIA.ReviewEN.log).join('\n'):output)).trim();
       if(text.length>20000){log.textContent='No hay espacio. Conserva tus apuntes y resume los resultados.';return;}
       note.value=text;note.oninput();history.length=0;log.textContent='Evidencia añadida. Explica qué demuestra en el cuaderno.';return;
@@ -295,7 +312,10 @@ window.BaseIA.Taller = (() => {
     if(op==='Ejecutar serie'){
       task.rows.forEach(([label,result],i)=>{
         const predicted=form.elements['case'+i].value.trim();
-        form.querySelector('[data-result="'+i+'"]').textContent=result;
+        const output=form.querySelector('[data-result="'+i+'"]');
+        if(w===2)output.setAttribute('data-no-translate','');
+        output.textContent=result;
+        if(w===2)return add([literal(label+' · '),'Predicción',literal(': '),predicted?literal(predicted):'sin predicción',literal(' · '+result)]);
         add(label+' · Previsto: '+(predicted||'sin predicción')+' · '+result);
       });
       return;
@@ -304,6 +324,7 @@ window.BaseIA.Taller = (() => {
       const lines=task.labels.map((q,i)=>[q,form.elements['entry'+i].value.trim()]);
       if(w===7&&d===1)task.rows.forEach(([label],i)=>lines.push([label,form.elements['case'+i].value.trim()]));
       if(lines.some(([,v])=>!v)){log.textContent='Completa los campos de la actividad. Si falta evidencia, indica qué queda pendiente.';return;}
+      if(w===2)return add([...lines.flatMap(([k,v])=>[k,literal(' · '+v+'\n')]),'Borrador para autoevaluar. Copia la evidencia al cuaderno para conservarlo.']);
       add(lines.map(([k,v])=>k+' · '+v).join('\n')+'\nBorrador para autoevaluar. Copia la evidencia al cuaderno para conservarlo.');return;
     }
     if(op==='Comprobar actividad'){
@@ -335,16 +356,16 @@ window.BaseIA.Taller = (() => {
       frame.contentWindow.postMessage({type:'validate',id,source:v.source,cases:values.map((value,i)=>({value,expected:expected[i]}))},'*');return;
     }
     if(w===2&&d===5){
-      if(op==='git diff')return add((staged??committed)===v.readme?'Sin cambios pendientes':'+ '+v.readme);
+      if(op==='git diff')return add((staged??committed)===v.readme?'Sin cambios pendientes':[literal('+ '+v.readme)]);
       if(op==='git add README.md'&&!v.readme.trim())return add('Escribe primero el README.');
       if(op==='git add README.md'){staged=v.readme;return add('README preparado.');}
       if(staged===null||staged===committed)return add('Prepara los cambios con git add antes de registrar una versión.');
-      committed=staged;staged=null;return add('Commit simulado · README.md\n'+committed);
+      committed=staged;staged=null;return add(['Commit simulado · README.md',literal('\n'+committed)]);
     }
     if(w===2){
       const route=op==='Ver viaje'?'GET /viajes/7':v.route;
       const [status,data,n]=api(route,v.body,left);left=n;
-      return add(route+(route.startsWith('POST')?' '+v.body:'')+' → '+status+' '+JSON.stringify(data));
+      return add([literal(route+(route.startsWith('POST')?' '+v.body:'')+' → '+status+' '+JSON.stringify(data))]);
     }
     if(w===3){
       for(const [j,key] of ['A','B'].entries()){
