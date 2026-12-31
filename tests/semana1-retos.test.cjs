@@ -146,6 +146,8 @@ test('Day 5 (Agente IA): BVA warm-up, invented claim gate, and live bug reproduc
     });
     assert.equal(R.gradeAttempt(4, s.current).pass, true, v);
     const missInv = structuredClone(s.current); missInv.claims[4] = 1;
+    assert.equal(R.gradeAttempt(4, missInv).pass, true);
+    missInv.claims[4] = 0;
     assert.equal(R.gradeAttempt(4, missInv).pass, false);
   }
 });

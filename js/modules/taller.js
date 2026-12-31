@@ -263,10 +263,10 @@ window.BaseIA.Taller = (() => {
   const risk=task?.risks?.map((q,i)=>input('risk'+i,q,'').replace(' required','')).join('')||'';
   const steps=task?.steps?.map((op,i)=>'<label><input type="checkbox" name="step'+i+'"> '+op+'</label>').join('')||'';
   const doc=task?'<div class="daily">'+batch+questions+risk+steps+(task.labels||[]).map(field).join('')+act(questions||risk||steps?'Comprobar actividad':'Preparar entrega')+'</div>':'';
-  const free=[0,12,13,14,16,28,33,36].includes(w*6+d);
+  const free=[0,12,13,14,15,16,28,33,36].includes(w*6+d);
   const lab=task&&!free?'<details class="extra"><summary>Probar otros datos en el simulador</summary>'+body+'</details>':body;
   const intro=w===3&&d===0?'<p>'+h(facts[0][0])+'</p>':w===6&&d===4?'<p>Marca las acciones imprescindibles para reproducir el fallo en A desde Nuevo. Se ejecutarán en el orden mostrado.</p>':'';
-  const ref=w===4&&d===0?'<details><summary>Consultar la política tras formular tus preguntas</summary>'+h(rules[w])+'</details>':'<p>'+h(rules[w])+'</p>';
+  const ref=w===2&&d===5?'<p>Simulador Git local. Compara el archivo con la versión preparada, registra los cambios y comprueba qué quedó fuera.</p>':w===4&&d===0?'<details><summary>Consultar la política tras formular tus preguntas</summary>'+h(rules[w])+'</details>':'<p>'+h(rules[w])+'</p>';
   return '<section class="workshop"><small>'+h(projects[w][0])+' · DÍA '+(d+1)+'</small><h3>'+h(title)+'</h3>'+intro+ref+'<form data-lab>'+(free?lab+doc:doc+lab)+'</form><pre role="status" data-log>Los resultados aparecerán aquí.</pre>'+act('Copiar evidencia al cuaderno')+'</section>';
  }
  function bind(root,w,d,onSaved,draft,onDraft){
@@ -274,7 +274,7 @@ window.BaseIA.Taller = (() => {
    if(!form)return;
    if(w===0)return qaBind(root,form,d,onSaved,draft,onDraft);
    const log=root.querySelector('[data-log]'),box=form.closest('section'),history=[];
-   let current=0,left=2,staged=null,run=0;
+   let current=0,left=2,committed="",staged=null,run=0;
    const add=line=>{if(history.length>=80)history.shift();history.push(line);log.textContent=history.slice(-6).join('\n');};
    const reset=()=>{current=0;left=2;if(history.length)add('— Nueva prueba —');else log.textContent='Prueba reiniciada.';if(w===6)form.querySelector('[data-order]').textContent=states[0];};
    form.onsubmit=e=>e.preventDefault();
@@ -335,11 +335,11 @@ window.BaseIA.Taller = (() => {
       frame.contentWindow.postMessage({type:'validate',id,source:v.source,cases:values.map((value,i)=>({value,expected:expected[i]}))},'*');return;
     }
     if(w===2&&d===5){
-      if(op==='git diff')return add(staged===v.readme?'Sin cambios pendientes':'+ '+v.readme);
-      if(!v.readme.trim())return add('Escribe primero el README.');
+      if(op==='git diff')return add((staged??committed)===v.readme?'Sin cambios pendientes':'+ '+v.readme);
+      if(op==='git add README.md'&&!v.readme.trim())return add('Escribe primero el README.');
       if(op==='git add README.md'){staged=v.readme;return add('README preparado.');}
-      if(staged!==v.readme)return add('Prepara la versión actual con git add.');
-      staged=null;return add('Commit simulado · README.md\n'+v.readme);
+      if(staged===null||staged===committed)return add('Prepara los cambios con git add antes de registrar una versión.');
+      committed=staged;staged=null;return add('Commit simulado · README.md\n'+committed);
     }
     if(w===2){
       const route=op==='Ver viaje'?'GET /viajes/7':v.route;

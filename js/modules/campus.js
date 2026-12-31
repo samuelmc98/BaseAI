@@ -101,7 +101,7 @@ window.BaseIA.Campus = (() => {
   }
   // Availability depends on published material, never on a student's grades.
   // Only release whole weeks after reviewing all six lessons in both languages.
-  const releasedWeeks=new Set([0,1]);
+  const releasedWeeks=new Set([0,1,2]);
   const available=weeks.map((_,w)=>{
     if(!releasedWeeks.has(w))return false;
     const lessons=detailed(w)?.lessons;
@@ -171,10 +171,11 @@ window.BaseIA.Campus = (() => {
   const projects=BaseIA.Practicas.projects;
   const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
   function startPath(){
-    const total=Array.from({length:12},(_,i)=>Number(!!record.done[i])).reduce((a,b)=>a+b,0);
-    return `<section class="start-path"><div><strong>Tu itinerario</strong><small>${total} / 12</small></div>
+    const total=Array.from({length:published.length*6},(_,i)=>Number(!!record.done[i])).reduce((a,b)=>a+b,0);
+    return `<section class="start-path"><div><strong>Tu itinerario</strong><small>${total} / ${published.length*6}</small></div>
       ${button('01 · Investiga fallos y decide si publicar','start:0','secondary')}
-      ${button('02 · Programa y prueba seis funciones','start:1','secondary')}</section>`;
+      ${button('02 · Programa y prueba seis funciones','start:1','secondary')}
+      ${button('03 · Investiga una aplicación web','start:2','secondary')}</section>`;
   }
   const transfer=[
   "Una norma permite cancelar «con antelación». ¿Puedes denunciar un fallo si se rechaza una cancelación a las 18:00?",
@@ -278,13 +279,13 @@ window.BaseIA.Campus = (() => {
 
       <div class="hero journey-hero">
         <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
-        <h1>${next.allDone?'Has completado las 12 clases':first?'QA y JavaScript desde cero':h(topic?.title || weeks[next.week].row[0])}</h1>
-        <p>${next.allDone?'Revisa tus decisiones y descarga tus dos dosieres desde la última clase de cada semana.':first?'Investiga fallos en aplicaciones simuladas y escribe seis funciones que podrás probar aquí mismo.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
+        <h1>${next.allDone?'Has completado las 18 clases':first?'QA y JavaScript desde cero':h(topic?.title || weeks[next.week].row[0])}</h1>
+        <p>${next.allDone?'Revisa tus decisiones y descarga un dosier desde la última clase de cada semana.':first?'Investiga fallos en aplicaciones simuladas y escribe seis funciones que podrás probar aquí mismo.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
           ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
           ${button('Ver programa','view:plan','secondary')}
         </div>
-        <p class="up-next">${first?'12 clases · 2 semanas · 24 horas de estudio':stats.percent+' % del itinerario completado'}</p>
+        <p class="up-next">${first?'18 clases · 3 semanas · 36 horas de estudio':stats.percent+' % del itinerario completado'}</p>
         </div>
         <div class="journey-status" aria-label="Tu progreso">
           <div class="journey-stat"><span>Nivel</span><strong>${stats.level}</strong></div>
@@ -537,10 +538,11 @@ window.BaseIA.Campus = (() => {
   function planView(){
     const aims=[
       'Investiga reservas, tarifas y pagos. Entrega dos informes de incidencias y defiende tu decisión de lanzamiento.',
-      'Predice qué hará el código, corrige seis funciones y comprueba los resultados con 30 entradas.'
+      'Predice qué hará el código, corrige seis funciones y comprueba los resultados con 30 entradas.',
+      'Comprueba una reserva desde el navegador hasta el servidor y documenta 15 casos de prueba.'
     ];
     return `<section class="syllabus">
-      <header><small>12 clases · 2 semanas · 24 horas de estudio</small>
+      <header><small>18 clases · 3 semanas · 36 horas de estudio</small>
         <h1>Programa de estudios</h1>
         <p>En cada clase encontrarás un ejemplo resuelto, un caso para practicar y una revisión de tus decisiones.</p>
       </header>
@@ -553,9 +555,10 @@ window.BaseIA.Campus = (() => {
           ${button(count===6?'Repasar semana':count?'Continuar semana':'Empezar semana','week:'+w,'primary')}
         </details>`;
       }).join('')}</div>
+      <details class="fold" data-http><summary>Práctica adicional · Integridad tras un rechazo</summary>${audit()}</details>
       <aside class="future-topics"><h2>Próximos contenidos</h2>
       <p>Estamos preparando los siguientes bloques. Los publicaremos cuando sus prácticas y evaluaciones estén revisadas en ambos idiomas.</p>
-      <ul><li>Web, API y SQL</li><li>Automatización con Playwright</li><li>Python y evaluación de IA</li></ul></aside>
+      <ul><li>API y SQL</li><li>Automatización con Playwright</li><li>Python y evaluación de IA</li></ul></aside>
     </section>`;
   }
   function recordView(){
@@ -588,6 +591,7 @@ window.BaseIA.Campus = (() => {
       const fold=root.querySelector('[data-http]');
       if(fold)fold.open=true;
       const panel=root.querySelector('[data-audit]');
+      if(!panel)return;
       if(arg!=='open'){
         const a=answers();
         if(panel.dataset.progress!==a.map(Number).join('')){

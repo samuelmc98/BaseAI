@@ -42,3 +42,12 @@ body.portal-shell .portal-mobile-nav .nav-active{color:var(--bai-brand)!importan
 #view-inicio .future-topics li::marker{color:#8b5cf6}
 @media(max-width:760px){.week-pair{grid-template-columns:1fr}}
 body.portal-shell>header.sticky>div:only-child{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0}
+
+@media(min-width:1050px){
+ body.portal-shell .start-path,.week-pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:761px) and (max-width:1049px){.week-sheet:last-child{grid-column:1/-1}}
+booking-check{display:block;min-width:0;overflow-wrap:anywhere}
+booking-check input{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:.5rem;max-width:100%}
+booking-check button.secondary{margin:.5rem 0;white-space:normal;max-width:100%}
+booking-check [role=status]:empty{display:none}

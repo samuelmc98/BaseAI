@@ -628,11 +628,11 @@ BaseIA.Competencias = (() => {
       ['Contador inicia 0 y suma solo en true. Para [false,true,true,false], ¿resultado?', '2', '4', '1', 'Hay dos valores true.'],
       ['Función devuelve 0 para total=0, pero contrato exige null. ¿Qué revela el caso?', 'Defecto lógico, aunque el código ejecute sin excepción', 'Error de sintaxis', 'Fallo de red', 'Se incumple el retorno exigido por contrato.']
     ],[
-      ['El navegador muestra cupo 1, pero otra consulta devuelve 2. ¿Qué está demostrado?', 'El estado mostrado y consultado difieren', 'La base de datos se rompió', 'El usuario mintió', 'El diagnóstico interno requiere más evidencia.'],
-      ['Dos regiones tienen botón Enviar; ¿cómo resolver el localizador?', 'Acotar por región y nombre accesible', 'Elegir el segundo por posición', 'Seleccionar color azul', 'La intención y el ámbito minimizan fragilidad.'],
-      ['POST inválido tiene 400 correcto, pero consume inventario. ¿Veredicto?', 'Falla el contrato completo', 'Pasa todo', 'Pendiente porque HTTP 400', 'Los efectos de rechazo también se verifican.'],
-      ['Contrato exige entero positivo. ¿Qué distingue {"n":2} de {"n":"2"}?', 'Tipo numérico frente a cadena', 'Ambos inválidos siempre', 'El segundo es JSON sintácticamente inválido', 'Ambos pueden parsearse; solo uno cumple el tipo.'],
-      ['Se editó y preparó README, pero no se hizo commit. ¿Qué estado tiene?', 'Un cambio preparado, no un nuevo SHA', 'Publicado', 'Commit registrado automáticamente', 'git add y commit son operaciones distintas.']
+      [  "Una biblioteca presta un ejemplar. La interfaz muestra 4 disponibles y una consulta nueva devuelve 5. ¿Qué debe incluir el informe?",  "Ambos valores, la hora, el identificador y una repetición sin caché",  "Solo el 5 porque la respuesta del servidor siempre es definitiva",  "Un fallo de escritura confirmado porque la pantalla cambió primero",  "La discrepancia es observable. Antes de atribuir una causa, comprueba que ambas lecturas se refieren al mismo ejemplar y momento."],
+      [  "Dos sucursales tienen un botón Solicitar. El orden cambia al buscar. ¿Qué prueba identifica la solicitud correcta?",  "Acotar por sucursal, activar el botón por nombre y verificar la sucursal del recibo",  "Elegir la primera coincidencia y comprobar que aparece un recibo",  "Buscar el texto Solicitar en toda la página y comprobar que queda un ejemplar menos",  "Un recibo de otra sucursal también puede parecer válido. La aserción debe incluir la identidad de la sucursal elegida."],
+      [  "El servicio exige un entero positivo y rechaza tipos incorrectos con 400 sin modificar las existencias. Envías {\"copies\":\"1\"}. Recibes 400 y el stock pasa de 3 a 2. ¿Cómo lo registras?",  "El rechazo cumple, pero falla la conservación del stock",  "El rechazo es incorrecto porque el JSON tiene sintaxis válida",  "El caso pasa porque el estado HTTP coincide con lo previsto",  "Las comillas indican texto. Comprueba por separado la respuesta y el efecto sobre los datos en un entorno aislado."],
+      [  "Un agente informa de una sola reserva tras observar 201 y un identificador. El contrato exige que no haya duplicados. ¿Qué prueba falta?",  "Comparar las reservas del usuario antes y después y contar las nuevas para ese libro",  "Consultar dos veces el identificador devuelto y comparar sus campos",  "Repetir la solicitud y comprobar si devuelve otro identificador",  "Leer un identificador no descarta otro distinto. Repetir la escritura alteraría el estado que intentas medir."],
+      [  "Registras el caso A con git add informe.md. Después añades B al archivo y ejecutas git commit sin opciones. ¿Cómo comprueba otra persona qué se registró?",  "Leer informe.md en ese commit y comprobar que contiene A y que B quedó fuera",  "Abrir el archivo de trabajo actual y dar por registrados A y B",  "Consultar el último cambio remoto porque git commit lo sincroniza",  "git add prepara una instantánea. El commit local conserva la versión preparada. git diff permite detectar el cambio pendiente."]
     ],[
       ['Fuente: «máximo 4 reservas». Respuesta: «el uso es gratis». ¿Qué calificación?', 'No respaldada por la fuente', 'Contradice un precio explícito', 'Es correcta porque suena razonable', 'No se indica precio.'],
       ['Un prompt ignora una excepción que cambia el resultado. ¿Qué corriges?', 'Contexto y regla, con abstención si faltan datos', 'Solo estilo', 'Exiges siempre una respuesta afirmativa', 'La excepción debe entrar en el contexto.'],
@@ -709,6 +709,30 @@ BaseIA.Competencias = (() => {
       u.timePlan=id===5?['10 min: recuperación y teoría.','75 min: examen práctico de la taquilla.','25 min: control y corrección.','10 min: dossier y reflexión.']:[`10 min: recuperación.`,`25 min: teoría y ejemplo.`,`${v.minutes} min: reto práctico.`,`${75-v.minutes} min: revisión, justificación y entregable.`,`10 min: contraste y reflexión.`];
     });
     for(let w=0;w<8;w++)(BaseIA.enero[w]||BaseIA.guias[w].detail).quiz=quizFor(w);
+    // IT-023. One portfolio across six sessions, with a reproducible README subset.
+    const webTasks=[
+  "Crea los casos 01–03. Consulta la lista, el detalle del viaje 7 y un viaje inexistente. Predice la forma de cada respuesta y contrasta identificador, ruta y plazas. Guarda una fila por caso con entrada, esperado, observado y conclusión.",
+  "Crea los casos 04–06. Localiza Ver viaje por rol y nombre, comprueba el foco con Tab y activa el botón con Intro. Repite con Espacio. Si no tienes teclado, marca esas comprobaciones como pendientes y describe cómo las harías.",
+  "Crea los casos 07–09. Reinicia antes de cada POST /reservas. Envía 1, 0 y 3 en plazas. Predice el código y comprueba la disponibilidad con GET /viajes/7 tras cada intento.",
+  "Crea los casos 10–12. Desde dos plazas compara {\"plazas\":\"1\"}, {\"plazas\":null} y {\"plazas\":1}. Reinicia entre casos. Distingue sintaxis, tipo y efecto. Añade una predicción para {}.",
+  "Crea los casos 13–15 en una sola sesión. Reserva la última pareja de plazas, solicita una más y vuelve a consultar el viaje. Anota el identificador y comprueba el cupo tras cada operación. Explica qué parte de la persistencia no puedes verificar aquí.",
+  "Reúne los 15 casos en el dosier semanal. En README.md detalla tres casos representativos con versión, estado inicial, pasos, resultados y riesgo. Prepara el archivo, edítalo de nuevo, registra lo preparado y usa git diff. Explica qué falta para reproducir tu prueba."
+];
+    const foundations=[
+  "El navegador es el cliente. Envía una petición y representa la respuesta. GET /viajes devuelve una lista, incluso si hay un solo viaje. GET /viajes/7 devuelve un objeto concreto. Busca el mismo id antes de comparar plazas. Aquí el servidor se simula en memoria y al reiniciar vuelve al estado inicial.",
+  "HTML describe la estructura y CSS controla la presentación. El DOM es el árbol de elementos que usa el navegador. Un botón nativo recibe el rol de botón y normalmente toma su nombre del texto visible. Un localizador identifica el elemento. Una aserción comprueba el resultado de usarlo.",
+  "En HTTP, el método indica la acción y la ruta identifica el recurso. GET consulta y aquí POST intenta crear una reserva. Este contrato distingue creación (201), entrada inválida (400), recurso ausente (404) y conflicto de cupo (409). Un rechazo debe conservar las plazas.",
+  "JSON es texto estructurado. Primero comprueba si se puede interpretar. Después valida los campos y sus tipos. En {\"plazas\":null} la clave existe sin valor numérico. En {} falta la clave. En {\"plazas\":0} el tipo es correcto pero la cantidad no cumple la regla. Un error de consola por sí solo no identifica la respuesta HTTP.",
+  "Una prueba de extremo a extremo sigue una tarea desde la acción inicial hasta un efecto comprobable. Define datos de partida, ejecuta la acción una vez y verifica el resultado con una lectura independiente. Aquí puedes verificar el cupo durante la sesión. Para probar persistencia real necesitarías reabrir el sistema sin borrar los datos.",
+  "El archivo de trabajo contiene tus últimas ediciones. git add copia su contenido al área de preparación. git commit registra esa copia en el historial local. git diff compara tu archivo con lo preparado y git diff --cached compara lo preparado con el último commit. El simulador muestra el contenido modificado de un solo archivo y no publica nada."
+];
+    BaseIA.enero[2].lessons.forEach((unit,d)=>{
+      unit.tasks[0]=webTasks[d];
+      unit.example=rows[d+12].example;
+      unit.theory=[foundations[d],...unit.theory.slice(1)];
+      BaseIA.lecturas[d+12][2]=foundations[d];
+      unit.deliverable=unit.academic.artifact;
+    });
     // Casos de ejecución real adicionales para la semana de JavaScript. Son datos
     // visibles, no pruebas secretas ni certificación; se ejecutan en el sandbox existente.
     const extra=[

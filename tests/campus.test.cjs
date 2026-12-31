@@ -110,7 +110,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   const fakeRoot={classList:{toggle:(name,value)=>themes.push(value)},innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
   const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
-  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace('const releasedWeeks=new Set([0,1]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'),env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace('const releasedWeeks=new Set([0,1,2]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/class="hero journey-hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});

@@ -78,6 +78,17 @@ BaseIA.Language = (() => {
  function collect(item){
   const text=fullText(item.source);
   if(!text)return;
+  if(item.el.matches('[data-log]')&&item.el.parentElement.querySelector('[name="route"],[name="readme"]')){
+   const lines=item.source.split('\n');
+   if(lines.some(x=>/^(GET |POST |Commit simulado|README preparado|\+ )/.test(x))){
+    let user=false;
+    apply(item,lines.map(x=>{
+     if(user)return x;
+     if(x==='Commit simulado · README.md')user=true;
+     return lookup(x) && !/^(GET |POST |\+ )/.test(x)?lookup(x):x;
+    }).join('\n'));return;
+   }
+  }
   if(item.el.matches('[data-log],#code-output')&&item.source.includes('\n')){
    apply(item,item.source.split('\n').map(line=>BaseIA.ReviewEN.log(line)).join('\n'));return;
   }

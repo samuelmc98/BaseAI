@@ -1,4 +1,4 @@
-"""IT-021: audit the first twelve lessons and independent pages.
+"""IT-021: audit the first eighteen lessons and independent pages.
 No grading suites, no worker mocks. Any missing translation is a release blocker.
 """
 from pathlib import Path
@@ -37,26 +37,26 @@ with sync_playwright() as pw:
  p.locator('[data-nav=inicio]:visible').first.press('Enter')
  def act(k):p.locator('[data-action="'+k+'"]:visible').first.press('Enter')
  act('resume')
- for i in range(12):
+ for i in range(18):
   for pane in ['learn','lab','review']:
    act('pane:'+pane);inspect(p,f'S{i//6+1}D{i%6+1}:{pane}')
   if i%6==5:print(f'week {i//6+1} audited',flush=True)
-  if i<11:act('next')
+  if i<17:act('next')
  act('view:plan');inspect(p,'program')
- assert p.locator('.week-sheet [data-action^="session:"]').evaluate_all("els=>els.map(e=>e.dataset.action)")==['session:'+str(i) for i in range(12)]
+ assert p.locator('.week-sheet [data-action^="session:"]').evaluate_all("els=>els.map(e=>e.dataset.action)")==['session:'+str(i) for i in range(18)]
  assert not p.locator('.syllabus :disabled,.future-topics button,.future-topics a').count()
  assert '🔒' not in p.locator('.syllabus').inner_text()
- act('session:11')
+ act('session:17')
  assert not p.locator('[data-action="next"]:visible').count()
  act('view:record');inspect(p,'record')
  p.evaluate("""()=>{const r=BaseIA.CampusState.empty();r.done[41]=true;r.notes[41]='historical';r.retos[41]='repasar';r.grades[7]=100;localStorage.setItem('campus2027:local',JSON.stringify(r))}""")
  p.reload()
  p.locator('[data-nav=record]:visible').first.press('Enter')
  inspect(p,'previous record')
- assert '0 of 12 sessions completed' in p.locator('#view-inicio').inner_text()
+ assert '0 of 18 sessions completed' in p.locator('#view-inicio').inner_text()
  assert not p.locator('[data-action="retry:41"]').count()
  act('view:plan')
- for action in ['week:2','start:3','session:12','retry:41']:
+ for action in ['week:3','start:3','session:18','retry:41']:
   p.evaluate("""key=>{const b=document.createElement('button');b.dataset.action=key;document.querySelector('#view-inicio').append(b);b.click();b.remove()}""",action)
   assert p.locator('.syllabus').is_visible(),action
  assert p.evaluate("JSON.parse(localStorage.getItem('campus2027:local')).notes[41]")=='historical'

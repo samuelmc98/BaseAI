@@ -166,6 +166,65 @@ with sync_playwright() as pw:
   print('S2D',d+1,'OK',flush=True)
  p.reload();audit();assert p.evaluate('document.documentElement.lang')=='en'
  assert p.evaluate("Object.values(JSON.parse(localStorage['campus2027:local']).done).filter(Boolean).length") == 12
- assert L('.start-path small').inner_text()=='12 / 12'
+ assert L('.start-path small').inner_text()=='12 / 18'
+ act('start:2')
+ for d in range(6):
+  idx=d+12
+  case=L('booking-check')
+  assert case.is_visible()
+  case.locator('button').press('Enter')
+  assert 'whole number' in case.inner_text()
+  n=case.evaluate('e=>e.seats')
+  case.locator('input').fill(str([n-2,2,n,400,1,3][d]))
+  case.locator('button').press('Enter')
+  assert 'Correct prediction' in case.inner_text()
+  L('#language-toggle').click()
+  assert 'Predicción correcta' in case.inner_text()
+  L('#language-toggle').click()
+  act('pane:lab')
+  def op(key):L('[data-op="'+key+'"]').press('Enter')
+  if d==5:
+   L('[name=readme]').fill('QA-01')
+   op('git add README.md')
+   L('[name=readme]').fill('QA-01 and QA-02')
+   op('git commit')
+   assert 'QA-01' in L('[data-log]').inner_text() and 'QA-02' not in L('[data-log]').inner_text()
+   op('git diff')
+   assert 'QA-02' in L('[data-log]').inner_text()
+  else:
+   op('Ver viaje')
+   assert 'GET /viajes/7' in L('[data-log]').inner_text()
+   L('[name=route]').select_option('POST /reservas')
+   for value,code in [('0',400),('3',409),('2',201),('1',409)]:
+    L('[name=body]').fill('{"plazas":'+value+'}')
+    op('Enviar petición')
+    assert str(code) in L('[data-log]').inner_text().splitlines()[-1]
+  L('[data-notebook] summary').press('Enter');act('worksheet')
+  notes=L('[data-notes]')
+  notes.fill(notes.input_value().replace('…','QA evidence '+str(idx)))
+  act('pane:review');audit()
+  box=L('[data-evidence]');stages=ev_answers.get(idx) or p.evaluate('id=>BaseIA.Competencias.steps(id).map(q=>q.fields.map(f=>f.expected??"Sample reasoning for manual review"))',idx)
+  for stage in stages:
+   controls=box.locator('form select, form textarea, form input')
+   assert controls.count()==len(stage),(idx,stage)
+   for i,val in enumerate(stage):
+    item=controls.nth(i)
+    if item.evaluate('e=>e.tagName')=='SELECT':item.select_option(str(val))
+    else:item.fill(str(val))
+   box.locator('form button[type=submit]').press('Enter');audit()
+  if d==5:
+   exam(2)
+   for lang in ['en','es']:
+    if lang=='es':L('#language-toggle').click()
+    with p.expect_download() as download:act('dossier')
+    report=download.value.path().read_text()
+    assert ('Day 6' if lang=='en' else 'Día 6') in report
+    assert all(('QA evidence '+str(k)) in report for k in range(12,18))
+   L('#language-toggle').click()
+  act('complete')
+  assert p.evaluate('i=>!!JSON.parse(localStorage["campus2027:local"]).done[i]',idx)
+  print('S3D',d+1,'OK',flush=True)
+ p.reload();audit()
+ assert L('.start-path small').inner_text()=='18 / 18'
  assert not errors,errors
  c.close();b.close()
