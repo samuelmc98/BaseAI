@@ -22,3 +22,12 @@ test('Feedback distinguishes missing evidence and a passed test',()=>{
  assert.equal(translate('x >= 60'),'x >= 60');
  assert.equal(translate('!a'),'!a');
 });
+
+test('The gym, restaurant, box office and code review use the right terminology',()=>{
+ for(const [source,expected] of [
+  ['Pasa','Pass'],['Falla','Fail'],['Bloqueado','Blocked'],['Gravedad','Severity'],
+  ['Comensales','Party size'],['Crear ficha','Create card'],
+  ['Abrir Taquilla de Cine (máx. 12 casos) →','Open the cinema box office (up to 12 cases) →']
+ ])assert.equal(translate(source),expected);
+ for(const code of ['casos[i].ok = true','casos[i].ok === true','casos[i].ok === false'])assert.equal(translate(code),code);
+});

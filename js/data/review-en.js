@@ -834,6 +834,1025 @@ BaseIA.ReviewEN=(()=>{
  map.set('Ejecutando…','Running…');
  map.set('Máximo 10 000 caracteres.','Maximum 10,000 characters.');
  map.set('No se pudo ejecutar en este navegador o se agotó el tiempo.','This browser could not run the code or the time limit was exceeded.');
+ // Reviewed simulator instructions and assessment feedback. Keep code identifiers literal.
+ for(const [key,value] of [
+ [
+  "(nombre ajustado a 30 caracteres)",
+  "(name shortened to 30 characters)"
+ ],
+ [
+  "1. Oráculo (qué resultado exacto debe comprobar)",
+  "1. Test oracle (the exact result to expect)"
+ ],
+ [
+  "1. Señala qué regla del requisito es ambigua porque no fija un límite comprobable:",
+  "1. Identify the ambiguous rule that lacks a testable cutoff."
+ ],
+ [
+  "2 Tickets mínimos",
+  "Two minimal bug reports"
+ ],
+ [
+  "2. Evidencia exigida (qué pasos y comprobaciones posteriores debe registrar)",
+  "2. Required evidence (steps and follow-up checks to record)"
+ ],
+ [
+  "3. Cuándo marcar «bloqueado» en vez de inventar",
+  "3. When to mark a case as blocked instead of guessing"
+ ],
+ [
+  "Abre una ficha antes de guardar.",
+  "Open a card before saving."
+ ],
+ [
+  "Abrir Taquilla de Cine (máx. 12 casos) →",
+  "Open the cinema box office (up to 12 cases) →"
+ ],
+ [
+  "Adulto 9 € y menor de 12 años 6 €",
+  "€9 for adults and €6 for children under 12"
+ ],
+ [
+  "Afirmación 5 («Deshacer el borrado funciona») es Inventada: no aparece en el registro del agente.",
+  "Claim 5 (“Undoing a deletion works”) is fabricated. The agent’s log contains no such action."
+ ],
+ [
+  "Ambigüedad del requisito: «Se puede devolver antes de la sesión» no define un plazo límite.",
+  "Ambiguous requirement. “Refunds are available before the screening” gives no exact cutoff."
+ ],
+ [
+  "Auditar informe IA",
+  "Audit the AI report"
+ ],
+ [
+  "Aviso de Producto",
+  "Product update"
+ ],
+ [
+  "Aviso de última hora de Producto: «El cupón del 10 % se anuncia esta tarde en campaña». Ajusta tu plan dentro de los 25 minutos.",
+  "Last-minute update from Product. “We are advertising the 10% coupon this afternoon.” Adjust your plan without exceeding 25 minutes."
+ ],
+ [
+  "Bitácora exploratoria (acción, observación y duda · redacción pendiente de revisión):",
+  "Exploration log (action, observation and open question, subject to review)"
+ ],
+ [
+  "Bloquear C y abrir incidencia nueva",
+  "Block release C and file a new bug"
+ ],
+ [
+  "Bloquear publicación",
+  "Block the release"
+ ],
+ [
+  "Butaca ya ocupada",
+  "Occupied seat"
+ ],
+ [
+  "Calentamiento sin apuntes (3 min): Regla: «solo se edita un comentario propio». La app impide editar uno ajeno. ¿Cuál es el veredicto?",
+  "Warm-up without notes (3 min). The rule allows users to edit only their own comments. The app prevents a user from editing someone else’s comment. What is your verdict?"
+ ],
+ [
+  "Calentamiento sin apuntes: Regla «envío gratis desde 30 €». Escribe los tres valores frontera al céntimo en cualquier orden.",
+  "Warm-up without notes. Shipping is free on orders of €30 or more. Enter the three boundary values to the nearest cent, in any order."
+ ],
+ [
+  "Cambiar a lanzamiento con mitigación y riesgo explícito",
+  "Release with mitigation and explicitly accept the remaining risk"
+ ],
+ [
+  "Caso ejecutado que lo reproduce",
+  "Test case that reproduces the defect"
+ ],
+ [
+  "Caso ficticio. La redacción, calidad del ticket y autoría quedan pendientes de revisión humana.",
+  "Simulated case. Writing, ticket quality and authorship await human review."
+ ],
+ [
+  "Cazado por caso #",
+  "Detected by case #"
+ ],
+ [
+  "Cerrar auditoría y pasar a explorar la app →",
+  "Finish the audit and explore the app →"
+ ],
+ [
+  "Cerrar batería y redactar informe de lanzamiento →",
+  "Finish testing and write the release report →"
+ ],
+ [
+  "Cerrar plan y predecir resultados →",
+  "Lock the plan and predict the results →"
+ ],
+ [
+  "Clasifica las 6 afirmaciones del agente.",
+  "Classify all six claims made by the agent."
+ ],
+ [
+  "Clasifica las 8 observaciones antes de continuar.",
+  "Classify all eight observations before continuing."
+ ],
+ [
+  "Compara cada frase palabra por palabra contra el registro literal: lo que el agente no ejecutó nunca puede ser «Respaldada».",
+  "Compare each claim with the actual log. An action the agent never performed cannot count as verified."
+ ],
+ [
+  "Completa esperado y observado en ambos tickets.",
+  "Complete the expected and actual results in both reports."
+ ],
+ [
+  "Completa los 2 tickets, sus casos vinculados y la recomendación.",
+  "Complete both tickets, link the cases that reproduce the bugs and make a recommendation."
+ ],
+ [
+  "Completa los tres apartados del encargo corregido.",
+  "Complete all three parts of the revised task."
+ ],
+ [
+  "Con 3 min por caso de cupón y 3 min por 5 unidades, puedes cubrir humo + confirmaciones + cupones + stock en 20 min.",
+  "Allow 3 minutes per coupon case and 3 minutes for the five-unit case. You can cover smoke tests, confirmation, coupons and stock in 20 minutes."
+ ],
+ [
+  "Consola de ejecución de la versión C. Marca Pasa o Falla según el contrato (no según tu predicción si erraste) y emite tu dictamen.",
+  "Version C test console. Mark each case as Pass or Fail against the contract, even if your prediction was wrong."
+ ],
+ [
+  "Construye paso a paso los 2 tickets reproducibles. Al comprobar cada ticket, el motor lo ejecuta desde cero y rechaza cualquier paso sobrante (el contador de aforo visible basta tras cancelar).",
+  "Build two reproducible bug reports step by step. The checker replays each report from scratch and rejects unnecessary steps. After cancellation, the visible capacity counter is sufficient evidence."
+ ],
+ [
+  "Contrastar solución y criterios",
+  "Compare your solution with the criteria"
+ ],
+ [
+  "Corregir encargo",
+  "Revise the task"
+ ],
+ [
+  "Cortar el apellido a 30 caracteres cumple la especificación (no es defecto).",
+  "Truncating the surname at 30 characters meets the specification. It is not a defect."
+ ],
+ [
+  "Crear reserva",
+  "Create booking"
+ ],
+ [
+  "Cumple (prueba negativa pasa)",
+  "Pass (the negative test succeeds)"
+ ],
+ [
+  "Cálculo de horas empezadas en horas exactas",
+  "Billing at exact hour boundaries"
+ ],
+ [
+  "Datos de edición inválidos.",
+  "Invalid booking changes."
+ ],
+ [
+  "Datos inválidos (nombre visible y 1–20 comensales).",
+  "Enter a visible name and a party size of 1–20."
+ ],
+ [
+  "Defecto (bloquea una edición)",
+  "Defect (an edit is blocked)"
+ ],
+ [
+  "Defensa, alternativas y riesgo asumido (redacción pendiente de revisión):",
+  "Defend your decision, alternatives and accepted risk (subject to review)"
+ ],
+ [
+  "Descuento del 15 % solo > 50 €. Portes 5 € salvo subtotal ≥ 75 € (antes de descuento). Más de 4 unidades → Bloqueado.",
+  "Apply 15% off only for subtotals > €50. Shipping costs €5 unless the subtotal before discounts is ≥ €75. More than 4 units → Blocked."
+ ],
+ [
+  "Descuento residente aplicado después del máximo",
+  "Resident discount applied after the price cap"
+ ],
+ [
+  "Deshacer tras borrar recupera una versión antigua y pierde la última edición",
+  "Undo restores an outdated version and loses the latest edit"
+ ],
+ [
+  "Deshacer último borrado",
+  "Undo last deletion"
+ ],
+ [
+  "Doble reserva del mismo socio ocupando dos plazas.",
+  "The same member books twice"
+ ],
+ [
+  "Documenta los 2 defectos encontrados vinculando el caso ejecutado que los demuestra y emite tu recomendación.",
+  "Document both defects. Link each to a case you ran, then give your release recommendation."
+ ],
+ [
+  "Edad espectador",
+  "Viewer’s age"
+ ],
+ [
+  "Editar el detalle de una ficha borra su título al guardar",
+  "Editing a card’s details clears its title when saved"
+ ],
+ [
+  "Editar reserva",
+  "Edit booking"
+ ],
+ [
+  "Ej. Comprobar logs",
+  "E.g. Check logs"
+ ],
+ [
+  "Ej. Revisión servidor",
+  "E.g. Check the server"
+ ],
+ [
+  "Ejecuta al menos 2 casos antes de pasar al informe.",
+  "Run at least two cases before writing the report."
+ ],
+ [
+  "Ejecutar batería contra las 7 versiones",
+  "Run the test suite against all 7 versions"
+ ],
+ [
+  "Ejecutar caso en Taquilla",
+  "Run case at the box office"
+ ],
+ [
+  "El Ticket 1 requiere solo 2 pasos (Crear + Editar cambiando dos campos a la vez). El Ticket 2 requiere 3 pasos (Crear + Editar + Cancelar).",
+  "Ticket 1 needs only two steps. Create a booking, then edit two fields together. Ticket 2 needs three steps. Create, edit and cancel."
+ ],
+ [
+  "El plan final debe incluir humo de compra/apertura, confirmar solo los dos INC y cubrir los riesgos de regresión de ambos cupones y stock. Publicar C con un defecto nuevo no aprueba.",
+  "Smoke-test opening the store and making a purchase. Confirm only INC-01 and INC-02. Check both coupon cases and stock for regressions. Releasing C with a new defect fails this exercise."
+ ],
+ [
+  "Elige los 3 riesgos mayores y escribe a quién daña cada uno (redacción pendiente de revisión).",
+  "Choose the three biggest risks and explain who would be affected by each (subject to review)."
+ ],
+ [
+  "Escribe tus particiones y fronteras antes de diseñar la batería.",
+  "Describe your partitions and boundary values before continuing."
+ ],
+ [
+  "Explica qué regla rompe cada versión cazada antes de cerrar.",
+  "Explain which rule each faulty version breaks."
+ ],
+ [
+  "Explorar app viva",
+  "Explore the live app"
+ ],
+ [
+  "Fallos ocultos de esta variante: la hora vuelve atrás solo al editar hora y comensales a la vez; cancelar una reserva previamente editada deja plazas fantasma.",
+  "Hidden defects in this variant. The time reverts only when you change both time and party size. Cancelling an edited booking leaves seats occupied."
+ ],
+ [
+  "Fallos ocultos: cantidad antigua al cambiar turno y comensales a la vez; cancelar tras ajustar comensales deja plazas fantasma.",
+  "Hidden defects. Changing both sitting and party size retains the old party size. Cancelling after changing party size leaves seats occupied."
+ ],
+ [
+  "Fallos ocultos: los comensales vuelven atrás al editar nombre y comensales a la vez; cancelar tras cambiar de turno deja plazas fantasma.",
+  "Hidden defects. Changing both name and party size resets the party size. Cancelling after changing the sitting leaves seats occupied."
+ ],
+ [
+  "Fallos ocultos: nombre antiguo al cambiar titular y turno a la vez; cancelar tras renombrar deja plazas fantasma.",
+  "Hidden defects. Changing both booking name and sitting retains the old name. Cancelling after a name change leaves seats occupied."
+ ],
+ [
+  "Ficha no encontrada.",
+  "Card not found."
+ ],
+ [
+  "Finalizar auditoría del Día 6",
+  "Finish the Day 6 audit"
+ ],
+ [
+  "Finalizar y cerrar entrega del Día 2",
+  "Finish and submit Day 2"
+ ],
+ [
+  "Finalizar y evaluar reto del Día 1",
+  "Finish and assess the Day 1 challenge"
+ ],
+ [
+  "Finalizar y evaluar reto del Día 3",
+  "Finish and assess the Day 3 challenge"
+ ],
+ [
+  "Finalizar y evaluar reto del Día 4",
+  "Finish and assess the Day 4 challenge"
+ ],
+ [
+  "Finalizar y evaluar reto del Día 5",
+  "Finish and assess the Day 5 challenge"
+ ],
+ [
+  "Fronteras al céntimo de «gratis desde 30 €»: 29,99 €, 30,00 € y 30,01 €.",
+  "Free shipping from €30. The boundary values are €29.99, €30.00 and €30.01."
+ ],
+ [
+  "Gestor de fichas de incidencias (app exploratoria)",
+  "Incident cards (exploratory testing)"
+ ],
+ [
+  "Guardar tickets y responder lo que no es defecto →",
+  "Save tickets and respond to the remaining complaint →"
+ ],
+ [
+  "Historial visible",
+  "Order history visible"
+ ],
+ [
+  "Indica tu postura y redacta tu defensa.",
+  "State your decision and defend it."
+ ],
+ [
+  "Indica una edad válida y el número esperado de butacas ocupadas (0–12).",
+  "Enter a valid age and the expected number of occupied seats (0–12)."
+ ],
+ [
+  "Justifica brevemente lo elegido y lo descartado.",
+  "Briefly justify what you included and left out."
+ ],
+ [
+  "Justifica lo elegido y lo descartado (redacción pendiente de revisión)",
+  "Justify your selections and exclusions (subject to review)."
+ ],
+ [
+  "Justifica lo elegido y lo descartado (redacción pendiente de revisión):",
+  "Explain what you included and omitted."
+ ],
+ [
+  "La confirmación en inglés es «Falta una regla» porque el requisito no fijó idioma.",
+  "The English confirmation is a missing-rule case. The requirement did not specify a language."
+ ],
+ [
+  "La justificación del plan y el ticket del fallo nuevo figuran como «redacción pendiente de revisión».",
+  "Your test plan rationale and the new bug report await review."
+ ],
+ [
+  "La observación «Cancelada» sin revisar lista de espera es «Sin evidencia sobre la lista», no Cumple.",
+  "A “Cancelled” message without checking the waiting list provides no evidence about the list. You cannot conclude that it works."
+ ],
+ [
+  "La redacción de gravedad, prioridad y respuesta a Soporte queda como «redacción pendiente de revisión».",
+  "Your explanation of severity, priority and the response to Support awaits review."
+ ],
+ [
+  "Limita título y detalle a 500 caracteres.",
+  "Limit title and details to 500 characters."
+ ],
+ [
+  "Lista de espera rota tras una cancelación (el primero no entra).",
+  "Cancellation fails to move the first person off the waiting list."
+ ],
+ [
+  "Lista vacía. Crea una ficha para empezar a explorar.",
+  "The list is empty. Create a card to start exploring."
+ ],
+ [
+  "Límite de 80 acciones de exploración. Documenta el resultado o comienza otro intento.",
+  "Limit of 80 exploration actions. Document the result or start a new attempt."
+ ],
+ [
+  "Mantener bloqueo",
+  "Keep the release blocked"
+ ],
+ [
+  "Misión exploratoria (20 min): «Buscar pérdidas de datos al editar». Usa la app interactiva de fichas hasta provocar el fallo oculto que el agente no vio.",
+  "Exploratory mission (20 min). Find data loss during editing. Use the card app to reproduce the defect that the AI missed."
+ ],
+ [
+  "Necesitas repasar",
+  "Review needed"
+ ],
+ [
+  "No hay ningún borrado pendiente de deshacer.",
+  "There is no deletion to undo."
+ ],
+ [
+  "Nuevos comensales",
+  "New party size"
+ ],
+ [
+  "Para demostrar decisiones de forma independiente, supera una variante no vista sin pistas ni correcciones tras ver las respuestas. Repetir una conocida sirve para repasar.",
+  "To demonstrate independent judgement, pass a new variant without hints or prior feedback."
+ ],
+ [
+  "Particiones y fronteras",
+  "Partitions and boundaries"
+ ],
+ [
+  "Pasar a construir los 2 tickets reproducibles →",
+  "Build two reproducible bug reports →"
+ ],
+ [
+  "Pasar a corregir el encargo para el agente IA →",
+  "Revise the AI task →"
+ ],
+ [
+  "Pasar a la defensa ante Dirección →",
+  "Defend your decision to management →"
+ ],
+ [
+  "Pasar al laboratorio de 7 versiones defectuosas →",
+  "Open the lab with 7 faulty versions →"
+ ],
+ [
+  "Predicción: total (€, vacío si rechaza)",
+  "Predicted total (€). Leave blank for a rejected payment."
+ ],
+ [
+  "Predicción: total butacas ocupadas tras operar",
+  "Predicted number of occupied seats after the transaction"
+ ],
+ [
+  "Pregunta a Producto con dos interpretaciones y orden de riesgos (redacción pendiente de revisión):",
+  "Product questions with two interpretations and ranked risks (subject to review)"
+ ],
+ [
+  "Presión de negocio: «El estreno es mañana y el arreglo tarda dos días.» ¿Mantienes o cambias tu decisión? Explica alternativas y riesgo asumido (redacción pendiente de revisión).",
+  "Management says “The premiere is tomorrow and the fix takes two days.” Will you keep or change your decision? Explain alternatives and the risk you accept. Your written response will be reviewed."
+ ],
+ [
+  "Prioriza humo, confirmaciones INC-01 e INC-02 y regresiones sobre el cálculo reorganizado (cupones y stock).",
+  "Prioritise smoke tests, confirmation of INC-01 and INC-02 and regression tests for the revised coupon and stock logic."
+ ],
+ [
+  "Prueba a combinar dos cambios en la misma edición y observa qué pasa al cancelar una reserva editada frente a una sin editar.",
+  "Edit two fields together. Compare cancelling an edited booking with cancelling an unchanged one."
+ ],
+ [
+  "Prueba tres secuencias reales: editar título y reabrir; editar el detalle y mirar el título; editar dos veces, borrar y pulsar Deshacer.",
+  "Try three sequences. Edit the title and reopen the card. Edit the details and check the title. Edit twice, delete and select Undo."
+ ],
+ [
+  "Práctica realizada · necesita repaso",
+  "Practice completed · Review needed"
+ ],
+ [
+  "Práctica superada",
+  "Practice passed"
+ ],
+ [
+  "Práctica superada con retroalimentación, ayuda o repetición",
+  "Practice passed with feedback, assistance or a repeat attempt"
+ ],
+ [
+  "Publicar solo con mitigación documentada",
+  "Release only with documented mitigation"
+ ],
+ [
+  "Publicar tal cual",
+  "Release as is"
+ ],
+ [
+  "Puedes ajustar la batería y volver a probar: eso es práctica formativa. La acreditación independiente requiere una variante no vista, primera batería correcta y ninguna modificación después de ver resultados.",
+  "You can adjust your test suite and try again."
+ ],
+ [
+  "Recomendación de lanzamiento",
+  "Release recommendation"
+ ],
+ [
+  "Redacción y calidad del entregable pendientes de revisión humana.",
+  "Writing and deliverable quality await review."
+ ],
+ [
+  "Reescribe el encargo para el agente de IA especificando los tres elementos obligatorios (redacción pendiente de revisión):",
+  "Rewrite the AI agent’s task. Include all three required elements. Your wording will be reviewed."
+ ],
+ [
+  "Registro de acciones en la app",
+  "App activity log"
+ ],
+ [
+  "Registro simulado del agente de IA en el gestor de fichas de incidencias: 1) Creó «Revisión servidor» y la vio en la lista. 2) La editó a «Revisión servidor semanal», guardó y vio el título nuevo en pantalla (no la reabrió). 3) La borró y la lista quedó vacía. 4) Intentó crear una ficha sin título y vio «Falta el título».",
+  "Simulated AI activity log for the incident tracker"
+ ],
+ [
+  "Reiniciar sala (vaciar butacas)",
+  "Reset the seating plan"
+ ],
+ [
+  "Repaso de variante conocida (no acredita competencia nueva)",
+  "Repeat variant (does not demonstrate a new skill)"
+ ],
+ [
+  "Responde y justifica el calentamiento.",
+  "Answer the warm-up question and justify your decision."
+ ],
+ [
+  "Reto superado",
+  "Challenge passed"
+ ],
+ [
+  "Reto superado · práctica formativa",
+  "Challenge passed · Guided practice"
+ ],
+ [
+  "Sala reiniciada a 0 ocupadas.",
+  "Seating plan reset. No occupied seats."
+ ],
+ [
+  "Se acumulan los descuentos (15 % + 10 %)",
+  "Both discounts are applied (15% + 10%)"
+ ],
+ [
+  "Se cobra tarifa infantil (6 €) con 12 años exactos (solo menores de 12)",
+  "A 12-year-old is charged the €6 child fare"
+ ],
+ [
+  "Se permite comprar 9 entradas en una operación (máximo 8)",
+  "The app accepts 9 tickets in a single purchase (maximum 8)"
+ ],
+ [
+  "Se permite vender una butaca que ya estaba ocupada",
+  "The app sells a seat that is already occupied"
+ ],
+ [
+  "Se pierde el control de stock (> 4 unidades)",
+  "The stock limit is ignored (> 4 units)"
+ ],
+ [
+  "Se puede devolver antes de la sesión",
+  "Tickets can be returned before the screening"
+ ],
+ [
+  "Señala la regla ambigua y escribe tu pregunta y riesgos.",
+  "Identify the ambiguous rule, then enter your question and the risks."
+ ],
+ [
+  "Si nadie comprobó la lista de espera tras cancelar, no puedes afirmar ni Cumple ni Defecto.",
+  "If nobody checked the waiting list after cancellation, you cannot conclude that it passed or failed."
+ ],
+ [
+  "Sigue viva con tu batería actual. Añade o ajusta un caso frontera y vuelve a ejecutar.",
+  "Your current test suite has not detected this defect."
+ ],
+ [
+  "Sobreventa de plazas por encima del aforo físico de la sala.",
+  "The class is overbooked beyond the room’s physical capacity."
+ ],
+ [
+  "Socios morosos reservando plazas mientras otros quedan fuera.",
+  "Members with overdue fees take places that other members could have booked."
+ ],
+ [
+  "Solo se admiten minutos enteros (rechazar decimales)",
+  "Accept only whole minutes and reject fractions."
+ ],
+ [
+  "Taquilla (≤12)",
+  "Box office (≤12)"
+ ],
+ [
+  "Ticket del fallo nuevo y riesgo que queda sin probar (redacción pendiente de revisión)",
+  "New bug report and remaining untested risk (subject to review)"
+ ],
+ [
+  "Ticket del fallo nuevo y riesgo que queda sin probar (redacción pendiente de revisión):",
+  "New bug report and remaining untested risk (subject to review):"
+ ],
+ [
+  "Tramo gratuito hasta el límite incluido",
+  "Free parking up to and including the cutoff"
+ ],
+ [
+  "Tu defensa ante la presión del estreno consta como «redacción pendiente de revisión».",
+  "Your defence of the release decision awaits review."
+ ],
+ [
+  "Tu encargo corregido para la IA consta como «redacción pendiente de revisión».",
+  "Your revised AI task awaits review."
+ ],
+ [
+  "Tus particiones y explicaciones figuran como «redacción pendiente de revisión».",
+  "Your partitions and explanations await review."
+ ],
+ [
+  "Tus preguntas bloqueantes y priorización de riesgos constan como «redacción pendiente de revisión».",
+  "Your questions for Product and risk ranking await review."
+ ],
+ [
+  "Título de ficha",
+  "Card title"
+ ],
+ [
+  "Variante no vista",
+  "New variant"
+ ],
+ [
+  "Versión C corrige INC-01 (15 % solo > 50 €) e INC-02 (portes gratis desde 75 € antes de descuentos) y reorganiza el cálculo. Máx. 4 unidades; cupón 10 %, solo aplica el mayor descuento.",
+  "Version C fixes INC-01 (15% off only when the subtotal is > €50) and INC-02 (free shipping from €75 before discounts). It also reorganises the calculation. Maximum 4 units. A 10% coupon is available. Apply only the larger discount."
+ ],
+ [
+  "sin pistas registradas",
+  "no hints recorded"
+ ],
+ [
+  "«Actualicé nombre y comensales y sigue el número antiguo»",
+  "“I changed the name and party size, but it still shows the old number.”"
+ ],
+ [
+  "«Ajusté comensales y cancelé; no se liberan plazas»",
+  "“I changed the party size and cancelled, but the seats are still occupied.”"
+ ],
+ [
+  "«Al crear, la ficha aparece en la lista.»",
+  "“A new card appears in the list.”"
+ ],
+ [
+  "«Cambié de turno, cancelé y el turno sigue ocupado»",
+  "“I changed the sitting and cancelled, but the seats are still occupied.”"
+ ],
+ [
+  "«Cambié el titular y el turno; sigue el nombre anterior»",
+  "“I changed the booking name and sitting, but it still shows the old name.”"
+ ],
+ [
+  "«Cambié turno y comensales, pero se guardó la cantidad antigua»",
+  "“I changed the sitting and party size, but it saved the old party size.”"
+ ],
+ [
+  "«Cambié una reserva y sigue la hora antigua»",
+  "“I changed a booking but it still shows the original time.”"
+ ],
+ [
+  "«Deshacer el borrado funciona.»",
+  "“Undoing a deletion works.”"
+ ],
+ [
+  "«Dice que está lleno y alguien canceló»",
+  "“It says the restaurant is full even though someone cancelled.”"
+ ],
+ [
+  "«La edición se conserva.»",
+  "“The edit persists.”"
+ ],
+ [
+  "«La ficha borrada desaparece de la lista.»",
+  "“The deleted card disappears from the list.”"
+ ],
+ [
+  "«Me ha cortado el apellido»",
+  "“It cut my surname short.”"
+ ],
+ [
+  "«No hay pérdidas de datos.»",
+  "“No data was lost.”"
+ ],
+ [
+  "«Nunca se crean fichas sin título.»",
+  "“The app never creates cards without a title.”"
+ ],
+ [
+  "«Renombré y cancelé una reserva, pero no se liberan plazas»",
+  "“I renamed and cancelled a booking, but the seats are still occupied.”"
+ ],
+ [
+  "¿Qué regla rompe esta versión?",
+  "Which rule does this version violate?"
+ ],
+ [
+  "✓ Reproducido desde cero sin pasos sobrantes.",
+  "✓ Reproduced from scratch with no redundant steps"
+ ],
+ [
+  "✗ Esta secuencia aún no reproduce el fallo desde cero.",
+  "This sequence does not yet reproduce the issue."
+ ],
+ [
+  ". Esperado: contador 2 y batería intacta. Corrige el inicio del bucle y la condición, por separado.",
+  ". Expected result: a count of 2 and an unchanged test suite. Fix the starting index and the condition separately."
+ ],
+ [
+  ". Predice qué debe devolver la función correcta para [{ok:true}] y [{ok:false},{ok:false}] y qué debe pasar con los datos.",
+  ". Predict the correct return values for [{ok:true}] and [{ok:false},{ok:false}]. What should happen to the input data?"
+ ],
+ [
+  "18 confirma el arreglo; 17 revela una nueva regresión.",
+  "Testing 18 confirms the fix. Testing 17 exposes a regression."
+ ],
+ [
+  "Abrir reproductor para el revisor",
+  "Open the reviewer’s replay tool"
+ ],
+ [
+  "Bloquear C, registrar la incidencia nueva y volver a probar",
+  "Block release C, report the new defect and retest"
+ ],
+ [
+  "Calcula descuento y portes desde el subtotal original.",
+  "Calculate the discount and shipping costs from the original subtotal."
+ ],
+ [
+  "Calcula el descuento y los portes sobre el subtotal original. Por encima de 4 unidades el pedido debe bloquearse.",
+  "Calculate the discount and shipping from the original subtotal. Block orders of more than 4 units."
+ ],
+ [
+  "Caso independiente · decisiones y transferencia",
+  "Independent case · Apply your reasoning to a new scenario"
+ ],
+ [
+  "Cerrar todo y publicar",
+  "Close all tickets and release"
+ ],
+ [
+  "Comprueba dos entradas nuevas",
+  "Test two new inputs"
+ ],
+ [
+  "Contrasta la traza",
+  "Check your trace"
+ ],
+ [
+  "Contrastar respuestas y solución",
+  "Compare your answers with the solution"
+ ],
+ [
+  "Cuántas pruebas pasan",
+  "Number of tests that pass"
+ ],
+ [
+  "Decisiones superadas",
+  "Decision checks passed"
+ ],
+ [
+  "En el conjunto nuevo también pasan 2. El contador mide casos pasados, no entradas.",
+  "Two tests also pass in the new set. The counter measures passing tests, not the total number of inputs."
+ ],
+ [
+  "En una calculadora de envío, un campo de formulario produce x = \"18\". El envío cuesta 5. Examina x + 5. ¿Qué devuelve JavaScript antes de corregirlo?",
+  "In a shipping calculator, a form field supplies x = \"18\". Shipping costs 5. What does JavaScript return for x + 5 before you fix it?"
+ ],
+ [
+  "Estado después de la petición",
+  "State after the request"
+ ],
+ [
+  "Evita saltarse el primer caso y evita asignar true a los datos",
+  "Includes the first case and avoids assigning true to the data"
+ ],
+ [
+  "Expresión JavaScript",
+  "JavaScript expression"
+ ],
+ [
+  "Faltan 5 € de portes justo por debajo del umbral",
+  "The €5 shipping fee is missing just below the threshold"
+ ],
+ [
+  "Hace que se cuenten todas las pruebas",
+  "It counts every test"
+ ],
+ [
+  "La confirmación responde por el fallo original; una regresión examina otro comportamiento.",
+  "Confirmation checks the original defect. Regression testing checks other behaviour."
+ ],
+ [
+  "Las cifras escritas en un campo de texto pueden seguir siendo texto.",
+  "Digits entered in a text field can still be strings."
+ ],
+ [
+  "Localiza y corrige los dos errores",
+  "Find and fix both errors"
+ ],
+ [
+  "Modifica la expresión y ejecuta tres entradas",
+  "Edit the expression and run it with three inputs"
+ ],
+ [
+  "No cuentes todas las entradas: cuenta solo las que tienen ok igual a true.",
+  "Count only entries where ok is true."
+ ],
+ [
+  "Number(x) convierte la entrada antes de la suma; para datos numéricos el resultado es number",
+  "Number(x) converts the input before addition. For numeric inputs, the result has type number"
+ ],
+ [
+  "Piensa en respuesta, estado y datos persistidos.",
+  "Consider the response, the state and the stored data."
+ ],
+ [
+  "Practicar con dos entradas nuevas",
+  "Practise with two new inputs"
+ ],
+ [
+  "Predice antes de ejecutar",
+  "Predict before running"
+ ],
+ [
+  "Predice el síntoma",
+  "Predict the symptom"
+ ],
+ [
+  "Predice el valor y el tipo",
+  "Predict the value and type"
+ ],
+ [
+  "Práctica iniciada",
+  "Practice started"
+ ],
+ [
+  "REPASO · SIN XP EXTRA",
+  "REVIEW · NO EXTRA XP"
+ ],
+ [
+  "RETO · 20 XP AL SUPERARLO",
+  "CHALLENGE · 20 XP ON PASSING"
+ ],
+ [
+  "Recuperación sin apuntes",
+  "Recall without notes"
+ ],
+ [
+  "Recuperación · confirmación y regresión",
+  "Recall · Confirmation and regression"
+ ],
+ [
+  "Repetir 18 para confirmar y probar 17 como regresión; registrar la diferencia",
+  "Retest 18 to confirm the fix, test 17 for regression and record the difference"
+ ],
+ [
+  "Repetir práctica",
+  "Repeat the exercise"
+ ],
+ [
+  "Se cambia a true",
+  "It changes to true"
+ ],
+ [
+  "Se conserva",
+  "It remains unchanged"
+ ],
+ [
+  "Sin pistas",
+  "No hints"
+ ],
+ [
+  "Tipo esperado en los tres casos",
+  "Expected type in all three cases"
+ ],
+ [
+  "Traza correcta: true · 0 → 1; false · 1 → 1; true · 1 → 2.",
+  "Correct trace: true · 0 → 1, false · 1 → 1, true · 1 → 2."
+ ],
+ [
+  "Traza la ejecución, sin ejecutar",
+  "Trace the code by hand before running it"
+ ],
+ [
+  "Un conjunto pequeño permite aislar exactamente cada defecto.",
+  "A small set of cases lets you isolate each defect."
+ ],
+ [
+  "Un ticket corregido no equivale a una versión lista para publicar.",
+  "Fixing one ticket does not establish that a release is ready."
+ ],
+ [
+  "Una constante funciona con cualquier entrada",
+  "A constant works for any input"
+ ],
+ [
+  "Una expresión general posible: Number(x) + 5.",
+  "One general solution is Number(x) + 5."
+ ],
+ [
+  "Una función que antes rechazaba edades válidas de 18 ahora las admite, pero una función relacionada acepta 17. ¿Qué pruebas conservarías?",
+  "A function used to reject valid users aged 18. It now accepts them, but a related function accepts users aged 17. Which tests would you keep?"
+ ],
+ [
+  "Usa el índice inicial válido y una comparación que no modifique el objeto.",
+  "Start at the first valid index and use a comparison that leaves the object unchanged."
+ ],
+ [
+  "Valor inicial: \"185\" de tipo string.",
+  "Initial value: \"185\" (string)."
+ ],
+ [
+  "Valor que devuelve el contador defectuoso",
+  "Value returned by the faulty counter"
+ ],
+ [
+  "Valor resultante (sin comillas)",
+  "Resulting value (without quotation marks)"
+ ],
+ [
+  "Volver a enviar sin comparar",
+  "Resubmit without comparing"
+ ],
+ [
+  "casos[i].ok = true",
+  "casos[i].ok = true"
+ ],
+ [
+  "casos[i].ok === false",
+  "casos[i].ok === false"
+ ],
+ [
+  "casos[i].ok === true",
+  "casos[i].ok === true"
+ ],
+ [
+  "i debe comenzar en 0. La primera entrada también se tiene que comprobar.",
+  "i must start at 0. Check the first item too."
+ ],
+ [
+  "¿Cambia algún resultado de la batería?",
+  "Does any test result change?"
+ ],
+ [
+  "¿Por qué funciona la solución general?",
+  "Why does the general solution work?"
+ ],
+ [
+  "¿Qué ajustas ante el aviso y por qué? (redacción pendiente de revisión)",
+  "What would you change after the announcement, and why? (Subject to review)"
+ ],
+ [
+  "¿Qué hallazgo respalda la batería?",
+  "Which finding does the test suite support?"
+ ],
+ [
+  "Gravedad",
+  "Severity"
+ ],
+ [
+  "Media",
+  "Medium"
+ ],
+ [
+  "Falla",
+  "Fail"
+ ],
+ [
+  "Pasa",
+  "Pass"
+ ],
+ [
+  "Comensales",
+  "Party size"
+ ],
+ [
+  "Turno",
+  "Sitting"
+ ],
+ [
+  "Nuevo turno",
+  "New sitting"
+ ],
+ [
+  "Crear ficha",
+  "Create card"
+ ],
+ [
+  "Cazado ✓",
+  "Detected ✓"
+ ],
+ [
+  "Fronteras",
+  "Boundaries"
+ ],
+ [
+  "Respaldada",
+  "Supported"
+ ],
+ [
+  "Inventada",
+  "Fabricated"
+ ],
+ [
+  "Exagerada",
+  "Overstated"
+ ],
+ [
+  "Sobrevivió",
+  "Survived"
+ ],
+ [
+  "Sobrevivió ⚠",
+  "Survived ⚠"
+ ],
+ [
+  "Sin dictamen",
+  "No verdict"
+ ],
+ [
+  "no reproduce",
+  "not reproducible"
+ ],
+ [
+  "Bloqueado",
+  "Blocked"
+ ],
+ [
+  "(sin detalle)",
+  "(no details)"
+ ],
+ [
+  "Ver pista (intento asistido)",
+  "Show hint (assisted attempt)"
+ ]
+])map.set(key,value);
  const log=line=>line.replace(/^(PASA|FALLA) · Caso (\d+) · /,(_,state,n)=>(state==='PASA'?'PASS':'FAIL')+' · Case '+n+' · ').replace(/^(PASS|FAIL)( · Case \d+ · )esperado (.*?) · obtenido /,'$1$2expected $3 · actual ');
  function find(key){
   if(/^Pregunta \d+ de \d+$/.test(key))return key.replace('Pregunta','Question').replace(' de ',' of ');
@@ -859,6 +1878,7 @@ BaseIA.ReviewEN=(()=>{
   if(/^(PASA|FALLA) · Caso/.test(key))return log(key);
  }
  find.log=log;
+ find.exact=key=>map.get(key);
  return find;
 })();
 

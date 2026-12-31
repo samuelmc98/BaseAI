@@ -35,7 +35,7 @@ BaseIA.CatalogEN=(()=>{
    const bySlot=new Map(p.groups.map((g,i)=>[g,match[i+1]]));
    const result=p.target.replace(marker,(_,n)=>{
     const original=bySlot.get(n);
-    return BaseIA.English?.find(original)??exact.get(original)??(original.length<value.length?find(original,depth+1):undefined)??original;
+    return BaseIA.ReviewEN?.exact(original)??BaseIA.English?.find(original)??exact.get(original)??(original.length<value.length?find(original,depth+1):undefined)??original;
    });
    cache.set(value,result);return result;
   }
