@@ -45,6 +45,10 @@ with sync_playwright() as pw:
   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
   with p.expect_download() as dl:click(box,'Descargar mi evidencia y entregables')
   payload=Path(dl.value.path()).read_text();assert 'Attempt 1' in payload
+  assert not any(token in payload for token in ['"caso":','"juicio":','"prueba":','"oraculo":','"defecto":','"status":"Confirmada"','"status":"Rechazada"']),d
+  if d==0:assert '"case":' in payload and 'Daño a socios y aforo' in payload and 'Un socio al día reserva.' not in payload
+  if d==2:assert 'Booking #1 created: Ana' in payload and 'Reserva #' not in payload
+  if d==3:assert '"verdict":"Pass"' in payload and 'Criteria met:' in payload
   if d%2:click(box,'Copiar resumen al cuaderno')
   act('pane:review');audit();assert L('[data-session-state]').evaluate('b=>BaseIA.Language.sourceText(b)')=='Competencia demostrada'
   if not d%2:act('save-summary');audit()

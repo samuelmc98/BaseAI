@@ -2435,6 +2435,10 @@ BaseIA.ReviewEN=(()=>{
 ])map.set(key,value);
  const log=line=>line.replace(/^(PASA|FALLA) · Caso (\d+) · /,(_,state,n)=>(state==='PASA'?'PASS':'FAIL')+' · Case '+n+' · ').replace(/^(PASS|FAIL)( · Case \d+ · )esperado (.*?) · obtenido /,'$1$2expected $3 · actual ');
  function find(key){
+  if(/^Reserva #\d+ creada: /.test(key))return key.replace(/^Reserva #(\d+) creada: /,'Booking #$1 created: ').replace(/ comensales( \(nombre ajustado a 30 caracteres\))?\. Aforo (\d\d:\d\d): (\d+\/\d+)\.$/,(_,cut,time,n)=>' guests'+(cut?' (name shortened to 30 characters)':'')+'. Occupancy at '+time+': '+n+'.');
+  if(/^Reserva #\d+ cancelada\. Aforo /.test(key))return key.replace(/^Reserva #(\d+) cancelada\. Aforo /,'Booking #$1 cancelled. Occupancy at ');
+  if(/^Mutantes cazados: /.test(key))return key.replace(/^Mutantes cazados: (\d+)\/7 con (\d+) casos · Oráculo exacto: (sí|no)\.$/,(_,n,c,ok)=>'Faulty versions detected: '+n+'/7 in '+c+' test cases · All predictions correct: '+(ok==='sí'?'yes':'no')+'.');
+  if(/^Presupuesto: \d+\/25 min · Criterios superados: /.test(key))return key.replace('Presupuesto','Time used').replace('Criterios superados','Criteria met');
   if(/^(QA|JavaScript) desde cero · Día [1-6]\/6$/.test(key))return key.replace('desde cero · Día','foundations · Day');
   if(/^Pregunta \d+ de \d+$/.test(key))return key.replace('Pregunta','Question').replace(' de ',' of ');
   if(/^5 preguntas · objetivo 80 %. Mejor nota registrada/.test(key))return key.replace(/.*?: /,'5 questions · Target 80%. Best score including previous assessments: ').replace('Intentos','Attempts');
