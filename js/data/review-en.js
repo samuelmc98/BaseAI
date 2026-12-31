@@ -830,6 +830,10 @@ BaseIA.ReviewEN=(()=>{
   "Debug two counter errors"
  ]
 ])map.set(k,v);
+ map.set('Aún sin ejecutar.','Not run yet.');
+ map.set('Ejecutando…','Running…');
+ map.set('Máximo 10 000 caracteres.','Maximum 10,000 characters.');
+ map.set('No se pudo ejecutar en este navegador o se agotó el tiempo.','This browser could not run the code or the time limit was exceeded.');
  const log=line=>line.replace(/^(PASA|FALLA) · Caso (\d+) · /,(_,state,n)=>(state==='PASA'?'PASS':'FAIL')+' · Case '+n+' · ').replace(/^(PASS|FAIL)( · Case \d+ · )esperado (.*?) · obtenido /,'$1$2expected $3 · actual ');
  function find(key){
   if(/^Pregunta \d+ de \d+$/.test(key))return key.replace('Pregunta','Question').replace(' de ',' of ');

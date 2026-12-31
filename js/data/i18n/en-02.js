@@ -63,7 +63,7 @@ window.BaseIA=window.BaseIA||{};BaseIA.PretranslatedEN=BaseIA.PretranslatedEN||[
 ["Completa esperado y observado en ambos tickets.", "Complete expected and observed on both tickets."],
 ["Completa estos apartados del informe:", "Complete these sections of the report:"],
 ["Completa estos apartados del informe: ⟦0⟧", "Complete these paragraphs of the report: ⟦0⟧"],
-["Completa la función para aceptar texto de 1 a 100 caracteres después de quitar espacios. Escribe true o false mediante", "Complete the function to accept text from 1 to 100 characters after removing spaces. Type true or false by"],
+["Completa la función para aceptar texto de 1 a 100 caracteres después de quitar espacios. Escribe true o false mediante", "Complete the function. After trimming whitespace, accept strings of 1 to 100 characters. Return true or false."],
 ["Completa las decisiones antes de guardar.", "Complete the decisions before saving."],
 ["Completa las filas restantes del plan en Referencia. Reutiliza las ya ejecutadas en esta ronda. Marca pendientes las que no hayas podido terminar.", "Complete the remaining rows of the plan in Reference. Reuse the rows already executed in this round. Mark pending ones that you have not been able to finish."],
 ["Completa los 2 tickets, sus casos vinculados y la recomendación.", "Complete the 2 tickets, their linked cases and recommendation."],

@@ -225,7 +225,7 @@ return {projects,lessons,snippets,facts,rules};
   const u=lessons[id];u.objectives.push(objective);u.theory.push(theory);u.tasks.push(task);u.timePlan=plan;
  };
  improve(0,'Interrogar un requisito ambiguo con dos interpretaciones, predecir 8 casos antes de ver la app y juzgar evidencias sin confundir falta de prueba con cumplimiento.',
-  'Una observación no es un defecto si falta el criterio de aceptación, ni es válida si no existe evidencia directa de la regla comprobada. Antes de probar, interroga cada ambigüedad con dos interpretaciones posibles y cierra tus predicciones.',
+  'Si no hay un criterio claro, separa lo observado de lo que supones. Escribe dos interpretaciones que produzcan resultados distintos para la misma entrada. Pide una decisión a Producto antes de clasificar el resultado.',
   'En Practica, resuelve el reto interactivo «La reunión antes de programar» (45 min): redacta tus preguntas bloqueantes, predice los 8 casos de reservas del gimnasio, clasifica las 8 evidencias y prioriza los 3 riesgos principales.',
   ['20 min: concepto y ejemplo.','45 min: reto interactivo «La reunión antes de programar».','35 min: taller de stock y criterio.','20 min: corrección y cuaderno.']);
  improve(1,'Diseñar una batería de 10 casos o menos por particiones y valores límite capaz de cazar siete versiones defectuosas ocultas.',
@@ -233,15 +233,15 @@ return {projects,lessons,snippets,facts,rules};
   'En Practica, resuelve «Cazar siete versiones defectuosas» (45 min): particiona la tarifa del aparcamiento, construye tu batería (máx. 10 casos), ejecuta contra los 7 mutantes ocultos y explica qué regla rompe cada uno.',
   ['20 min: equivalencia y valores frontera.','45 min: laboratorio de 7 versiones defectuosas.','35 min: diagnóstico y reto de descargas.','20 min: corrección y cuaderno.']);
  improve(2,'Explorar una aplicación real ante quejas incompletas, reproducir dos fallos desde cero sin pasos sobrantes y descartar falsos defectos citando la regla.',
-  'Un ticket profesional solo incluye los pasos mínimos necesarios para reproducir el fallo desde un estado limpio. Si al quitar un paso el defecto sigue ocurriendo, ese paso sobraba. Además, un comportamiento documentado en el requisito nunca es un defecto.',
+  'Reproduce el fallo desde un estado conocido y retira un paso cada vez. Si el mismo fallo persiste, ese paso sobra. Si el producto cumple la regla pero perjudica al usuario, registra el riesgo y pide revisar el requisito.',
   'En Practica, resuelve «Tres quejas y ningún dato» (50 min): completa el calentamiento sin apuntes, explora la app de reservas del restaurante, construye los dos tickets mínimos verificados por el reproductor automático y responde a Soporte sobre lo que no es defecto.',
   ['15 min: teoría y ejemplo.','50 min: reto interactivo del restaurante (con calentamiento inicial).','35 min: revisión y cuaderno.','20 min: contraste y cierre.']);
  improve(3,'Planificar humo, confirmación y regresión en 25 minutos, adaptarse a un aviso de negocio y bloquear C con evidencia.',
-  'Un caso que hoy confirma un arreglo puede convertirse en una regresión de referencia en la siguiente versión. Cerrar el ticket prueba que el síntoma original no se reproduce en el alcance ensayado; no garantiza que el producto esté listo. Cuando el tiempo es limitado, prioriza por riesgo y ajusta tu batería si cambia el contexto de negocio.',
+  'Repetir la prueba que falló permite comprobar la corrección. Guárdala para detectar una regresión en versiones futuras. Si solo tienes 25 minutos, explica qué riesgo cubre cada prueba y qué riesgo quedará sin comprobar.',
   'En Practica, resuelve «Versión C con el reloj en contra» (50 min): planifica en el tablero con límite de 25 minutos, ajusta ante el aviso del cupón, bloquea tus predicciones, ejecuta la consola de C, detecta el defecto oculto de tu variante y decide el lanzamiento.',
   ['20 min: concepto y ejemplo.','50 min: consola «Versión C con el reloj en contra».','30 min: análisis de riesgos y taller base.','20 min: corrección y dossier.']);
  improve(4,'Auditar afirmaciones de un agente de IA contra su registro literal, explorar una app para reproducir una pérdida de datos oculta y reescribir el encargo con oráculo.',
-  'Un agente de IA puede resumir pruebas con tono seguro omitiendo comprobaciones críticas o inventando pasos que nunca ejecutó. Contrasta cada afirmación contra el registro real, explora el producto para hallar lo que no miró y exige oráculo, evidencia y criterio de bloqueo.',
+  'Una IA puede describir una prueba que nunca ejecutó. Compara cada afirmación con el registro. Define un oráculo, la regla o referencia que determina el resultado esperado, e indica qué evidencia debe guardar y cuándo debe detenerse.',
   'En Practica, resuelve «Auditar a un agente de IA» (45 min): supera el calentamiento de fronteras al céntimo, clasifica las 6 afirmaciones del agente, explora la app de fichas hasta provocar el fallo oculto y redacta el encargo corregido.',
   ['20 min: teoría y ejemplo.','45 min: auditoría y exploración viva del agente IA.','35 min: contraste y cuaderno.','20 min: repaso y cierre.']);
  improve(5,'Integrar toda la semana sin pistas ni apuntes: auditar una taquilla de cine nueva, cazar dos fallos en 12 casos y defender la decisión bajo presión.',

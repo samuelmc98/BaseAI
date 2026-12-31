@@ -4,7 +4,7 @@ window.BaseIA = window.BaseIA || {};
 BaseIA.Language = (() => {
  'use strict';
  const KEY='baseai:language', attrs=['aria-label','title','placeholder','alt'];
- const skip='[translate="no"],[data-no-translate],script,style,noscript,svg,code,pre:not([data-log]),textarea,[contenteditable="true"],[data-own],.s1-phase-review dd,#notes,[data-user-text]';
+ const skip='[translate="no"],[data-no-translate],script,style,noscript,svg,code,pre:not([data-log]):not(#code-output),textarea,[contenteditable="true"],[data-own],.s1-phase-review dd,#notes,[data-user-text]';
  let lang='es', observer, toggle, status, scheduled=false, scanning=false;
  const originals=new WeakMap(), originalAttrs=new WeakMap(), changed=new Set(), changedAttrs=new Set(), missing=new Set(), lookupCache=new Map();
  let sourceTitle='';
@@ -78,7 +78,7 @@ BaseIA.Language = (() => {
  function collect(item){
   const text=fullText(item.source);
   if(!text)return;
-  if(item.el.matches('[data-log]')&&item.source.includes('\n')){
+  if(item.el.matches('[data-log],#code-output')&&item.source.includes('\n')){
    apply(item,item.source.split('\n').map(line=>BaseIA.ReviewEN.log(line)).join('\n'));return;
   }
   const found=lookup(text);

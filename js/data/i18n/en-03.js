@@ -200,7 +200,7 @@ window.BaseIA=window.BaseIA||{};BaseIA.PretranslatedEN=BaseIA.PretranslatedEN||[
 ["Diseña y ejecuta hasta 12 casos (⟦0⟧/12 registrados; autoguardado tras cada caso). Hay 2 defectos ocultos en esta versión.", "Design and execute up to 12 registered cases (⟦0⟧/12; self-saved after each case).There are 2 hidden defects in this version."],
 ["Diseña y ejecuta tu batería de aparcamiento. Usa el feedback para aprender; para acreditar, resuelve una variante nueva sin corregir la primera batería después de observar.", "Design and run your parking battery. Use feedback to learn; to credit, solve a new variant without correcting the first battery after observing."],
 ["Diseñar", "Design"],
-["Diseñar batería (≤10) y cazar 7 mutantes", "Design battery (≤10) and hunt 7 mutants"],
+["Diseñar batería (≤10) y cazar 7 mutantes", "Design a test suite (≤10 cases) to catch 7 faulty implementations"],
 ["Diseñar la frontera", "Design the Border"],
 ["Diseñar particiones y valores límite.", "Design partitions and limit values."],
 ["Diseñar pruebas de extremo a extremo", "Design End-to-End Tests"],
