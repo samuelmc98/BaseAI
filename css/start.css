@@ -12,3 +12,33 @@ body.portal-shell .start-path{display:grid;grid-template-columns:1fr 1fr;gap:12p
 .transfer summary{cursor:pointer;font-weight:600}
 body.journey-standalone header.top{flex-wrap:wrap}
 @media(max-width:680px){body.portal-shell .start-path{grid-template-columns:1fr;padding:12px}.language-toggle span{padding:6px 4px}body.portal-shell>header>div{gap:4px;padding-inline:8px}}
+/* One course menu. On small screens it scrolls with the lesson. */
+body.portal-shell .portal-mobile-nav{background:var(--journey-glass);border-block:1px solid var(--bai-border);gap:2px;padding:5px 3px}
+body.portal-shell .portal-mobile-nav button.nav-btn{color:var(--bai-soft);padding:9px clamp(4px,2vw,14px);border-radius:11px;font-size:clamp(11px,3.3vw,14px);min-height:44px}
+body.portal-shell .portal-mobile-nav .nav-active{color:var(--bai-brand)!important;background:var(--bai-nav)!important}
+#view-inicio .syllabus{max-width:1080px;margin:auto;color:var(--bai-ink)}
+#view-inicio .syllabus header{padding:10px 0 22px;background:none;border:0}
+#view-inicio .syllabus header small,.week-sheet summary{color:var(--bai-brand);font-weight:700;letter-spacing:.025em}
+#view-inicio .syllabus h1{font:500 clamp(32px,4vw,48px)/1.1 Georgia,serif;letter-spacing:-.03em;color:var(--bai-ink);margin:10px 0}
+#view-inicio .syllabus p{font-size:15px;line-height:1.55;color:var(--bai-soft);margin:0;max-width:70ch}
+.week-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#view-inicio .week-sheet,#view-inicio .future-topics{padding:clamp(15px,2vw,26px);border:1px solid var(--bai-border);border-radius:22px;background:var(--journey-glass);box-shadow:var(--journey-shadow);backdrop-filter:blur(18px);margin:0;min-width:0}
+#view-inicio .week-sheet{border-top:3px solid #10b981}
+#view-inicio .week-sheet:nth-child(2){border-top-color:#8b5cf6}
+#view-inicio .week-sheet summary{display:flex;align-items:center;gap:12px;min-height:40px;padding:0;cursor:pointer;color:var(--bai-brand)}
+#view-inicio .week-sheet summary small{margin-left:auto;color:var(--bai-soft);font:600 14px system-ui}
+#view-inicio .week-sheet summary:after{content:"";height:8px;width:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
+#view-inicio .week-sheet[open] summary:after{transform:rotate(225deg);margin:4px 4px 0}
+#view-inicio .syllabus h2{color:var(--bai-ink);font:600 24px/1.2 Georgia,serif;margin:10px 0}
+#view-inicio .week-sheet ol{list-style:none;padding:0;margin:18px 0;border-top:1px solid var(--bai-border)}
+#view-inicio .week-sheet li{margin:0;padding:0;border-bottom:1px solid var(--bai-border)}
+#view-inicio .week-sheet li button{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;margin:0;padding:9px 5px;background:none;color:var(--bai-ink);border:0;box-shadow:none;text-align:left;font-size:14px;line-height:1.4;border-radius:8px;white-space:normal}
+#view-inicio .week-sheet li button span:first-child{color:var(--bai-brand);font:600 13px ui-monospace,monospace}
+#view-inicio .week-sheet li button:is(:hover,:focus-visible){background:var(--bai-hover)}
+#view-inicio .week-sheet .primary{width:100%;margin:0;justify-content:center}
+#view-inicio .future-topics{margin-top:22px;box-shadow:none}
+#view-inicio .future-topics h2{margin-top:0;font-size:21px}
+#view-inicio .future-topics ul{display:flex;gap:10px 24px;flex-wrap:wrap;list-style:disc inside;margin:14px 0 0;padding:0;font-size:14px;color:var(--bai-soft)}
+#view-inicio .future-topics li::marker{color:#8b5cf6}
+@media(max-width:760px){.week-pair{grid-template-columns:1fr}}
+body.portal-shell>header.sticky>div:only-child{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0}

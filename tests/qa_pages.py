@@ -40,13 +40,14 @@ for w in [360,1366]:
  act('pane:learn')
  if '--smoke-only' in sys.argv:
   c.close();continue
- for i in range(48):
+ for i in range(12):
   assert L('[data-pane]').count()==3
   assert L('[data-pane=learn]').is_visible()
   assert p.evaluate('document.documentElement.scrollWidth')<=w
-  if i<47:act('next')
+  if i<11:act('next')
  assert p.evaluate("Object.keys(JSON.parse(localStorage.getItem('campus2027:local') || '{}').done || {}).length")==0
- print('48 lessons OK',w)
+ assert not L('[data-action=next]').count()
+ print('12 public lessons and end of syllabus OK',w)
  p.evaluate('localStorage.clear()');p.reload();act('resume');act('pane:review')
  # The original one-click challenge was replaced by the full D1 assessment.
  # Seed a legitimate final phase, then drive the actual finish button in two tabs.

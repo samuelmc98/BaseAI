@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Aprende QA e inteligencia artificial con clases en español e inglés, ejercicios de JavaScript, laboratorios y controles de autoevaluación.">
+  <meta name="description" content="Aprende QA y JavaScript desde cero con 12 clases en español e inglés, simulaciones y pruebas de código.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <title>Base AI Study · QA e inteligencia artificial</title>
   <link rel="stylesheet" href="css/utilities.css">
@@ -17,7 +17,7 @@
   <script src="js/modules/theme.js?v=it020"></script>
   <link rel="stylesheet" href="css/journey.css?v=it020">
   <style>[data-tutor-ui][hidden]{display:none!important}</style>
-<link rel="stylesheet" href="css/start.css?v=it021">
+<link rel="stylesheet" href="css/start.css?v=it022">
 </head>
 <body class="portal-shell bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
 
@@ -55,20 +55,20 @@
       </div>
     </div>
 
+  </header>
     <!-- Menú móvil -->
     <div role="navigation" aria-label="Principal" class="portal-mobile-nav lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 text-xs font-medium">
-      <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Campus</button>
-      <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Biblioteca IA</button>
-      <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso IA</button>
-      <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Proyectos</button>
+      <button data-nav="inicio" data-action="view:inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Inicio</button>
+      <button data-nav="lesson" data-action="view:lesson" onclick="BaseIA.App.navigate('lesson')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Aula</button>
+      <button data-nav="plan" data-action="view:plan" onclick="BaseIA.App.navigate('plan')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Programa</button>
+      <button data-nav="record" data-action="view:record" onclick="BaseIA.App.navigate('record')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso</button>
     </div>
-  </header>
 <p id="language-status" role="status" translate="no" hidden></p>
   <nav class="portal-rail" aria-label="Principal">
-          <button data-nav="inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">⌂</span><span>Campus</span></button>
-          <button data-nav="academia" onclick="BaseIA.App.navigate('academia')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">▤</span><span>Biblioteca IA</span></button>
-          <button data-nav="aprendizaje" onclick="BaseIA.App.navigate('aprendizaje')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◷</span><span>Progreso IA</span></button>
-          <button data-nav="laboratorio" onclick="BaseIA.App.navigate('laboratorio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◇</span><span>Proyectos</span></button>
+          <button data-nav="inicio" data-action="view:inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">⌂</span><span>Inicio</span></button>
+          <button data-nav="lesson" data-action="view:lesson" onclick="BaseIA.App.navigate('lesson')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">▤</span><span>Aula</span></button>
+          <button data-nav="plan" data-action="view:plan" onclick="BaseIA.App.navigate('plan')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◷</span><span>Programa</span></button>
+          <button data-nav="record" data-action="view:record" onclick="BaseIA.App.navigate('record')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◇</span><span>Progreso</span></button>
         </nav>
 
   <!-- ESPACIO PUBLICITARIO SUPERIOR MODULAR -->
@@ -82,123 +82,6 @@
 
     <!-- VISTA 1: INICIO / TIENDA -->
     <section id="view-inicio" class="view-section"></section>
-
-    <!-- VISTA 2: ACADEMIA IA -->
-    <section id="view-academia" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Itinerario Profesional · 10 Niveles</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Biblioteca IA</h2>
-          <p class="text-sm text-slate-600 mt-1">Material adicional del programa anterior. El itinerario personalizado y sus evaluaciones están en Campus.</p>
-        </div>
-        <div id="academia-review-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-xs px-4 py-2.5 rounded-lg flex items-center gap-2">
-          <span class="font-bold">Repaso recomendado:</span>
-          <span id="academia-review-text"></span>
-        </div>
-      </div>
-
-      <div id="levels-grid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8"></div>
-      <div id="level-detail-container" class="bg-white border border-slate-200 rounded-2xl p-6"></div>
-    </section>
-
-    <!-- VISTA 3: MI APRENDIZAJE -->
-    <section id="view-aprendizaje" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Espacio Privado de Estudio</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Progreso de la biblioteca IA</h2>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="BaseIA.Store.exportJSON()" class="text-xs font-mono bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-3 py-2 rounded-lg transition">
-            Exportar Backup JSON
-          </button>
-          <label class="text-xs font-mono bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 px-3 py-2 rounded-lg cursor-pointer transition">
-            Importar JSON
-            <input type="file" accept=".json" onchange="BaseIA.Store.importJSON(event, () => BaseIA.Aprendizaje.render())" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <div class="grid lg:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white border border-slate-200 p-5 rounded-xl">
-          <div class="text-xs font-mono text-slate-500 uppercase">Dominio Nivel 1</div>
-          <div id="kpi-progress" class="text-3xl font-extrabold text-slate-950 mt-1">0%</div>
-          <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
-            <div id="kpi-progress-bar" class="bg-blue-600 h-full transition-all" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 p-5 rounded-xl">
-          <div class="text-xs font-mono text-slate-500 uppercase">Módulos Superados (≥70%)</div>
-          <div id="kpi-modules" class="text-3xl font-extrabold text-slate-950 mt-1">0 / 3</div>
-          <div class="text-xs text-slate-500 mt-2">Requiere test aprobado</div>
-        </div>
-        <div class="bg-white border border-slate-200 p-5 rounded-xl">
-          <div class="text-xs font-mono text-slate-500 uppercase">Tiempo de Estudio</div>
-          <div id="kpi-time" class="text-3xl font-extrabold text-slate-950 mt-1 font-mono">00:00:00</div>
-          <div class="text-xs text-slate-500 mt-2">Guardado en navegador</div>
-        </div>
-      </div>
-
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">
-        <h3 class="text-lg font-bold text-slate-950 mb-1">Sistema de Aprendizaje Adaptativo</h3>
-        <p class="text-xs text-slate-500 mb-4">Cualquier evaluación con puntuación inferior al 70 % activa automáticamente una recomendación de repaso prioritario.</p>
-        <div id="adaptive-recommendations" class="space-y-3"></div>
-      </div>
-
-      <div class="grid lg:grid-cols-2 gap-6">
-        <div class="bg-white border border-slate-200 rounded-2xl p-6">
-          <h3 class="text-base font-bold text-slate-950 mb-2">Apuntes Personales</h3>
-          <textarea id="personal-notes" oninput="BaseIA.Aprendizaje.saveNotes(this.value)" rows="6" placeholder="Escribe aquí tus dudas, comandos o resúmenes..." class="w-full text-sm border border-slate-200 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-          <p class="text-[11px] font-mono text-slate-400 mt-2">Guardado automático en localStorage.</p>
-        </div>
-
-        <div id="cert-printable" class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
-          <div>
-            <span class="font-mono text-xs uppercase text-slate-500">Acreditación Interna de Progreso</span>
-            <h3 class="text-lg font-bold text-slate-950 mt-1">Certificado Nivel 1: Fundamentos de Python</h3>
-            <p class="text-xs text-slate-600 mt-2">
-              Criterio de obtención: superar los 3 módulos del Nivel 1 con una calificación mínima del <strong>70 %</strong> en cada evaluación.
-              <br><span class="text-slate-400">Nota: Documento interno de seguimiento de Base AI Study; no constituye una titulación oficial externa.</span>
-            </p>
-          </div>
-          <div class="mt-5 flex items-center justify-between">
-            <span id="cert-status" class="text-xs font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-600">Bloqueado (0/3)</span>
-            <button id="cert-print-btn" onclick="window.print()" disabled class="text-xs font-semibold px-4 py-2 rounded-lg bg-slate-200 text-slate-500 cursor-not-allowed">
-              Imprimir / Guardar PDF
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VISTA 4: LABORATORIO -->
-    <section id="view-laboratorio" class="view-section hidden max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="mb-6">
-        <span class="font-mono text-xs uppercase text-blue-600 font-semibold">Portfolio y Documentación Técnica</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">Laboratorio de Proyectos</h2>
-        <p class="text-sm text-slate-600 mt-1">Documenta tus proyectos de IA y exporta su README.md. <span class="font-mono text-xs text-amber-700">(Ejecución aislada de Python con Pyodide prevista en Fase 4).</span></p>
-      </div>
-
-      <div class="grid lg:grid-cols-3 gap-6">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2" id="lab-project-list"></div>
-        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 id="lab-title" class="text-lg font-bold text-slate-950">Selecciona un proyecto</h3>
-            <button onclick="BaseIA.Laboratorio.exportReadme()" class="text-xs font-mono bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg">
-              Exportar README.md
-            </button>
-          </div>
-          <div>
-            <label class="block text-xs font-mono text-slate-500 mb-1">Arquitectura y decisiones técnicas</label>
-            <textarea id="lab-arch" oninput="BaseIA.Laboratorio.saveCurrent()" rows="4" class="w-full text-sm border border-slate-200 rounded-lg p-3"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-mono text-slate-500 mb-1">Código principal / Pseudocódigo (Python)</label>
-            <textarea id="lab-code" oninput="BaseIA.Laboratorio.saveCurrent()" rows="6" class="w-full font-mono text-xs bg-slate-950 text-emerald-300 border border-slate-800 rounded-lg p-3"></textarea>
-          </div>
-        </div>
-      </div>
-    </section>
 
   </main>
 
@@ -283,14 +166,11 @@
 <script defer src="js/data/i18n/en-12.js?v=it021"></script>
 <script defer src="js/data/i18n/en-13.js?v=it021"></script>
 <script defer src="js/data/i18n/en-14.js?v=it021"></script>
-<script defer src="js/data/review-en.js?v=it021"></script>
+<script defer src="js/data/review-en.js?v=it022"></script>
 <script defer src="js/modules/catalog-en.js?v=it021"></script>
-<script defer src="js/modules/language.js?v=it021"></script>
+<script defer src="js/modules/language.js?v=it022"></script>
   <script defer src="js/data/curriculum.js"></script>
   <script defer src="js/store.js"></script>
-  <script defer src="js/modules/academia.js?v=pages-005"></script>
-  <script defer src="js/modules/aprendizaje.js"></script>
-  <script defer src="js/modules/laboratorio.js"></script>
   <script defer src="js/modules/tutor.js?v=pages-005"></script>
   <script defer src="js/modules/auth.js"></script>
   <script defer src="js/modules/criterio.js?v=1"></script>
@@ -305,7 +185,7 @@
   <script defer src="js/data/practicas.js?v=it021"></script>
   <script defer src="js/modules/taller.js?v=it021"></script>
   <script defer src="js/modules/campus-state.js?v=it021"></script>
-  <script defer src="js/modules/campus.js?v=it021"></script>
-  <script defer src="js/app.js?v=pages-005"></script>
+  <script defer src="js/modules/campus.js?v=it022"></script>
+  <script defer src="js/app.js?v=it022"></script>
 </body>
 </html>

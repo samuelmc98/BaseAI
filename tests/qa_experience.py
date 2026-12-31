@@ -31,9 +31,9 @@ def run(b,w,t):
     if t=='light':p.locator('[data-theme-toggle]').click()
     width('portada');colors(L('[data-action=resume]'));shot('portada')
     # Other top-level areas share the new brand; avoid executing their old academic suites.
-    for nav in ['academia','aprendizaje','laboratorio']:
+    for nav in ['lesson','plan','record']:
         L('[data-nav="'+nav+'"]:visible').first.press('Enter')
-        assert L('#view-'+nav).is_visible();width(nav)
+        assert L({'lesson':'.flow','plan':'.syllabus','record':'.grade-list'}[nav]).is_visible();width(nav)
     L('[data-nav=inicio]:visible').first.press('Enter');act('resume')
     width('learn');shot('aprende')
     assert L('[data-pane=learn]').is_visible()

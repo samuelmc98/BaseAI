@@ -100,7 +100,10 @@ window.BaseIA.Campus = (() => {
     return !saveError;
   }
   // Availability depends on published material, never on a student's grades.
+  // Only release whole weeks after reviewing all six lessons in both languages.
+  const releasedWeeks=new Set([0,1]);
   const available=weeks.map((_,w)=>{
+    if(!releasedWeeks.has(w))return false;
     const lessons=detailed(w)?.lessons;
     return lessons?.length===days.length && days.every((_,d)=>{
       const item=lessons[d];
@@ -109,9 +112,22 @@ window.BaseIA.Campus = (() => {
     });
   });
   const published=weeks.map((_,i)=>i).filter(w=>available[w]);
-  const readyCount=plan.map((mod,m)=>mod[2].filter((_,i)=>available[moduleStart(m)+i]).length);
-  function moduleLabel(m,title){
-    return readyCount[m]?h(title):'<span aria-hidden="true">🔒</span> '+h(title)+' <small>En preparación</small>';
+  const publicSession=id=>Number.isInteger(id)&&id>=0&&!!available[Math.floor(id/6)];
+  function visibleStats(){
+    // Retain historical data and XP. Only published sessions contribute to course progress.
+    const all=state.stats(record),totalSessions=published.length*6;
+    const ids=published.flatMap(w=>days.map((_,d)=>6*w+d));
+    const sessions=ids.filter(i=>record.done[i]).length;
+    const demonstrated=ids.filter(i=>state.demonstrated(record,i)).length;
+    const exams=published.filter(w=>record.grades[w]>=state.PASS).length;
+    return {...all,sessions,totalSessions,demonstrated,exams,percent:Math.round(sessions*100/(totalSessions||1))};
+  }
+  function open(section){
+    if(storageKey!==localKey()||!record){load();goNext();}
+    if(!['lesson','record','plan'].includes(section)){render();return;}
+    if(section==='lesson'&&view==='home')goNext();
+    else if(view===section&&view==='lesson'){switchPane('learn');return;}
+    lastQuiz=null;view=section;draw();scrollContent();
   }
   function nextLesson(){
     for(const w of published){
@@ -123,7 +139,7 @@ window.BaseIA.Campus = (() => {
   function weekButton(w,sidebar=false){
     const label='Semana '+(w+1)+' · '+weeks[w].row[0];
     const cls=sidebar?'':'course-link';
-    if(!available[w])return '<button type="button" disabled class="'+cls+' pending-week"><span aria-hidden="true">🔒</span> '+h(label)+' <small>En preparación</small></button>';
+    if(!available[w])return '';
     const active=sidebar&&w===week&&view==='lesson';
     return button((record.done[w*6+5]?'✓ ':'')+label,'week:'+w,active?'selected':cls,active?'aria-current="page"':'');
   }
@@ -149,11 +165,6 @@ window.BaseIA.Campus = (() => {
     const date=new Date(Date.UTC(2027,0,4+w*7+d));
     return new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'}).format(date);
   }
-  function coursePercent(m){
-    const start=moduleStart(m)*6, length=plan[m][2].length*6;
-    let n=0;for(let i=start;i<start+length;i++)if(record.done[i])n++;
-    return Math.round(n/length*100);
-  }
   let slate=window.BaseAITheme?.isDark()??true;
   if(!window.BaseAITheme)try { slate=localStorage.getItem('study-theme')!=='light'; } catch {}
   document.addEventListener?.('bai-theme-change',event=>{slate=event.detail.dark;root.classList.toggle('slate',slate);});
@@ -161,7 +172,7 @@ window.BaseIA.Campus = (() => {
   const badges=()=>projects.map((p,i)=>days.every((_,j)=>record.retos[i*6+j]==='resuelto'&&record.done[i*6+j])&&record.grades[i]>=80);
   function startPath(){
     const total=Array.from({length:12},(_,i)=>Number(!!record.done[i])).reduce((a,b)=>a+b,0);
-    return `<section class="start-path"><div><strong>Primeras dos semanas</strong><small>${total} / 12</small></div>
+    return `<section class="start-path"><div><strong>Tu itinerario</strong><small>${total} / 12</small></div>
       ${button('01 · Investiga fallos y decide si publicar','start:0','secondary')}
       ${button('02 · Programa y prueba seis funciones','start:1','secondary')}</section>`;
   }
@@ -192,8 +203,8 @@ window.BaseIA.Campus = (() => {
   "El primer porcentaje es 0. En el segundo no hay denominador válido. El contrato usa null para distinguir la falta de datos de un resultado medido."
 ];
   function journey(stats){
-    const pending=Object.keys(record.retos).filter(k=>record.retos[k]==='repasar');
-    const earned=badges(), count=earned.filter(Boolean).length;
+    const pending=Object.keys(record.retos).filter(k=>publicSession(+k)&&record.retos[k]==='repasar');
+    const earned=badges(), count=published.filter(i=>earned[i]).length;
     const weekly=days.filter((_,i)=>record.retos[week*6+i]==='resuelto').length;
     const next=days.findIndex((_,i)=>record.retos[week*6+i]!=='resuelto');
     return `<section class="quest" aria-label="Progreso de retos">
@@ -201,8 +212,8 @@ window.BaseIA.Campus = (() => {
       <progress aria-label="Nivel actual" max="200" value="${stats.xp%200}"></progress>
       <div class="qrow"><b>${h(projects[week]?.[2])} · ${weekly}/6 retos</b>
       ${pending.length?button('Repasar errores ('+pending.length+')','retry:'+pending[0],'secondary'):next>=0?button('Reto del día '+(next+1),'retry:'+(week*6+next),'secondary'):'<span>✓ Retos resueltos</span>'}</div>
-      <details><summary>Insignias de proyecto · ${count}/8</summary><p>Cada reto breve suma 20 XP una sola vez. Cada control aprobado suma 100 XP. Gana la insignia al resolver los seis retos, completar las sesiones y aprobar el control. Puedes descansar sin perder puntos. Las entregas abiertas son autoevaluadas.</p>
-      <div class="badges">${projects.map((p,i)=>button((earned[i]?'◆ ':'◇ ')+p[2],'week:'+i,earned[i]?'earned':'secondary')).join('')}</div></details>
+      <details><summary>Insignias de proyecto · ${count}/${published.length}</summary><p>Cada reto breve suma 20 XP una sola vez. Cada control aprobado suma 100 XP. Gana la insignia al resolver los seis retos, completar las sesiones y aprobar el control. Puedes descansar sin perder puntos. Las entregas abiertas son autoevaluadas.</p>
+      <div class="badges">${published.map(i=>button((earned[i]?'◆ ':'◇ ')+projects[i][2],'week:'+i,earned[i]?'earned':'secondary')).join('')}</div></details>
     </section>`;
   }
   function evidencePanel(id,secondary=false){
@@ -254,21 +265,26 @@ window.BaseIA.Campus = (() => {
   }
   function draw(){
     root.classList?.toggle('slate',slate);
-    const stats=state.stats(record), next=nextLesson();
+    const stats=visibleStats(), next=nextLesson();
+    for(const nav of document.querySelectorAll?.('[data-nav]')||[]){
+      const selected=nav.dataset.nav===(view==='home'?'inicio':view);
+      nav.classList.toggle('nav-active',selected);
+      if(selected)nav.setAttribute('aria-current','page');else nav.removeAttribute('aria-current');
+    }
     if(view==='home'){
-    const first=!stats.sessions&&!Object.values(record.notes).some(Boolean)&&!Object.keys(record.grades).length;
+    const first=!stats.sessions&&!Object.keys(record.notes).some(k=>publicSession(+k)&&record.notes[k])&&!published.some(w=>record.grades[w]!=null);
     const topic=detailed(next.week)?.lessons[next.day];
     root.innerHTML=`
 
       <div class="hero journey-hero">
         <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
-        <h1>${first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
-        <p>${first?'Empieza desde cero con dos semanas de QA y JavaScript. Después, sigue con web, automatización e IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
+        <h1>${next.allDone?'Has completado las 12 clases':first?'QA y JavaScript desde cero':h(topic?.title || weeks[next.week].row[0])}</h1>
+        <p>${next.allDone?'Revisa tus decisiones y descarga tus dos dosieres desde la última clase de cada semana.':first?'Investiga fallos en aplicaciones simuladas y escribe seis funciones que podrás probar aquí mismo.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
           ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
           ${button('Ver programa','view:plan','secondary')}
         </div>
-        <p class="up-next">${first?'Primera clase · Qué hace un QA · 2 horas':stats.percent+' % del itinerario completado'}</p>
+        <p class="up-next">${first?'12 clases · 2 semanas · 24 horas de estudio':stats.percent+' % del itinerario completado'}</p>
         </div>
         <div class="journey-status" aria-label="Tu progreso">
           <div class="journey-stat"><span>Nivel</span><strong>${stats.level}</strong></div>
@@ -282,9 +298,6 @@ window.BaseIA.Campus = (() => {
       return;
     }
     root.innerHTML=`
-      <nav class="desk-nav" aria-label="Campus">
-        ${[['lesson','Aula'],['plan','Programa'],['record','Progreso']].map(([key,title])=>button(title,'view:'+key,'',view===key?'aria-current="page"':'')).join('')}
-      </nav>
       <p class="save-warning" role="alert" tabindex="-1" data-storage>${h(storageMessage())}</p>
       ${view!=='lesson'?`<div class="back-class">${button(next.allDone?'Repasar clases':'Continuar · Semana '+(next.week+1)+' / Día '+(next.day+1),'resume','primary')}</div>`:''}
       <div class="desk ${view==='lesson'?'classroom':''}">
@@ -521,23 +534,31 @@ window.BaseIA.Campus = (() => {
     </section>`;
   }
   function planView(){
-    return `<header class="lesson-banner"><p>Plan académico · 2027</p><h2>Programa de estudios</h2><p>Dos especialidades conectadas: QA Automation e ingeniería de IA.</p></header>
-    ${startPath()}<div class="resources">
-      <details class="resource"><summary><span>Laboratorios adicionales<small>Explora cuatro entornos de práctica</small></span></summary>
-        <nav class="lab-grid" aria-label="Laboratorios adicionales">${['qa','js','web','ai'].map((key,i)=>`<a href="labs/index.html?area=${key}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">${labIcons[i]}</svg>${['QA','JavaScript','Web','IA'][i]} ↗</a>`).join('')}</nav>
-      </details>
-      <details class="resource" data-http><summary><span>Práctica · HTTP 400 e integridad de datos<small>6 casos · Compara los registros antes y después</small></span></summary>${audit()}</details>
-    </div>
-    <div class="campus-work schedule-list">${plan.map(([name,project,rows],m)=>`<details class="course-card" ${m===current().m?'open':''}><summary>${moduleLabel(m,name)}</summary>
-      <div class="course-heading">${readyCount[m]?'<span>'+coursePercent(m)+'%</span>':''}</div>
-      <p><strong>Proyecto:</strong> ${h(project)}</p>
-      <p class="muted">${readyCount[m]?readyCount[m]*6+' clases completas · '+readyCount[m]*5+' preguntas de control':'Las clases de este bloque todavía no están disponibles.'}</p>
-      <progress value="${coursePercent(m)}" max="100" aria-label="Progreso de ${h(name)}"></progress>
-      <ul>${rows.map((_,i)=>`<li>${weekButton(moduleStart(m)+i)}${[11,12].includes(moduleStart(m)+i)?button('Practicar HTTP 400','audit:open','secondary'):''}</li>`).join('')}</ul>
-    </details>`).join('')}</div>`;
+    const aims=[
+      'Investiga reservas, tarifas y pagos. Entrega dos informes de incidencias y defiende tu decisión de lanzamiento.',
+      'Predice qué hará el código, corrige seis funciones y comprueba los resultados con 30 entradas.'
+    ];
+    return `<section class="syllabus">
+      <header><small>12 clases · 2 semanas · 24 horas de estudio</small>
+        <h1>Programa de estudios</h1>
+        <p>En cada clase encontrarás un ejemplo resuelto, un caso para practicar y una revisión de tus decisiones.</p>
+      </header>
+      <div class="week-pair">${published.map(w=>{
+        const count=days.filter((_,d)=>record.done[w*6+d]).length;
+        return `<details class="week-sheet" open>
+          <summary><span>Semana ${w+1}</span><small>${count} / 6</small></summary>
+          <h2>${h(weeks[w].row[0])}</h2><p>${h(aims[w]||weeks[w].row[1])}</p>
+          <ol>${detailed(w).lessons.map((u,d)=>`<li><button type="button" data-action="session:${6*w+d}"><span aria-hidden="true">${record.done[6*w+d]?'✓':'0'+(d+1)}</span><span>${h(u.title.split(' · ')[0])}</span></button></li>`).join('')}</ol>
+          ${button(count===6?'Repasar semana':count?'Continuar semana':'Empezar semana','week:'+w,'primary')}
+        </details>`;
+      }).join('')}</div>
+      <aside class="future-topics"><h2>Próximos contenidos</h2>
+      <p>Estamos preparando los siguientes bloques. Los publicaremos cuando sus prácticas y evaluaciones estén revisadas en ambos idiomas.</p>
+      <ul><li>Web, API y SQL</li><li>Automatización con Playwright</li><li>Python y evaluación de IA</li></ul></aside>
+    </section>`;
   }
   function recordView(){
-    const stats=state.stats(record);
+    const stats=visibleStats();
     return `<header class="lesson-banner"><p>Expediente local</p><h2>Seguimiento académico</h2><p>Resultados y entregas de tu propio itinerario.</p></header>
     <div class="campus-work">
       ${journey(stats)}
@@ -548,10 +569,10 @@ window.BaseIA.Campus = (() => {
       <p class="muted">Antes de importar, exporta tu progreso actual. La copia sustituirá los datos de este perfil en este navegador.</p>
       ${Object.keys(record.evidenceArchive||{}).length?'<details class="fold"><summary>Evidencia anterior conservada</summary><p>Los intentos antiguos se conservan en el JSON de progreso; no se confunden con los nuevos retos. No se pierde XP ni la marca de clase recorrida.</p><ul>'+Object.entries(record.evidenceArchive).map(([k,v])=>'<li>Clase '+(+k.split(':')[0]+1)+' · registro histórico '+(+k.split(':')[1]+1)+'</li>').join('')+'</ul></details>':''}
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
-      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[...new Set([0,1,2,3,4,5,...BaseIA.Evidence.ids])].map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
+      ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[...new Set([0,1,2,3,4,5,...BaseIA.Evidence.ids])].filter(publicSession).map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
-        if(!available[w]&&record.grades[w]===undefined)return "";
+        if(!available[w])return "";
         const grade=record.grades[w],done=days.filter((_,d)=>record.done[w*6+d]).length;
         return `<div class="grade-row">${weekButton(w)}
           <span>${done}/6</span><span class="${grade>=state.PASS?'pass':''}">${grade===undefined?'Pendiente':grade+'%'}</span></div>`;
@@ -627,7 +648,10 @@ window.BaseIA.Campus = (() => {
       return;
     }
     if(name==='view'&&arg===view){if(view==='lesson')switchPane('learn');return;}
-    if(name==='retry'&&/^\d+$/.test(arg)&&+arg<48){
+    if(name==='session'&&/^\d+$/.test(arg)&&publicSession(+arg)){
+      week=Math.floor(+arg/6);day=+arg%6;view='lesson';lastQuiz=null;draw();scrollContent();return;
+    }
+    if(name==='retry'&&/^\d+$/.test(arg)&&publicSession(+arg)){
       if(view!=='lesson'||week*6+day!==+arg){week=Math.floor(+arg/6);day=+arg%6;view='lesson';lastQuiz=null;draw();}
       switchPane('review',false);root.querySelector('[data-check]')?.scrollIntoView?.({block:'center'});return;
     }
@@ -656,7 +680,7 @@ window.BaseIA.Campus = (() => {
       if(tag&&ok)tag.textContent='RETO BREVE · ✓ RESUELTO';
       const xp=root.querySelector('.side-xp');if(xp)xp.textContent='Nivel '+state.stats(record).level+' · '+state.stats(record).xp+' XP';
       const total=root.querySelector('.road progress + small');
-      if(total)total.textContent=state.stats(record).exams+'/40 controles · '+state.stats(record).xp+' XP';
+      if(total)total.textContent=visibleStats().exams+'/'+published.length+' controles · '+state.stats(record).xp+' XP';
       return;
     }
 
@@ -785,5 +809,5 @@ window.BaseIA.Campus = (() => {
     const unit=detailed()?.lessons[day],topic=current().row;
     return 'Campus QA e IA 2027 · Semana '+(week+1)+' · Día '+(day+1)+' · '+(unit?.title||topic[0])+' · Objetivo: '+(unit?.objectives.join('. ')||topic[1])+' · Actividad: '+(unit?.tasks.join('. ')||BaseIA.guias?.[week]?.tasks[day]||topic[2]);
   }
-  return {render,context};
+  return {render,context,open};
 })();

@@ -26,24 +26,9 @@ window.BaseIA.App = {
   },
 
   navigate(view) {
-    if (!['inicio', 'academia', 'aprendizaje', 'laboratorio'].includes(view)) view = 'inicio';
-    const state = window.BaseIA.Store.state;
-    state.currentView = view;
-
-    document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-    const target = document.getElementById(`view-${view}`);
-    if (target) target.classList.remove('hidden');
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.classList.toggle('nav-active', btn.dataset.nav === view);
-      if (btn.dataset.nav === view) btn.setAttribute('aria-current','page'); else btn.removeAttribute('aria-current');
-    });
-
-    if (view === 'inicio') window.BaseIA.Campus.render();
-    if (view === 'academia') window.BaseIA.Academia.render();
-    if (view === 'aprendizaje') window.BaseIA.Aprendizaje.render();
-    if (view === 'laboratorio') window.BaseIA.Laboratorio.render();
-
+    // Retired IA routes in older profiles always return to the public campus.
+    window.BaseIA.Store.state.currentView='inicio';
+    window.BaseIA.Campus.open(view);
     window.BaseIA.Store.save(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },

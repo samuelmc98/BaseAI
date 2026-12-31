@@ -5,6 +5,9 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 def route(r):
+    # Offline fixture for historical progress across all eight authored weeks.
+    if urlparse(r.request.url).path=='/js/modules/campus.js':
+        return r.fulfill(content_type='application/javascript',body=Path('js/modules/campus.js').read_text().replace('const releasedWeeks=new Set([0,1]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'))
     url = urlparse(r.request.url)
     f = Path(url.path[1:] or "index.html").resolve()
     if url.hostname == "qa.github.io" and f.is_relative_to(Path.cwd()) and f.is_file():

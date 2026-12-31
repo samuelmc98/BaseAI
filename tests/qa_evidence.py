@@ -21,9 +21,14 @@ def route(r):
     else:
         r.abort()
 
+def archive_route(r):
+    if urlparse(r.request.url).path=='/js/modules/campus.js':
+        return r.fulfill(content_type='application/javascript',body=(ROOT/'js/modules/campus.js').read_text().replace('const releasedWeeks=new Set([0,1]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'))
+    return route(r)
+
 def run(b, width, theme):
     ctx = b.new_context(viewport={'width': width, 'height': 820}, is_mobile=width < 500, has_touch=width < 500, reduced_motion='reduce')
-    ctx.route('**/*', route)
+    ctx.route('**/*', archive_route)
     p = ctx.new_page()
     p.set_default_timeout(10000)
     errors, dialogs = [], []
@@ -36,7 +41,7 @@ def run(b, width, theme):
     def record(): return p.evaluate("JSON.parse(localStorage['campus2027:local']||'{}')")
     def check_width(label): assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width, theme, label)
     def goto_lesson(id, pane):
-        if not L('.desk-nav').count(): act('resume')
+        if L('.journey-hero').count(): act('resume')
         act('view:plan')
         week = L('[data-action="week:' + str(id // 6) + '"]')
         week.locator('xpath=ancestor::details').evaluate('(e)=>e.open=true')

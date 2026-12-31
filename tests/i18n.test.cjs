@@ -31,3 +31,10 @@ test('The gym, restaurant, box office and code review use the right terminology'
  ])assert.equal(translate(source),expected);
  for(const code of ['casos[i].ok = true','casos[i].ok === true','casos[i].ok === false'])assert.equal(translate(code),code);
 });
+
+test('Practice prompts preserve executable JavaScript and parameter names',()=>{
+ const loop='for (let i = 1; i < casos.length; i++) { if (casos[i].ok = true) pasan++; }';
+ assert.equal(translate(loop),loop);
+ const prompt=translate('Contrato: función porcentaje(pasan,total) devuelve Math.round(100*pasan/total), y null para total = 0. Antes de ejecutar, predice.');
+ for(const part of ['porcentaje(pasan,total)','Math.round(100*pasan/total)','null','total = 0'])assert.ok(prompt.includes(part));
+});

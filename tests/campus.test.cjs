@@ -110,7 +110,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   const fakeRoot={classList:{toggle:(name,value)=>themes.push(value)},innerHTML:'',addEventListener:(type,fn)=>{handlers[type]=fn},querySelector:s=>elements[s]||null};
   const env={console,document:{getElementById:()=>fakeRoot},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v}};
   env.window=env;env.BaseIA={Store:{state:{user:null}},Tutor:{toggle(){}}};vm.createContext(env);
-  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),env);
+  for(const f of ['js/data/campus.js','js/data/campus-enero.js','js/data/campus-guias.js','js/data/lecturas.js','js/data/practicas.js','js/modules/taller.js','js/modules/campus-state.js','js/modules/campus.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8').replace('const releasedWeeks=new Set([0,1]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'),env);
   env.BaseIA.Campus.render();
   assert.match(fakeRoot.innerHTML,/class="hero journey-hero"/);
   handlers.click({target:{closest:()=>({dataset:{action:'resume'}})}});
@@ -136,7 +136,7 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
     assert.equal(notes.value,'borrador');
   }
   notes.value='';
-  assert.match(fakeRoot.innerHTML,/Ir a la práctica/);assert.match(fakeRoot.innerHTML,/Programa/);
+  assert.match(fakeRoot.innerHTML,/Ir a la práctica/);assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/data-nav="plan"[^>]*>Programa/);
   assert.equal((fakeRoot.innerHTML.match(/data-action="day:/g)||[]).length,6);
   assert.match(fakeRoot.innerHTML,/data-pane="lab" hidden/);
   assert.equal(themes.at(-1),true);
@@ -208,12 +208,12 @@ test('Campus renderer initializes lessons, navigates, and persists notes (DOM st
   click('complete');assert.ok(fakeRoot.innerHTML.includes(delivery));assert.match(fakeRoot.innerHTML,/Casos positivos/);
   assert.equal(JSON.parse(storage['campus2027:local']).notes[0],delivery);
   assert.doesNotMatch(fakeRoot.innerHTML,/Aprende QA e inteligencia artificial/);
-  click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);assert.equal((fakeRoot.innerHTML.match(/labs\/index.html\?area=/g)||[]).length,4);
+  click('view:plan');assert.match(fakeRoot.innerHTML,/Programa de estudios/);assert.equal((fakeRoot.innerHTML.match(/data-action="session:/g)||[]).length,48);
   for(const view of ['plan','record']){
     click('view:'+view);
     const html=fakeRoot.innerHTML;
-    assert.equal((html.match(/<summary><span aria-hidden="true">🔒/g)||[]).length,view==='plan'?8:0);
-    assert.equal((html.match(/disabled class="[^"]*pending-week/g)||[]).length,view==='plan'?32:0);
+    assert.equal((html.match(/<summary><span aria-hidden="true">🔒/g)||[]).length,0);
+    assert.equal((html.match(/disabled class="[^"]*pending-week/g)||[]).length,0);
     for(const w of Array.from({length:32},(_,i)=>i+8)){
       assert.ok(!html.includes('data-action="week:'+w+'"'));
       click('week:'+w);assert.equal(fakeRoot.innerHTML,html);

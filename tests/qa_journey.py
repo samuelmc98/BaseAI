@@ -48,23 +48,21 @@ def run(b,w,t):
         await img.decode();return img.naturalWidth>0}""")
     assert L('[data-nav=inicio]:visible').count()==1
     assert L('[data-nav=inicio]:visible').get_attribute('aria-current')=='page'
-    for nav in ['academia','aprendizaje','laboratorio']:
+    for nav in ['lesson','plan','record']:
         L('[data-nav="'+nav+'"]:visible').press('Enter')
-        assert L('#view-'+nav).is_visible()
+        assert L({'lesson':'.flow','plan':'.syllabus','record':'.grade-list'}[nav]).is_visible()
         assert L('[data-nav="'+nav+'"]:visible').get_attribute('aria-current')=='page'
         check(nav);shot(nav)
-        if nav=='academia' and t=='slate':
-            assert L('#levels-grid button').first.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(21, 43, 75)'
     L('[data-nav=inicio]:visible').press('Enter');act('resume')
-    check('aprende');assert L('.desk-nav').bounding_box()['y']>=60;shot('aprende')
+    check('aprende');assert L('.flow-title').bounding_box()['y']>=60;shot('aprende')
     # Even during a long lesson, only the global header follows the viewport.
     for pane in ['learn','lab','review']:
         act('pane:'+pane)
-        before=p.eval_on_selector_all('.desk-nav,.week-index,.flow-steps','els=>els.map(e=>e.getBoundingClientRect().top)')
+        before=p.eval_on_selector_all('.flow-title,.week-index,.flow-steps','els=>els.map(e=>e.getBoundingClientRect().top)')
         assert len(before)==3
         p.evaluate("window.scrollTo({top:850,behavior:'instant'})")
         dy=p.evaluate('scrollY')
-        after=p.eval_on_selector_all('.desk-nav,.week-index,.flow-steps','els=>els.map(e=>e.getBoundingClientRect().top)')
+        after=p.eval_on_selector_all('.flow-title,.week-index,.flow-steps','els=>els.map(e=>e.getBoundingClientRect().top)')
         assert dy>0 and all(abs(a-b+dy)<2 for a,b in zip(after,before)),(w,t,pane,before,after,dy)
         p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
     if t=='light':
@@ -108,7 +106,7 @@ def run(b,w,t):
     p.goto('https://qa.github.io/');check('persistencia')
     assert not errors,errors
     c.close()
-    print(f'{w} {t}: portada, biblioteca, progreso IA, proyectos, seis clases y pestañas, semana 2, programa, expediente, cinco laboratorios/revisor sin borradores legales; tema y borrador OK',flush=True)
+    print(f'{w} {t}: portada, aula, programa, progreso, seis clases y pestañas, semana 2, programa, expediente, cinco laboratorios/revisor sin borradores legales; tema y borrador OK',flush=True)
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
     for w,t in [(1366,'slate'),(360,'slate'),(1366,'light'),(360,'light')]:run(b,w,t)
