@@ -442,6 +442,7 @@ window.BaseIA.Campus = (() => {
           <h2>${h(question)}</h2>
           <p>${h(concept)}</p><p>${h(reason)}</p>
           <aside class="worked"><h3>Ejemplo explicado</h3><p>${h(example)}</p></aside>
+          ${week===2?`<booking-check data-no-translate data-day="${day}"></booking-check>`:''}
           ${id<12?`<aside class="worked transfer"><h3>Antes de practicar</h3><p>${h(transfer[id*2])}</p><details><summary>Contrastar mi razonamiento</summary><p>${h(transfer[id*2+1])}</p></details></aside>`:''}
           <details class="fold"><summary>Profundizar en el tema</summary>
           ${unit.theory.map(t=>'<p>'+h(t)+'</p>').join('')}
@@ -811,3 +812,70 @@ window.BaseIA.Campus = (() => {
   }
   return {render,context,open};
 })();
+
+// IT-023. Formative only. Keep the same trace across language changes.
+if (typeof customElements !== 'undefined' && !customElements.get('booking-check')) {
+  customElements.define('booking-check', class extends HTMLElement {
+    connectedCallback() {
+      this.seats ??= 4 + Math.floor(Math.random()*6);
+      this.watch = new MutationObserver(()=>this.paint());
+      this.watch.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+      this.paint();
+    }
+    disconnectedCallback(){ this.watch.disconnect(); }
+    paint(){
+      const n=this.seats, en=document.documentElement.lang==='en';
+      const t=(es,eng)=>en?eng:es;
+      const [question,key,trace,why]=[
+        [t(`Quedan ${n} plazas. La pantalla descuenta dos al pulsar Reservar. Si la reserva se confirma, ¿cuántas plazas debe devolver una consulta actualizada al servidor?`,
+           `${n} seats remain. The screen subtracts two when you click Book. If confirmed, how many seats should a fresh server query return?`),
+         n-2,`UI → ${n-2} · GET /events/7 → ${n}`,
+         t('La lectura posterior contradice la pantalla. Repite con la misma sesión y sin caché antes de atribuir el fallo a la base de datos.',
+           'The later read contradicts the screen. Retry in the same session without caching before blaming the database.')],
+        [t('Hay dos regiones, Mañana y Tarde. Cada una contiene un botón Reservar. ¿Cuántas coincidencias devuelve buscar por rol de botón y nombre Reservar en toda la página?',
+           'Two regions, Morning and Afternoon, each contain a Book button. How many matches does a page-wide search by button role and name Book return?'),
+         2,t('Tras reordenar, Tarde aparece primero.','After reordering, Afternoon appears first.'),
+         t('Elegir el primero cambia el turno. Acota la búsqueda a Mañana y comprueba el turno en la confirmación. Prueba también con el teclado.',
+           'Picking the first button changes the time slot. Scope the search to Morning and verify the slot in the confirmation. Try the keyboard too.')],
+        [t(`Quedan ${n} plazas. El contrato exige 409 sin cambios si se supera el cupo. Pides ${n+1}. ¿Qué disponibilidad esperas después?`,
+           `${n} seats remain. The contract requires 409 with no changes when capacity is exceeded. You request ${n+1}. How many seats should remain?`),
+         n,`POST /bookings → 409 · GET /events/7 → ${n-1}`,
+         t('El código cumple, pero falta una plaza. Registra el valor inicial y el final y descarta reservas simultáneas.',
+           'The status matches, but one seat is missing. Record both counts and rule out concurrent bookings.')],
+        [t('El servicio acepta solo enteros positivos en seats. Un tipo incorrecto debe devolver 400. ¿Qué código esperas para {"seats":"2"}?',
+           'The service accepts only positive integers in seats. Wrong types must return 400. Which status do you expect for {"seats":"2"}?'),
+         400,'POST /bookings → 201 · {"seats":2}',
+         t('El JSON de entrada es válido, pero las comillas indican texto. El servicio aceptó un tipo prohibido. Compara con 2 sin comillas.',
+           'The input is valid JSON, but the quotes indicate a string. The service accepted a forbidden type. Compare with an unquoted 2.')],
+        [t('La lista empieza vacía. Una compra de dos plazas debe generar una sola reserva. ¿Cuántos identificadores distintos esperas al volver a abrir la lista?',
+           'The list starts empty. Buying two seats must create a single booking. How many distinct IDs should appear when you reopen the list?'),
+         1,'POST → 201 · GET /bookings → [71,72]',
+         t('Hay dos identificadores para una compra. Comprueba el número de solicitudes antes de concluir que hubo un doble clic.',
+           'There are two IDs for one purchase. Check the request count before concluding that someone clicked twice.')],
+        [t('El informe contiene 3 casos al ejecutar git add report.md. Añades un cuarto y ejecutas git commit sin opciones ni otro git add. ¿Cuántos casos podrá leer otra persona en ese commit?',
+           'The report has 3 cases when you run git add report.md. You add a fourth and run git commit without flags or another git add. How many cases can a reviewer read in that commit?'),
+         3,'git diff → + QA-04',
+         t('El cuarto caso quedó en tu copia de trabajo. Prepara el cambio, revisa git diff --cached y registra la versión que reproduce la incidencia.',
+           'The fourth case stayed in your working copy. Stage the change, review git diff --cached and record the version that reproduces the issue.')]
+      ][Number(this.dataset.day)];
+      if(!this.firstChild){
+        this.innerHTML='<aside class="worked transfer"><h3></h3><p></p><label><span></span> <input size="6" inputmode="numeric" maxlength="5"></label> <button type="button" class="secondary"></button><p role="status"></p></aside>';
+        const input=this.querySelector('input');
+        this.querySelector('button').onclick=()=>{
+          this.answer=input.value.trim();
+          this.paint();
+        };
+        input.oninput=()=>{this.answer=undefined;this.paint();};
+      }
+      const set=(selector,value)=>{this.querySelector(selector).textContent=value;};
+      set('h3',t('Reservas · Predice antes de comprobar','Bookings · Predict before checking'));
+      set('p',question);
+      set('span',t('Predicción numérica','Numeric prediction'));
+      set('button',t('Ver el registro simulado','Show simulated log'));
+      set('[role=status]',this.answer===undefined?'':!/^\d+$/.test(this.answer)?
+        t('Introduce un número entero.','Enter a whole number.'):
+        (Number(this.answer)===key?t('Predicción correcta.','Correct prediction.'):t('Valor esperado','Expected value')+' '+key+'.')+
+        ' '+trace+'. '+why+' '+t('Anota qué puedes demostrar y qué falta comprobar.','Record what you can prove and what still needs checking.'));
+    }
+  });
+}

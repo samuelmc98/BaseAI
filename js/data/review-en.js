@@ -873,8 +873,8 @@ BaseIA.ReviewEN=(()=>{
   "€9 for adults and €6 for children under 12"
  ],
  [
-  "Afirmación 5 («Deshacer el borrado funciona») es Inventada: no aparece en el registro del agente.",
-  "Claim 5 (“Undoing a deletion works”) is fabricated. The agent’s log contains no such action."
+  "Afirmación 5. El registro no muestra que se probara Deshacer. «Sin evidencia» es la conclusión prudente. También se admite «Inventada» si se refiere a la prueba que el agente da por hecha.",
+  "Claim 5. The log shows no test of Undo. The cautious conclusion is that evidence is missing. We also accept fabrication when it refers to the test the agent implied it ran."
  ],
  [
   "Ambigüedad del requisito: «Se puede devolver antes de la sesión» no define un plazo límite.",
@@ -2523,8 +2523,8 @@ BaseIA.ReviewedTemplates=new Map([
   "Separate invalid inputs (<1, >⟦0⟧, decimals), free parking (1–⟦1⟧), exact hours, the price cap (⟦2⟧) and the resident discount after applying the cap."
  ],
  [
-  "Calentamiento BVA: ⟦0⟧ · Auditoría IA: ⟦1⟧/6 (inventada: ⟦2⟧) · Fallo oculto reproducido: ⟦3⟧.",
-  "Boundary value warm-up: ⟦0⟧ · AI audit: ⟦1⟧/6 (fabrication identified: ⟦2⟧) · Hidden failure reproduced: ⟦3⟧."
+  "Calentamiento BVA: ⟦0⟧ · Auditoría IA: ⟦1⟧/6 (afirmación 5: ⟦2⟧) · Fallo oculto reproducido: ⟦3⟧.",
+  "Boundary value warm-up: ⟦0⟧ · AI audit: ⟦1⟧/6 (claim 5: ⟦2⟧) · Hidden failure reproduced: ⟦3⟧."
  ],
  [
   "Encargo de Producto: «Los socios del gimnasio reservan clases. Hay ⟦0⟧ plazas. Se puede cancelar con antelación. Si la clase se llena, hay lista de espera. Con la cuota impagada no se puede reservar.»",

@@ -633,17 +633,18 @@ BaseIA.Semana1Retos = (() => {
     if (id === 4) {
       const warmSet = new Set((a.warmup || []).map(parseMoney));
       const warmOk = warmSet.size === 3 && warmSet.has(2999) && warmSet.has(3000) && warmSet.has(3001);
-      const claimHits = d5Claims.filter((c, i) => a.claims?.[i] === c.key).length;
-      const inventedOk = a.claims?.[4] === 3;
+      const unsupportedOk = [1,3].includes(a.claims?.[4]);
+      const claimHits = d5Claims.filter((c, i) => c.critical ? unsupportedOk : a.claims?.[i] === c.key).length;
+      
       const bugOk = (a.boardActions===undefined?!!a.bugReproduced:replayBoard(a.variant,a.boardActions).bugTriggered) && a.bugPick === a.variant;
       const promptOk = visible(a.promptOracle) && visible(a.promptEvidence) && visible(a.promptBlocked);
-      const pass = warmOk && claimHits >= 5 && inventedOk && bugOk && promptOk;
+      const pass = warmOk && claimHits >= 5 && unsupportedOk && bugOk && promptOk;
       return {
-        score: Number(warmOk) + claimHits + Number(bugOk), max: 8, critical: warmOk && inventedOk && bugOk, pass, assisted,
-        summary: `Calentamiento BVA: ${warmOk ? 'OK' : 'fallo'} · Auditoría IA: ${claimHits}/6 (inventada: ${inventedOk ? 'sí' : 'no'}) · Fallo oculto reproducido: ${bugOk ? 'sí' : 'no'}.`,
+        score: Number(warmOk) + claimHits + Number(bugOk), max: 8, critical: warmOk && unsupportedOk && bugOk, pass, assisted,
+        summary: `Calentamiento BVA: ${warmOk ? 'OK' : 'fallo'} · Auditoría IA: ${claimHits}/6 (afirmación 5: ${unsupportedOk ? 'sí' : 'no'}) · Fallo oculto reproducido: ${bugOk ? 'sí' : 'no'}.`,
         feedback: [
           'Fronteras al céntimo de «gratis desde 30 €»: 29,99 €, 30,00 € y 30,01 €.',
-          'Afirmación 5 («Deshacer el borrado funciona») es Inventada: no aparece en el registro del agente.',
+          'Afirmación 5. El registro no muestra que se probara Deshacer. «Sin evidencia» es la conclusión prudente. También se admite «Inventada» si se refiere a la prueba que el agente da por hecha.',
           'Fallo oculto de esta variante: ' + (d5BugChoices.find(b => b.key === a.variant)?.label || '') + '.',
           'Tu encargo corregido para la IA consta como «redacción pendiente de revisión».'
         ]
