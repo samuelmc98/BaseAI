@@ -83,10 +83,6 @@ booking-check [role=status]:empty{display:none}
 .flow .study-mini button[data-restart]{background:transparent;color:inherit;text-decoration:underline;border:0}
 .flow .study-mini textarea{display:block;width:100%;margin-top:.6rem;font:inherit}
 .flow .study-mini .decision-result{background:#d7f6ef;color:#103e39;padding:.85rem;border-radius:10px;scroll-margin-top:100px}
-.syllabus .week-sheet summary span:first-child:before{display:inline-block;content:"";width:.7em;height:.7em;background:#10b981;border:1px solid currentColor;margin-inline-end:.65em;border-radius:50%}
-.syllabus .week-sheet:nth-child(2) summary span:first-child:before{border-radius:2px;background:#a78bfa}
-.syllabus .week-sheet:nth-child(3) summary span:first-child:before{border-radius:2px;transform:rotate(45deg);background:#fbbf24}
-.syllabus .week-sheet:nth-child(4) summary span:first-child:before{border-radius:50% 0;background:#38bdf8}
 @media(prefers-reduced-motion:no-preference){
  .decision-result{animation:decision-in .18s ease-out}
  @keyframes decision-in{from{transform:translateY(4px);opacity:.5}to{transform:none;opacity:1}}
@@ -100,3 +96,49 @@ html[data-loading-english] body{visibility:hidden}
 html[data-loading-english]::before{content:"Base AI Study · Loading English…";display:block;text-align:center;padding:22vh 1rem;font:600 1rem/1.5 system-ui;color:#162a43;background:#f4f7fb;position:fixed;inset:0;z-index:9999}
 html[data-loading-english][data-theme=slate]::before{background:#101b30;color:#f0f7ff}
 #language-toggle[aria-busy=true]{cursor:progress;outline:2px solid #10b981}
+
+/* Weekly artwork and optional walkthroughs share a palette in both themes. */
+#view-inicio [data-topic="0"]{--topic:#62edc0}
+#view-inicio [data-topic="1"]{--topic:#bea5ff}
+#view-inicio [data-topic="2"]{--topic:#ffbf62}
+#view-inicio [data-topic="3"]{--topic:#6ddafa}
+#view-inicio .flow-title .topic-name{display:inline-flex;align-items:center;gap:10px;overflow-wrap:anywhere;min-width:0}
+#view-inicio .topic-mark{height:32px;width:32px;flex:none;display:block}
+#view-inicio .topic-art{display:block;width:100%;height:auto;max-height:140px;background:#0b1830}
+#view-inicio .week-art .topic-art{max-height:120px}
+#view-inicio study-trace{display:block;margin:0 0 16px;min-width:0}
+#view-inicio .visual-trace{border-radius:16px;background:#101e36;color:#f5f8ff;border:1px solid #536781;overflow:hidden;border-inline-start:4px solid var(--topic)}
+#view-inicio .visual-trace summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:54px;padding:8px 14px;list-style:none;font:650 15px/1.35 system-ui;color:#f5f8ff}
+#view-inicio .visual-trace summary::-webkit-details-marker{display:none}
+#view-inicio .visual-trace summary:after{content:"";margin-inline-start:auto;width:8px;height:8px;border:solid var(--topic);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+#view-inicio .visual-trace[open] summary:after{transform:rotate(225deg)}
+#view-inicio .visual-trace [hidden]{display:none}
+#view-inicio .trace-main:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:center;padding:0 14px;gap:14px}
+#view-inicio .trace-main svg{border-radius:12px}
+#view-inicio .trace-content{min-width:0;overflow-wrap:anywhere}
+#view-inicio .trace-content strong{font:700 17px/1.35 system-ui;color:#fff}
+#view-inicio .trace-content ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;gap:6px;margin:12px 0}
+#view-inicio .trace-content li{display:grid;place-items:center;min-height:48px;color:#e5edf9;border:1px solid #647a9b;border-radius:9px;text-align:center;padding:6px 3px;margin:0;line-height:1.35;font-size:14px}
+#view-inicio .trace-content li[aria-current]{background:var(--topic);color:#091731;border-color:transparent;font-weight:750}
+#view-inicio .visual-trace p{font:400 16px/1.5 system-ui;color:#e0eaf8;margin:0}
+#view-inicio .trace-status{padding:10px 16px 16px}
+#view-inicio .trace-actions:not([hidden]){display:flex;gap:10px;padding:14px;flex-wrap:wrap}
+#view-inicio .trace-actions button{background:transparent;color:#fff;border:1px solid #8da1bf;border-radius:10px;min-height:44px;min-width:0;padding:9px 14px;font:650 15px/1.3 system-ui;cursor:pointer;flex:1 1 98px;white-space:normal}
+#view-inicio .trace-actions button:last-child{background:var(--topic);color:#091731;border-color:transparent;flex-grow:2}
+#view-inicio .trace-actions button:disabled{opacity:.55;cursor:default}
+#view-inicio .visual-trace :focus-visible{outline:3px solid white;outline-offset:3px}
+#view-inicio .visual-trace summary:focus-visible{outline-offset:-4px}
+[data-topic="0"] [data-frame="1"] .trace-motion{transform:translate(-23px,-10px)}
+[data-topic="0"] [data-frame="2"] .trace-motion{transform:translate(-37px,5px)}
+[data-topic="1"] [data-frame="1"] .trace-motion{transform:translateY(10px)}
+[data-topic="1"] [data-frame="2"] .trace-motion{transform:translateY(20px)}
+[data-topic="2"] [data-frame="0"] .trace-motion{transform:translateX(-48px)}
+[data-topic="2"] [data-frame="2"] .trace-motion{transform:translateX(24px)}
+[data-topic="3"] .trace-motion{transform-origin:163px 35px}
+[data-topic="3"] [data-frame="1"] .trace-motion{transform:rotate(-9deg)}
+[data-topic="3"] [data-frame="2"] .trace-motion{transform:rotate(-15deg)}
+@media(prefers-reduced-motion:no-preference){
+ .visual-trace .trace-motion{transition:transform .26s ease-out}
+ .trace-content li[aria-current]{animation:trace-focus .18s ease-out}
+ @keyframes trace-focus{from{transform:translateY(3px)}to{transform:none}}
+}

@@ -3,12 +3,6 @@ window.BaseIA.Campus = (() => {
   const state=BaseIA.CampusState;
   const root=document.getElementById('view-inicio');
   const weeks=plan.flatMap((mod,m)=>mod[2].map((row,position)=>({row,m,position})));
-  const labIcons=[
-    '<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M8 12l3 3 5-6"/>',
-    '<rect x="2" y="2" width="20" height="20" rx="4"/><text x="5" y="17" fill="currentColor" stroke="none" font-size="12" font-weight="700">JS</text>',
-    '<path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
-    '<path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10zM20 2v5M17.5 4.5h5"/>'
-  ];
   const days=['Aprender','Diseñar','Practicar','Contrastar','Repetir','Entregar'];
   const resources=[
     ['ISTQB · fundamentos de testing','https://www.istqb.org/'],
@@ -358,7 +352,7 @@ window.BaseIA.Campus = (() => {
       ${view!=='lesson'?`<div class="back-class">${button(next.allDone?'Repasar clases':'Continuar · Semana '+(next.week+1)+' / Día '+(next.day+1),'resume','primary')}</div>`:''}
       <div class="desk ${view==='lesson'?'classroom':''}">
         ${view==='lesson'?`<aside class="week-index">
-          <div class="week-art"><img alt="" src="assets/qa-career.webp"><span>SEMANA ${week+1}</span></div>
+          <div class="week-art">${BaseIA.Visuals?.scene(week)||'<img alt="" src="assets/qa-career.webp">'}<span>SEMANA ${week+1}</span></div>
           <details data-days><summary>${h(current().row[0])} · Día ${day+1}/6</summary>
           <nav aria-label="Clases de esta semana">${detailed().lessons.map((u,i)=>{const sid=week*6+i,st=state.sessionState(record,sid);const mark=st==='Competencia demostrada'?'★ ':record.done[sid]?'✓ ':('0'+(i+1)+'  ');return button(mark+u.title.split(' · ')[0],'day:'+i,'',i===day?'aria-current="step"':'');}).join('')}</nav>
           </details>
@@ -738,9 +732,9 @@ window.BaseIA.Campus = (() => {
     const [main,...sub]=unit.title.split(' · ');
     const earlier=day?`<details class="fold"><summary>Consultar días anteriores</summary>${detail.lessons.slice(0,day).map((prior,i)=>`<details><summary>Día ${i+1} · ${h(prior.title)}</summary><pre>${h(record.notes[week*6+i]||'Sin apuntes')}</pre></details>`).join('')}</details>`:'';
     return `
-    <div class="flow" data-current-pane="learn">
+    <div class="flow" data-current-pane="learn" data-topic="${week}">
       <header class="flow-title">
-        <div class="flow-meta"><span>${h(projects[week][0])}</span><span data-header-state>${record.done[id]?'✓ Completada · ':''}${h(state.sessionState(record,id))} · Día ${day+1} de 6</span></div>
+        <div class="flow-meta"><span class="topic-name">${BaseIA.Visuals?.badge(week)||''}<span>${h(projects[week][0])}</span></span><span data-header-state>${record.done[id]?'✓ Completada · ':''}${h(state.sessionState(record,id))} · Día ${day+1} de 6</span></div>
         <h1>${h(main)}</h1>
         ${sub.length?'<p>'+h(sub.join(' · '))+'</p>':''}
       </header>
@@ -762,6 +756,7 @@ window.BaseIA.Campus = (() => {
         <div class="flow-actions">${button('Ir a la práctica →','pane:lab','primary')}${saved?button('Revisar mi trabajo','pane:review','secondary'):''}</div>
       </section>
       <section data-pane="lab" hidden>
+        ${id<24&&BaseIA.Visuals?'<study-trace data-no-translate data-lesson="'+id+'"></study-trace>':''}
         ${week===0&&BaseIA.Semana1Retos?'':`<div class="lab-brief"><p>${h(unit.tasks[0])}</p>${id===23?'<p>Antes de ver el resultado, anota tu decisión. Para cada caso registra consulta, respuesta A y B, regla, veredicto y riesgo. Añade dos consultas inéditas con resultado esperado. Cierra con una decisión revisada, el control que comprobaste y una señal para detener el servicio.</p>':''}
         <details class="fold"><summary>Pasos y pista</summary><ol>${unit.tasks.slice(1).map(t=>'<li>'+h(t)+'</li>').join('')}</ol><p>${h(unit.hint)}</p><p><strong>Ejemplo de la actividad</strong> ${h(unit.example)}</p></details></div>`}
         ${academic?'<details class="fold" data-academic-artifact><summary>Qué debes entregar y cómo revisarlo</summary><p>'+h(academic.artifact)+'</p><ul>'+academic.rubric.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul><p>El texto abierto se revisa con estos criterios; no se acredita automáticamente.</p></details>':''}
@@ -865,7 +860,7 @@ window.BaseIA.Campus = (() => {
       <div class="week-pair">${published.map(w=>{
         const count=days.filter((_,d)=>record.done[w*6+d]).length;
         return `<details class="week-sheet" open>
-          <summary><span>Semana ${w+1}</span><small>${count} / 6</small></summary>
+          <summary>${BaseIA.Visuals?.badge(w)||''}<span>Semana ${w+1}</span><small>${count} / 6</small></summary>
           <h2>${h(weeks[w].row[0])}</h2><p>${h(aims[w]||weeks[w].row[1])}</p>
           <ol>${detailed(w).lessons.map((u,d)=>`<li><button type="button" data-action="session:${6*w+d}"><span aria-hidden="true">${record.done[6*w+d]?'✓':'0'+(d+1)}</span><span>${h(u.title.split(' · ')[0])}</span></button></li>`).join('')}</ol>
           ${button(count===6?'Repasar semana':count?'Continuar semana':'Empezar semana','week:'+w,'primary')}
