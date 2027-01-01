@@ -3437,6 +3437,16 @@ BaseIA.ReviewEN=(()=>{
   "¿Cuándo recibiré el dinero?": "When will I get my money back?",
   "Responde sin consultar la solución. El texto de justificación se conserva, pero requiere revisión humana.": "Answer without looking at the solution. Your written explanation is saved for human review."
 }))map.set(key,value);
+ for(const [key,value] of Object.entries({
+  "Un campo entrega «08». Si sumas 2 directamente obtienes «082». Con Number(\"08\") + 2 obtienes 10. Comprueba también el tipo.": "A field returns \"08\". Adding 2 directly gives \"082\". Number(\"08\") + 2 gives 10. Check the type too.",
+  "Para una edad mínima de 18, prueba 17, 18 y 19. Solo 18 distingue edad > 18 de edad >= 18.": "For a minimum age of 18, test 17, 18 and 19. Only 18 distinguishes age > 18 from age >= 18.",
+  "function doble(n) { console.log(n * 2) } imprime 12 con n = 6. El código que la llama recibe undefined. Prueba a sustituir console.log por return.": "function doble(n) { console.log(n * 2) } prints 12 for n = 6. The caller receives undefined. Try replacing console.log with return.",
+  "Cuenta los resultados true en [true, false, true]. El contador empieza en 0 y pasa por 1, 1 y 2. ¿Cuánto devuelve con una lista vacía?": "Count true results in [true, false, true]. The counter starts at 0 and goes through 1, 1 and 2. What does it return for an empty list?",
+  "Un envío suma los portes dos veces. Con portes de 0 € el fallo se oculta. Con un pedido de 10 € y portes de 2 €, esperarías 12 € y observarías 14 €.": "Shipping is added twice. Free shipping hides the defect. For a €10 order and €2 shipping, you expect €12 and see €14.",
+  "Cero aciertos en cinco pruebas da 0 %. Cero pruebas ejecutadas da null. Para 2 de 3, redondea 66,67 a 67 solo al final.": "Zero passes in five tests gives 0%. Zero executed tests gives null. For two out of three, round 66.67 to 67 only at the end.",
+  "Repetir control con otro orden": "Retake with a new order",
+  "No se pudo guardar el intento. Mantén esta pestaña abierta.": "Could not save this attempt. Keep this tab open."
+}))map.set(key,value);
  function find(key){
   if(/^Insignias de proyecto · [0-9]+[/]4$/.test(key))return key.replace('Insignias de proyecto','Project badges');
   if(/^Criterio de IA · [0-6][/]6 retos$/.test(key))return key.replace('Criterio de IA','AI judgement').replace('retos','challenges');

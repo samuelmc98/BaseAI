@@ -699,6 +699,15 @@ BaseIA.Competencias = (() => {
       // diez presupuestos ya validados de IT-011 sin sumar actividades.
       if(!unit.timePlan)unit.timePlan=['10 min: recuperación sin apuntes.','25 min: teoría.','15 min: ejemplo razonado.','45 min: taller y entregable.','15 min: práctica de transferencia.','10 min: contraste y reflexión.'];
     }
+    const jsExamples=[
+    "Un campo entrega «08». Si sumas 2 directamente obtienes «082». Con Number(\"08\") + 2 obtienes 10. Comprueba también el tipo.",
+    "Para una edad mínima de 18, prueba 17, 18 y 19. Solo 18 distingue edad > 18 de edad >= 18.",
+    "function doble(n) { console.log(n * 2) } imprime 12 con n = 6. El código que la llama recibe undefined. Prueba a sustituir console.log por return.",
+    "Cuenta los resultados true en [true, false, true]. El contador empieza en 0 y pasa por 1, 1 y 2. ¿Cuánto devuelve con una lista vacía?",
+    "Un envío suma los portes dos veces. Con portes de 0 € el fallo se oculta. Con un pedido de 10 € y portes de 2 €, esperarías 12 € y observarías 14 €.",
+    "Cero aciertos en cinco pruebas da 0 %. Cero pruebas ejecutadas da null. Para 2 de 3, redondea 66,67 a 67 solo al final."
+];
+    jsExamples.forEach((text,d)=>{BaseIA.enero[1].lessons[d].example=text;});
     const faroLessons=[
   [
     "Una tienda admite artículos sin abrir. «Se admite una caja precintada» aplica la regla. «Se reembolsa en efectivo» añade un medio de pago sin fuente.",

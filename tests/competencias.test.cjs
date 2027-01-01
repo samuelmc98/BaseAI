@@ -71,3 +71,28 @@ test('Static campus restricts scripts, connections and optional integrations',()
  assert.match(html,/connect-src 'none'/);
  assert.doesNotMatch(html,/\son\w+=|modules\/(auth|tutor)\.js/i);
 });
+
+test('IT025: six presentation orders keep canonical identities for all public questions',()=>{
+ vm.runInContext(fs.readFileSync('js/modules/study.js','utf8'),env);
+ const study=env.BaseIA.Study;
+ const orders=[];
+ for(let a=0;a<3;a++)for(let b=0;b<2;b++){
+   const choices=[(a+.5)/3,(b+.5)/2];
+   orders.push(study.order(3,()=>choices.shift()));
+ }
+ assert.equal(new Set(orders.map(a=>a.join())).size,6);
+ for(let w=0;w<4;w++){
+   const quiz=env.BaseIA.enero[w].quiz;
+   for(const ord of orders){
+     const picks=quiz.map(q=>ord[ord.findIndex(id=>q[1][id]===q[1][q[2]])]);
+     assert.equal(S.score(S.empty(),w,quiz,picks).grade,100);
+   }
+   const draft=study.attempt('test',quiz,0,null);
+   draft.answers[0]=0;draft.at=1;
+   assert.equal(study.attempt('test',quiz,0,draft),draft);
+   assert.notEqual(study.attempt('test',quiz,1,draft),draft);
+   draft.orders[1]=[0,0,2];
+   assert.notEqual(study.attempt('test',quiz,0,draft),draft);
+ }
+ assert.equal(new Set(env.BaseIA.enero[1].lessons.map(l=>l.example)).size,6);
+});

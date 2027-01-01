@@ -22,7 +22,14 @@ window.BaseIA.Campus = (() => {
     ['Documentación de Ragas','https://docs.ragas.io/'],
     ['Documentación de FastAPI','https://fastapi.tiangolo.com/']
   ];
-  let quizIndex=0;
+  let quizIndex=0, examDraft=null;
+  const examKey=()=>storageKey+':control-v1:'+week;
+  function saveExam(){
+    if(!lastQuiz&&examDraft&&BaseIA.Study&&!BaseIA.Study.store(examKey(),examDraft)){
+      const message=root.querySelector('[data-quiz-message]');
+      if(message)message.textContent='No se pudo guardar el intento. Mantén esta pestaña abierta.';
+    }
+  }
   let storageKey,record,week=0,day=0,view='lesson',lastQuiz=null,saveError=false;
   const h=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const button=(label,action,cls='',attrs='')=>`<button type="button" class="${cls}" data-action="${action}" ${attrs}>${h(label)}</button>`;
@@ -740,18 +747,21 @@ window.BaseIA.Campus = (() => {
   }
   function quizView(){
     const quiz=weekQuiz(),best=record.grades[week];
-    quizIndex=0;
+    if(!lastQuiz)examDraft=BaseIA.Study?.attempt(examKey(),quiz,record.attempts?.[week]||0,BaseIA.Study.read(examKey()))||
+      {at:0,answers:[],orders:quiz.map(q=>q[1].map((_,i)=>i))};
+    quizIndex=lastQuiz?0:examDraft.at;
     return `<section class="campus-exam"><h3>Control semanal</h3>
       <p>${quiz.length} ${quiz.length===1?'pregunta':'preguntas'} · objetivo 80 %. ${best===undefined?'Sin calificación.':'Mejor nota registrada (incluye controles anteriores): '+best+'% · Intentos: '+(record.attempts[week]||0)}</p>
       <form data-quiz>
-       <p data-question-count role="status">Pregunta 1 de ${quiz.length}</p>
-       ${quiz.map(([question,opts],i)=>`<fieldset data-question="${i}" ${i?'hidden':''}><legend>${i+1}. ${h(question)}</legend>
-        ${opts.map((text,j)=>`<label class="answer"><input type="radio" name="q${i}" value="${j}" ${lastQuiz?.answers[i]===j?'checked':''}><span>${h(text)}</span></label>`).join('')}
+       <p data-question-count role="status">Pregunta ${quizIndex+1} de ${quiz.length}</p>
+       ${quiz.map(([question,opts],i)=>`<fieldset data-question="${i}" ${i!==quizIndex?'hidden':''}><legend>${i+1}. ${h(question)}</legend>
+        ${examDraft.orders[i].map(j=>`<label class="answer"><input type="radio" name="q${i}" value="${j}" ${lastQuiz?"disabled":""} ${(lastQuiz||examDraft).answers[i]===j?'checked':''}><span>${h(opts[j])}</span></label>`).join('')}
         ${lastQuiz?`<p class="feedback ${lastQuiz.correct[i]?'pass':'fail'}">${lastQuiz.correct[i]?'Correcto.':'Revisa: '+h(opts[quiz[i][2]])+'.'} ${h(quiz[i][3])}</p>`:''}</fieldset>`).join('')}
        <div class="flow-actions">
-         <button type="button" class="secondary" data-action="question:prev" hidden>Anterior</button>
-         <button type="button" class="primary" data-action="question:next">Siguiente pregunta →</button>
-         <button class="primary" type="submit" hidden>Corregir control</button>
+         <button type="button" class="secondary" data-action="question:prev" ${quizIndex?"":"hidden"}>Anterior</button>
+         <button type="button" class="primary" data-action="question:next" ${quizIndex===quiz.length-1?"hidden":""}>Siguiente pregunta →</button>
+         <button class="primary" type="submit" ${lastQuiz||quizIndex!==quiz.length-1?'hidden':''}>Corregir control</button>
+         ${lastQuiz?button('Repetir control con otro orden','retest','secondary'):''}
        </div>
        <p tabindex="-1" data-quiz-message role="status">${lastQuiz?lastQuiz.grade+' % · '+(lastQuiz.grade>=state.PASS?'Control superado.':'Repasa y vuelve a intentarlo.'):''}</p>
       </form></section>`;
@@ -875,6 +885,10 @@ window.BaseIA.Campus = (() => {
       target.scrollIntoView({block:'start'});
       return;
     }
+    if(name==='retest'&&lastQuiz){
+      lastQuiz=null;root.querySelector('.campus-exam').outerHTML=quizView();
+      root.querySelector('[data-quiz] input').focus();return;
+    }
     if(name==='question'){
       const form=root.querySelector('[data-quiz]');
       const rows=form.querySelectorAll('[data-question]');
@@ -887,9 +901,12 @@ window.BaseIA.Campus = (() => {
       form.querySelector('[data-question-count]').textContent='Pregunta '+(quizIndex+1)+' de '+rows.length;
       form.querySelector('[data-action="question:prev"]').hidden=quizIndex===0;
       form.querySelector('[data-action="question:next"]').hidden=quizIndex===rows.length-1;
-      form.querySelector('[type=submit]').hidden=quizIndex!==rows.length-1;
+      form.querySelector('[type=submit]').hidden=!!lastQuiz||quizIndex!==rows.length-1;
       message.textContent='';
-      rows[quizIndex].querySelector('input:checked,input').focus();return;
+      if(!lastQuiz){examDraft.at=quizIndex;saveExam();}
+      const focus=lastQuiz?rows[quizIndex].querySelector('legend'):rows[quizIndex].querySelector('input:checked,input');
+      if(lastQuiz)focus.tabIndex=-1;
+      focus.focus();return;
     }
     if(name==='save-summary'&&view==='lesson'&&week===0&&BaseIA.Semana1Retos?.completed(day,record.evidence?.[day])){
       const notes=root.querySelector('[data-notes]');
@@ -1045,6 +1062,7 @@ window.BaseIA.Campus = (() => {
   root.addEventListener('submit',e=>{
     if(!e.target.matches('[data-quiz]'))return;
     e.preventDefault();
+    if(lastQuiz)return;
     const quiz=weekQuiz();
     const answers=quiz.map((_,i)=>{
       const sel=e.target.querySelector('input[name="q'+i+'"]:checked');
@@ -1055,6 +1073,9 @@ window.BaseIA.Campus = (() => {
     lastQuiz=result;save();const panel=root.querySelector('.campus-exam');if(panel)panel.outerHTML=quizView();else draw();root.querySelector('[data-quiz-message]')?.focus?.();
   });
   root.addEventListener('change',async e=>{
+    if(e.target.type==='radio'&&e.target.matches('[data-quiz] input')&&examDraft&&!lastQuiz){
+      examDraft.answers[quizIndex]=Number(e.target.value);saveExam();return;
+    }
     if(!e.target.matches('[data-import]'))return;
     const file=e.target.files[0];if(!file)return;
     try{
