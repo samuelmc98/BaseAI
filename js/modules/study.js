@@ -154,7 +154,10 @@ window.BaseIA.Study=(()=>{
 ];
   function pilot(root,profile,id){
     const box=root.querySelector('[data-case-body]');
-    if(!box)return;
+    if(!box){
+      BaseIA.Decisions?.mount(root,profile,id);
+      return;
+    }
     const steps=id===0?scenarios.slice(0,1):scenarios.slice(1);
     const key=profile+':pilot-v1:'+id;
     const previous=read(key);
