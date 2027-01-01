@@ -100,6 +100,10 @@ def run(b,w,t):
     assert L('a[href^="legal/"]').count()==0 and not list((ROOT/"legal").glob("*.html"))
     act('view:plan');act('session:18');check('Faro');shot('faro')
     act('pane:lab');check('Faro lab');shot('faro-lab')
+    L('#language-toggle').click()
+    expect(L('.flow-title h1')).to_have_text('What can an assistant claim?')
+    check('Faro English');shot('faro-en')
+    L('#language-toggle').click()
     # Standalone public surfaces, not hidden sandbox runner.
     for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html']:
         p.goto('https://qa.github.io/'+path);check(path)

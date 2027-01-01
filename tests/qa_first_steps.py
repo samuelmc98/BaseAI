@@ -1,4 +1,4 @@
-"""Fresh English profile, both weekly exams, JavaScript sandbox, evidence and persistence."""
+"""Fresh English profile, four weekly exams, JavaScript sandbox, evidence and persistence."""
 from pathlib import Path
 from qa_evidence import route, ev_answers
 from playwright.sync_api import expect, sync_playwright
@@ -275,10 +275,14 @@ with sync_playwright() as pw:
     if item.evaluate('e=>e.tagName')=='SELECT':item.select_option(str(val))
     else:item.fill(str(val))
    box.locator('form button[type=submit]').press('Enter');audit()
+  for details in box.locator('details').all():
+   details.locator('summary').press('Enter');audit()
+  assert 'Sample reasoning for manual review' in box.inner_text()
   if d==5:
    exam(3)
    with p.expect_download() as download:act('dossier')
    report=download.value.path().read_text()
+   assert 'A fictional school' in report and 'Registra tus expectativas' not in report
    assert 'Day 6' in report and all('Faro evidence '+str(k) in report for k in range(18,24))
   act('complete')
   assert p.evaluate('i=>!!JSON.parse(localStorage["campus2027:local"]).done[i]',idx)

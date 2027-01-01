@@ -349,7 +349,7 @@ BaseIA.Evidence = (() => {
       const t=ticket(id,latest);
       if(t)lines.push('Texto del alumno (redacción pendiente de revisión):\n'+t);
       const latestVariant=isDay4V2Attempt(latest)?latest.variant:null;
-      lines.push((en?'Recorded answers (simulated data):\n':'Respuestas registradas (datos simulados):\n')+steps(id,latest.answers,latestIndex,latestVariant).map((q,i)=>tr(q.title)+'\n'+tr(q.body)+'\n'+q.fields.map((f,j)=>tr(f.label)+': '+(f.options?tr(f.options[+latest.answers[i][j]]):latest.answers[i][j])).join('\n')).join('\n'));
+      lines.push((en?'Recorded answers (simulated data):\n':'Respuestas registradas (datos simulados):\n')+steps(id,latest.answers,latestIndex,latestVariant).map((q,i)=>tr(q.title)+'\n'+(id>=18&&id<=23?q.body.split('\n').map(tr).join('\n'):tr(q.body))+'\n'+q.fields.map((f,j)=>tr(f.label)+': '+(f.options?tr(f.options[+latest.answers[i][j]]):latest.answers[i][j])).join('\n')).join('\n'));
     }
     return lines.join('\n');
   }
@@ -384,7 +384,7 @@ BaseIA.Evidence = (() => {
         const details=node('details');details.className='fold';node('summary','Contrastar respuestas y solución',details);g.feedback.forEach(t=>node('p',t,details));
         const review=node('details');review.className='fold';node('summary','Ver mis decisiones y entrega',review);list.forEach((q,k)=>{node('h4',q.title,review);q.fields.forEach((f,j)=>{
           const value=f.options?f.options[+a.answers[k][j]]:a.answers[k][j];
-          if(id<12||id>17){node('p',f.label+': '+value,review);return;}
+          if(id<12||id>23){node('p',f.label+': '+value,review);return;}
           const row=node('p','',review);
           node('strong',f.label,row);row.append(': ');
           const answer=node('span',value,row);
