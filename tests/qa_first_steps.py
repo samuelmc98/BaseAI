@@ -1,7 +1,7 @@
 """Fresh English profile, both weekly exams, JavaScript sandbox, evidence and persistence."""
 from pathlib import Path
 from qa_evidence import route, ev_answers
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 import os,json
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
@@ -157,7 +157,7 @@ with sync_playwright() as pw:
   act('pane:lab');source=L('[name=source]')
   solution=p.evaluate('(d)=>"function valida(x){"+BaseIA.Practicas.snippets[d][3]+";}"',d)
   source.fill(solution);L('[data-op="Probar función"]').press('Enter')
-  p.wait_for_function("document.querySelector('[data-log]').textContent.includes('PASS · Case 5')")
+  expect(p.locator('[data-log]')).to_contain_text('PASS · Case 5',timeout=10000)
   assert L('[data-log]').inner_text().count('PASS · Case')==5
   L('[data-notebook] summary').press('Enter');act('worksheet')
   notes=L('[data-notes]');sheet=notes.input_value()
@@ -252,6 +252,15 @@ with sync_playwright() as pw:
  for d in range(6):
   idx=d+18
   audit();act('pane:lab');audit()
+  if d==5:
+   L('[data-lab] details.extra summary').press('Enter')
+   for k in ['A1','A3','B0','B1','B2','B4']:
+    L('[data-lab] input[name="'+k+'"]').check()
+   L('[data-op="Contrastar matriz"]').press('Enter');audit()
+   outcome=L('[data-log]').inner_text()
+   assert '2/5' in outcome and '4/5' in outcome and outcome.count('5/5')==2,outcome
+   assert 'Correct answers' in outcome,outcome
+   L('[data-lab] details.extra summary').press('Enter')
   L('[data-notebook] summary').press('Enter');act('worksheet')
   notes=L('[data-notes]')
   notes.fill(notes.input_value().replace('…','Faro evidence '+str(idx)))

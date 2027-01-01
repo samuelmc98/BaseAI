@@ -1,5 +1,5 @@
 """IT-013: isolated browser verification of Semana 1 interactive challenges, Weeks 2-3 evidence, and 3 visible states."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from pathlib import Path
 from urllib.parse import urlparse
 import os, json
@@ -137,7 +137,10 @@ def run(b, width, theme):
     old = {k: v for k, v in saved.items() if k != 'evidence'}
     old['done'] = {'6': True}; old['notes'] = {'6': 'nubes verdes'}; old['noteModes'] = {'6': 'free'}
     L('[data-import]').set_input_files({'name': 'legacy.json', 'mimeType': 'application/json', 'buffer': json.dumps(old).encode()})
-    p.wait_for_function("JSON.parse(localStorage['campus2027:local']).done[6]===true")
+    for _ in range(100):
+        if record()['done'].get('6'):break
+        p.wait_for_timeout(50)
+    assert record()['done'].get('6') is True
     goto_lesson(6, 'review')
     assert 'Sin evidencia registrada' in L('[data-evidence-label]').inner_text()
     assert L('[data-session-state]').inner_text() == 'Recorrida'

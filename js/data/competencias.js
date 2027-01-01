@@ -699,6 +699,37 @@ BaseIA.Competencias = (() => {
       // diez presupuestos ya validados de IT-011 sin sumar actividades.
       if(!unit.timePlan)unit.timePlan=['10 min: recuperación sin apuntes.','25 min: teoría.','15 min: ejemplo razonado.','45 min: taller y entregable.','15 min: práctica de transferencia.','10 min: contraste y reflexión.'];
     }
+    const faroLessons=[
+  [
+    "Una tienda admite artículos sin abrir. «Se admite una caja precintada» aplica la regla. «Se reembolsa en efectivo» añade un medio de pago sin fuente.",
+    "A contradice el plazo al ofrecer 30 días. B aplica los 14 días. El día 15 ya queda fuera."
+  ],
+  [
+    "Conserva el día 10 y cambia solo el precinto. Si la instrucción produce dos respuestas afirmativas, revisa si incluiste la excepción.",
+    "Un artículo abierto queda excluido incluso el primer día. Si se desconoce el estado del precinto, pregunta por él antes de aceptar."
+  ],
+  [
+    "Se conoce el plazo para solicitar la devolución. Para estimar el ingreso haría falta una regla de pagos o una confirmación del proveedor.",
+    "«En 24 horas» carece de respaldo. La política no fija la fecha de ingreso. Deriva la pregunta a quien gestiona el pago."
+  ],
+  [
+    "En un lote de ocho consultas, cinco pasan, una falla y dos siguen pendientes. Informa de 5/6 entre las evaluadas y de una cobertura de 6/8.",
+    "A acierta los casos 2 y 4. Son 2 de 5, un 40 %. Falla el plazo en 1 y 5 e inventa la fecha de ingreso en 3."
+  ],
+  [
+    "Si una respuesta pasa de gratuita a 4 €, conserva la consulta y la política. Comprueba si la respuesta errónea alcanza a clientes antes de ampliar el piloto.",
+    "B acierta 1, 2, 3 y 5. Mejora tres casos y mantiene el 2. El caso 4 empeora porque anuncia 4 € por una devolución gratuita."
+  ],
+  [
+    "Antes de abrir un canal, registra qué consulta detendría el piloto. Si el filtro deja pasar una tarifa, detén la prueba y conserva la respuesta y la versión.",
+    "A obtiene 2/5 y B obtiene 4/5. Mantén fuera de alcance los costes hasta verificar la derivación. Una tarifa visible obliga a parar. Los dos casos nuevos quedan pendientes hasta ejecutarlos."
+  ]
+];
+    faroLessons.forEach(([example,answer],d)=>{
+      const lesson=BaseIA.enero[3].lessons[d];
+      lesson.example=example;
+      lesson.answer=answer;
+    });
     firstWeek.forEach((v,id)=>{
       const u=BaseIA.enero[0].lessons[id];
       u.academic={goal:v.goal,recall:v.recall,artifact:v.artifact,rubric:v.rubric};

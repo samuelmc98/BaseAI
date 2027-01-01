@@ -4,7 +4,7 @@ No grading suites, no worker mocks. Any missing translation is a release blocker
 from pathlib import Path
 from urllib.parse import urlparse
 import json,os,sys,time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 ROOT=Path.cwd()
 OUT=Path(sys.argv[1] if len(sys.argv)>1 else '/tmp/baseai-bilingual.json');WIDTH=int(sys.argv[2]) if len(sys.argv)>2 else 1366
 miss={}; timing=[];errors=[];external=[];all_seen=set();pages=0
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
  c=b.new_context(viewport={'width':WIDTH,'height':900},is_mobile=WIDTH<500,has_touch=WIDTH<500)
  c.route('**/*',route);p=c.new_page();p.on('pageerror',lambda e: errors.append(str(e)))
  p.set_default_timeout(10000);p.goto('https://qa.github.io/')
- p.wait_for_function("typeof BaseIA.Language?.missing==='function'")
+ assert p.evaluate("typeof BaseIA.Language?.missing==='function'")
  initial_external=len(external)
  timing.append(p.evaluate("()=>{const t=performance.now();document.querySelector('#language-toggle').click();return performance.now()-t;}"))
  print('catalogue',p.evaluate('({exact:BaseIA.CatalogEN.size,templates:BaseIA.CatalogEN.templates})'),'home',inspect(p,'home'),flush=True)

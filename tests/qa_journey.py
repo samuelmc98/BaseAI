@@ -1,10 +1,10 @@
 """IT-018 visual and navigation impact; no repeat of the old scoring suites."""
 from pathlib import Path
 from urllib.parse import urlparse
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 import os,json,re
 ROOT=Path.cwd()
-OUT=Path(os.environ.get('BAI_PREVIEW','/tmp/bai-journey'));OUT.mkdir(parents=True,exist_ok=True)
+OUT=Path(os.environ.get('BAI_PREVIEW',Path(os.environ['RUNNER_TEMP'])/'baseai-regression'/'preview' if os.environ.get('GITHUB_ACTIONS') else '/tmp/bai-journey'));OUT.mkdir(parents=True,exist_ok=True)
 def route(r):
     u=urlparse(r.request.url)
     f=(ROOT/(u.path[1:] or 'index.html')).resolve()
@@ -70,11 +70,11 @@ def run(b,w,t):
         fresh.goto('https://qa.github.io/')
         assert fresh.evaluate("document.documentElement.dataset.theme")=='light'
         fresh.locator('[data-theme-toggle]').click()
-        p.wait_for_function("document.documentElement.dataset.theme==='slate'")
+        expect(p.locator('html')).to_have_attribute('data-theme','slate')
         fresh.reload()
         assert fresh.evaluate("document.documentElement.dataset.theme")=='slate'
         fresh.locator('[data-theme-toggle]').click()
-        p.wait_for_function("document.documentElement.dataset.theme==='light'")
+        expect(p.locator('html')).to_have_attribute('data-theme','light')
         fresh.close()
     for day in range(6):
         assert L('[data-action="day:'+str(day)+'"]').get_attribute('aria-current')=='step'
@@ -98,6 +98,8 @@ def run(b,w,t):
     act('view:plan');check('programa');shot('programa')
     act('view:record');check('progreso');shot('progreso')
     assert L('a[href^="legal/"]').count()==0 and not list((ROOT/"legal").glob("*.html"))
+    act('view:plan');act('session:18');check('Faro');shot('faro')
+    act('pane:lab');check('Faro lab');shot('faro-lab')
     # Standalone public surfaces, not hidden sandbox runner.
     for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html']:
         p.goto('https://qa.github.io/'+path);check(path)

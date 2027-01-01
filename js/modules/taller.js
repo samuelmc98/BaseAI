@@ -65,7 +65,7 @@ window.BaseIA.Taller = (() => {
     case 20:return file('Localiza una afirmación inventada',['Cita sin respaldo','Dato que falta','Tu respuesta prudente'],[['Caso 3 · '+facts[2][0],facts[2].slice(1,3).join(' / ')]]);
     case 21:return classify('Puntúa al asistente A',['Pasa','Falla'],facts.map(r=>[r[0]+' → '+r[1],r[3]?0:1]));
     case 22:return classify('Busca regresiones en B',['Mejora','Regresión','Sin cambio de veredicto'],facts.map(r=>[r[0]+' · A: '+r[1]+' · B: '+r[2],r[3]===r[4]?2:r[4]?0:1]));
-    case 23:return file('Informe de evaluación',['Aciertos y porcentajes en A y B','Dos consultas nuevas y sus respuestas','Recomendación y límites de la muestra']);
+    case 23:return file('Informe de evaluación',["Decisión inicial y riesgo principal", "Matriz de cinco casos con veredictos A y B y regla aplicable", "Aciertos y porcentajes en A y B", "Dos consultas inéditas con resultado esperado y estado de ejecución", "Control verificado y riesgo residual", "Decisión final, alcance y criterio de parada"]);
     case 24:return file('Entrevista al hotel',['Pregunta sobre plazo','Pregunta sobre importe','Pregunta sobre excepciones'],[booking(2,47),booking(2,48)]);
     case 25:return matrix('Escribe criterios de aceptación',[47,48,49].map(h=>booking(2,h)),['Dado…','Cuando…','Entonces…']);
     case 26:return {title:'Prioriza por riesgo',risks:['Doble cobro · 5 × 3','Ocupación · 4 × 4','Errata · 1 × 5'],rows:[booking(2,48,2),booking(2,48,3)]};
@@ -280,7 +280,7 @@ window.BaseIA.Taller = (() => {
    const webText=parts=>parts.map(part=>typeof part==='string'?(BaseIA.Language?.localize(part)??part):part.text).join('');
    const add=line=>{
     if(history.length>=80)history.shift();
-    if(w!==2){history.push(line);log.textContent=history.slice(-6).join('\n');return;}
+    if(w!==2&&w!==3){history.push(line);log.textContent=history.slice(-6).join('\n');return;}
     history.push(Array.isArray(line)?line:[line]);
     log.replaceChildren();
     history.slice(-6).forEach((parts,i)=>{
@@ -303,7 +303,7 @@ window.BaseIA.Taller = (() => {
     if(op==='Copiar evidencia al cuaderno'){
       const note=root.querySelector('[data-notes]');
       if(!history.length){log.textContent='Ejecuta una prueba antes de copiar.';return;}
-      const output=(w===2?history.map(webText):history).join('\n');
+      const output=(w===2||w===3?history.map(webText):history).join('\n');
       const text=(note.value+'\n'+(w===1&&BaseIA.Language?.language==='en'?output.split('\n').map(BaseIA.ReviewEN.log).join('\n'):output)).trim();
       if(text.length>20000){log.textContent='No hay espacio. Conserva tus apuntes y resume los resultados.';return;}
       note.value=text;note.oninput();history.length=0;log.textContent='Evidencia añadida. Explica qué demuestra en el cuaderno.';return;
@@ -315,6 +315,7 @@ window.BaseIA.Taller = (() => {
         const output=form.querySelector('[data-result="'+i+'"]');
         if(w===2)output.setAttribute('data-no-translate','');
         output.textContent=result;
+        if(w===3)return add([label,literal(' · '),'Predicción',literal(': '),predicted?literal(predicted):'sin predicción',literal(' · '),result]);
         if(w===2)return add([literal(label+' · '),'Predicción',literal(': '),predicted?literal(predicted):'sin predicción',literal(' · '+result)]);
         add(label+' · Previsto: '+(predicted||'sin predicción')+' · '+result);
       });
@@ -324,7 +325,7 @@ window.BaseIA.Taller = (() => {
       const lines=task.labels.map((q,i)=>[q,form.elements['entry'+i].value.trim()]);
       if(w===7&&d===1)task.rows.forEach(([label],i)=>lines.push([label,form.elements['case'+i].value.trim()]));
       if(lines.some(([,v])=>!v)){log.textContent='Completa los campos de la actividad. Si falta evidencia, indica qué queda pendiente.';return;}
-      if(w===2)return add([...lines.flatMap(([k,v])=>[k,literal(' · '+v+'\n')]),'Borrador para autoevaluar. Copia la evidencia al cuaderno para conservarlo.']);
+      if(w===2||w===3)return add([...lines.flatMap(([k,v])=>[k,literal(' · '+v+'\n')]),'Borrador para autoevaluar. Copia la evidencia al cuaderno para conservarlo.']);
       add(lines.map(([k,v])=>k+' · '+v).join('\n')+'\nBorrador para autoevaluar. Copia la evidencia al cuaderno para conservarlo.');return;
     }
     if(op==='Comprobar actividad'){
@@ -332,6 +333,7 @@ window.BaseIA.Taller = (() => {
         const picks=task.questions.map((_,i)=>form.elements['question'+i].selectedIndex-1);
         if(picks.includes(-1)){log.textContent='Escoge una respuesta en cada fila.';return;}
         const errors=task.questions.flatMap(([,correct],i)=>correct===picks[i]?[]:[i+1]);
+        if(w===3)return add([...task.questions.flatMap(([label],i)=>[label,literal(' → '),task.options[picks[i]],literal('\n')]),errors.length?'Revisa las filas '+errors.join(', '):'Todas las respuestas son correctas.']);
         add(task.questions.map(([label],i)=>label+' → '+task.options[picks[i]]).join('\n')+'\n'+(errors.length?'Revisa las filas '+errors.join(', '):'Todas las respuestas son correctas.'));return;
       }
       if(task.risks){
@@ -370,7 +372,10 @@ window.BaseIA.Taller = (() => {
     if(w===3){
       for(const [j,key] of ['A','B'].entries()){
        const valid=facts.map((r,i)=>r[3+j]===Boolean(v[key+i]));
-       add(key+' · Has aceptado los casos '+(facts.flatMap((r,i)=>v[key+i]?[i+1]:[]).join(', ')||'ninguno')+' · Respuestas correctas del asistente '+facts.filter(r=>r[3+j]).length+'/5 · Tu evaluación '+valid.filter(Boolean).length+'/5 · Revisa '+(valid.flatMap((ok,i)=>ok?[]:[i+1]).join(', ')||'ninguna'));
+       const accepted=facts.flatMap((r,i)=>v[key+i]?[i+1]:[]),wrong=valid.flatMap((ok,i)=>ok?[]:[i+1]);
+       add([literal(key+' · '),'Casos aceptados',literal(' · '),accepted.length?literal(accepted.join(', ')):'Ninguna',
+            literal(' · '),'Respuestas correctas',literal(' '+facts.filter(r=>r[3+j]).length+'/5 · '),
+            'Aciertos de tu evaluación',literal(' '+valid.filter(Boolean).length+'/5 · '),'Filas que debes revisar',literal(' · '),wrong.length?literal(wrong.join(', ')):'Ninguna']);
       }return;
     }
     if(w===6){

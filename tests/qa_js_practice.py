@@ -1,5 +1,5 @@
 """IT-012: verify all 30 JavaScript inputs using the existing unique-origin sandbox."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from pathlib import Path
 from urllib.parse import urlparse
 import os
@@ -24,9 +24,9 @@ with sync_playwright() as pw:
    solution=p.evaluate('(d)=>"function valida(x){"+BaseIA.Practicas.snippets[d][3]+";}"',d)
    source.fill(starter)
    L('[data-op="Probar función"]').press('Enter')
-   p.wait_for_function("document.querySelector('[data-log]').textContent.includes('FALLA · Caso')")
+   expect(p.locator('[data-log]')).to_contain_text('FALLA · Caso',timeout=10000)
    source.fill(solution);L('[data-op="Probar función"]').press('Enter')
-   p.wait_for_function("document.querySelector('[data-log]').textContent.includes('PASA · Caso 5')")
+   expect(p.locator('[data-log]')).to_contain_text('PASA · Caso 5',timeout=10000)
    text='\n'.join(log.inner_text().splitlines()[-5:])
    assert text.count('PASA · Caso')==5 and 'FALLA · Caso' not in text,(width,d,text)
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
