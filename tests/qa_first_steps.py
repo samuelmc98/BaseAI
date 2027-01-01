@@ -25,8 +25,10 @@ with sync_playwright() as pw:
   for i in range(5):
    audit()
    if i<4:act('question:next')
+ assert L('.journey-hero h1').inner_text()=='Aprende QA e inteligencia artificial'
  L('#language-toggle').click();p.reload()
  assert p.evaluate('document.documentElement.lang')=='en'
+ assert L('.journey-hero h1').inner_text()=='Learn QA and artificial intelligence'
  def en(t):return p.evaluate('t=>BaseIA.Language.localize(t)',t)
  act('start:0')
  def enter(d):

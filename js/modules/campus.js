@@ -279,7 +279,7 @@ window.BaseIA.Campus = (() => {
 
       <div class="hero journey-hero">
         <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
-        <h1>${next.allDone?'Has completado las 18 clases':first?'QA y JavaScript desde cero':h(topic?.title || weeks[next.week].row[0])}</h1>
+        <h1>${next.allDone?'Has completado las 18 clases':first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
         <p>${next.allDone?'Revisa tus decisiones y descarga un dosier desde la última clase de cada semana.':first?'Investiga fallos en aplicaciones simuladas y escribe seis funciones que podrás probar aquí mismo.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
           ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
