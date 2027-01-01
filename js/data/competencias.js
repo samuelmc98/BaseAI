@@ -733,6 +733,19 @@ BaseIA.Competencias = (() => {
       BaseIA.lecturas[d+12][2]=foundations[d];
       unit.deliverable=unit.academic.artifact;
     });
+    BaseIA.enero[0].lessons[5].timePlan.splice(1,2,'75 min de proyecto, incluidos 15 para la defensa.','25 min de evaluación, incluidos 8 para un caso nuevo en Revisa.');
+    BaseIA.enero[1].lessons[1].timePlan[0]='10 min de repaso, incluidos 3 para decidir sobre las salas en Revisa.';
+    BaseIA.lecturas[5][3]='Un informe duplica importes. Ocultar el botón no basta si el enlace directo sigue entregando cifras erróneas. Antes de abrir un canal, comprueba cada acceso y decide qué resultado obligaría a detenerlo.';
+    const aiReview=[
+  "Una respuesta puede contener varias afirmaciones. Divídela en frases comprobables y marca para cada una la regla que la respalda, la que contradice o el dato ausente. Usa la versión de la política válida al ejecutar el caso.",
+  "Redacta instrucciones con fuente, regla general, excepción y salida cuando falte información. Compara dos consultas que cambien una sola condición. Si modificas a la vez el día y el estado del artículo, no podrás identificar qué regla causó el cambio.",
+  "Un dato sin respaldo no queda refutado por el silencio de la fuente. En cambio, citar una sección que has comprobado que no existe sí fabrica una referencia. Registra la frase exacta y la comprobación realizada.",
+  "Define la rúbrica antes de ver los resultados. Para cada respuesta revisa exactitud, cobertura de la excepción y ausencia de promesas sin fuente. Distingue lo que mide la corrección automática de tu revisión manual. Si trabajas solo, deja pendiente el contraste con otra persona.",
+  "Una regresión ocurre cuando un caso que pasaba deja de cumplir el criterio. Compara las mismas consultas con la misma referencia y separa mejoras, regresiones y casos estables. Una mejora neta puede ocultar un cobro indebido.",
+  "Entrega una matriz con versión, consulta, fuente, resultado, gravedad y límite de la prueba. Registra la decisión inicial, incorpora la nueva evidencia y defiende el alcance final. Define una condición de parada y dos pruebas inéditas antes de ampliar el piloto."
+];
+    aiReview.forEach((text,d)=>{BaseIA.lecturas[18+d][2]=text;});
+    BaseIA.enero[3].lessons[5].academic.artifact='Matriz de diez respuestas, dos casos inéditos, decisiones antes y después, controles verificados y riesgo residual.';
     // Casos de ejecución real adicionales para la semana de JavaScript. Son datos
     // visibles, no pruebas secretas ni certificación; se ejecutan en el sandbox existente.
     const extra=[

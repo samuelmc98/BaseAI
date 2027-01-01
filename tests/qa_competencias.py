@@ -41,6 +41,24 @@ def run(b,width,theme):
   L('[data-academic-artifact] summary').press('Enter');assert L('[data-academic-artifact] li').count()==3
   no_overflow()
   act('pane:review')
+  if id<24 and id!=5:
+   reflection=L('[data-reflection]')
+   reflection.locator('summary').press('Enter')
+   no_overflow()
+   assert not reflection.locator('[role=status]').inner_text()
+   reflection.locator('input').first.check()
+   reflection.locator('textarea').fill('Repetir con otra entrada antes de ampliar el alcance.')
+   reflection.locator('[data-judge]').press('Enter')
+   assert reflection.locator('[role=status] p').count()==2
+   no_overflow()
+   if id==7 or id==23:
+    reflection.locator('input').nth(2).check()
+    reflection.locator('[data-judge]').press('Enter')
+    assert 'revisión humana' in reflection.locator('[role=status]').inner_text()
+   if id==23:
+    reflection.locator('[data-keep]').press('Enter')
+    assert 'Repetir con otra entrada' in record()['notes']['23']
+    assert not record()['done'].get('23')
   if id in new_ids:
    box=L('[data-evidence="'+str(id)+'"]');assert box.is_visible()
    assert 'Sin evidencia registrada' in L('[data-evidence-label]').inner_text()

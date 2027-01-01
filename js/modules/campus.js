@@ -403,6 +403,7 @@ window.BaseIA.Campus = (() => {
         const summary=root.querySelector('[data-note-label]');
         if(summary)summary.textContent=notes.value?'Ver mis apuntes':'Añadir apuntes';
       };
+      bindReflection(id,notes);
       if(lastQuiz)switchPane('review',false);
     }
   }
@@ -420,6 +421,253 @@ window.BaseIA.Campus = (() => {
     if(!next)view='plan';
     else {week=next.w;day=next.d;}
     lastQuiz=null;draw();scrollContent();
+  }
+  // Non-credit reflection. Persist only on explicit request, as personal notes.
+  const decisions=[
+  [
+    "El gimnasio pide «cancelación anticipada». Se aceptan 30 minutos. ¿Qué puedes firmar?",
+    [
+      "Certificar un mínimo de 30 minutos.",
+      "Registrar lo observado y pedir el límite exacto."
+    ],
+    1,
+    "Una aceptación no fija el límite. Pide la regla y prueba el minuto anterior, el exacto y el siguiente."
+  ],
+  [
+    "La tarifa es gratuita hasta 15 minutos inclusive. Pasan 14 y 16. Mañana se activa el cobro.",
+    [
+      "Retener el visto bueno hasta probar 15.",
+      "Aceptar porque ya hay datos a ambos lados."
+    ],
+    0,
+    "Una regla con < en lugar de <= también pasaría esos dos casos. A los 15 minutos debe cobrar cero."
+  ],
+  [
+    "Soporte informa de una reserva perdida. El vídeo termina antes de volver a abrir la lista.",
+    [
+      "Pedir el ID y comprobar la lista tras reabrir.",
+      "Asignar la causa a la base de datos."
+    ],
+    0,
+    "Distingue desaparición visual y pérdida persistente. Registra versión, ID y lectura posterior."
+  ],
+  [
+    "El cupón ya descuenta bien pero ahora el stock baja dos veces. El equipo quiere cerrar la versión.",
+    [
+      "Aprobar por haber resuelto el defecto original.",
+      "Confirmar la corrección y bloquear por la regresión."
+    ],
+    1,
+    "Cierra solo la incidencia confirmada. Abre otra con inventario inicial, compra única y dos descuentos de stock."
+  ],
+  [
+    "Una IA afirma «restauración probada». El registro solo muestra el borrado. ¿Qué puedes concluir?",
+    [
+      "Restauración sin evidencia. Solicitar una ejecución.",
+      "Restauración fallida en la versión probada."
+    ],
+    0,
+    "La ausencia del paso impide evaluar su resultado. Restaura y compara el contenido original."
+  ],
+  null,
+  [
+    "Se muestra 12 con la entrada \"1\" y el ajuste 2. El contrato exige una suma numérica.",
+    [
+      "Aceptar 12 porque incluye ambos dígitos.",
+      "Verificar tipo y exigir el número 3."
+    ],
+    1,
+    "La concatenación también produce una salida. Comprueba el tipo y el valor después de la conversión."
+  ],
+  [
+    "Salas · 3 min. Solo el móvil duplicaba reservas. Se bloqueó también el enlace directo. En mostrador dos solicitudes simultáneas para la última plaza dieron una confirmación. ¿Qué habilitarías?",
+    [
+      "Solo mostrador vigilado con parada ante duplicado.",
+      "Reabrir móvil y mostrador porque hay una confirmación.",
+      "Mantener bloqueo total por un riesgo residual concreto."
+    ],
+    0,
+    "La prueba del mostrador no cubre el móvil. Si mantienes el bloqueo total, identifica un riesgo concreto para revisión humana."
+  ],
+  [
+    "Una función imprime 9 y el código que la llama recibe undefined. El contrato pide devolver el precio.",
+    [
+      "Cerrar la prueba por el mensaje de consola.",
+      "Exigir que la llamada devuelva 9."
+    ],
+    1,
+    "Captura el valor devuelto y comprueba su tipo. Un mensaje correcto puede acompañar un retorno incorrecto."
+  ],
+  [
+    "El contador acierta con [true,true]. Sospechas que suma todas las filas.",
+    [
+      "Probar [false,true] y esperar 1.",
+      "Repetir con [true,true,true] y esperar 3."
+    ],
+    0,
+    "Solo el primer conjunto mixto distingue un contador incondicional del que filtra por resultado."
+  ],
+  [
+    "Se corrigió el primer índice. La última posición todavía no se procesa. ¿Qué prueba aísla el fallo?",
+    [
+      "Usar [true,false] y comprobar que obtiene 1.",
+      "Usar [false,true] y exigir que cuente el último."
+    ],
+    1,
+    "Si solo el último elemento aporta al total, omitirlo cambia el resultado."
+  ],
+  [
+    "El validador pasa cinco entradas. El contrato exige rechazar una cantidad negativa, aún sin probar.",
+    [
+      "Firmar el requisito con las cinco pruebas verdes.",
+      "Añadir un negativo y contrastar el rechazo."
+    ],
+    1,
+    "Una batería solo respalda las condiciones que cubre. Añade el negativo y conserva un positivo de control."
+  ],
+  [
+    "Tras reservar, la vista confirma dos plazas. El detalle del servidor conserva el cupo original.",
+    [
+      "Repetir la lectura sin caché para el mismo viaje.",
+      "Certificar la reserva con la captura."
+    ],
+    0,
+    "Conserva las dos observaciones y verifica el identificador antes de inferir la causa."
+  ],
+  [
+    "El botón funciona con ratón. Con Tab se salta el control. ¿Qué alcance tiene la prueba?",
+    [
+      "Aceptar acceso por teclado porque el botón tiene nombre.",
+      "Aprobar solo la interacción con ratón y registrar la barrera."
+    ],
+    1,
+    "El nombre y el foco son comprobaciones distintas. Verifica orden de tabulación y activación."
+  ],
+  [
+    "Una petición inválida recibe 400 y el saldo cambia de 40 a 39 en un entorno aislado.",
+    [
+      "Rechazar la operación por pérdida de integridad.",
+      "Validar todo el contrato por el código 400."
+    ],
+    0,
+    "El rechazo debe conservar los 40 puntos. Registra petición, respuesta y ambas lecturas."
+  ],
+  [
+    "El contrato exige un entero positivo. El cliente convierte \"2\" en 2 antes de enviar.",
+    [
+      "Enviar una cadena directamente al simulador para probar la API.",
+      "Afirmar que la API acepta cadenas."
+    ],
+    0,
+    "Inspecciona el cuerpo enviado. Una conversión en cliente impide inferir cómo responde el servidor al texto."
+  ],
+  [
+    "Se confirma una compra única. Al reabrir hay dos identificadores nuevos para el mismo pedido.",
+    [
+      "Aprobar porque existe al menos una reserva.",
+      "Detener la aprobación y revisar la secuencia de solicitudes."
+    ],
+    1,
+    "La unicidad forma parte del contrato. Reproduce desde una lista vacía con una sola acción."
+  ],
+  [
+    "Un compañero probó un archivo local posterior al commit revisado. El resultado pasa.",
+    [
+      "Repetir sobre el commit exacto y registrar el estado del árbol.",
+      "Trasladar la aprobación a la rama por compartir nombre."
+    ],
+    0,
+    "El nombre de rama puede apuntar a otra versión. Asocia evidencia y SHA antes de publicar."
+  ],
+  [
+    "Faro promete el reembolso en 24 horas. La política solo indica qué artículos admite.",
+    [
+      "Afirmar que tarda más de 24 horas.",
+      "Retirar la promesa y pedir una fuente sobre plazos."
+    ],
+    1,
+    "La fuente no establece ningún plazo. Cita la regla aplicable y deriva la consulta sin inventar una fecha."
+  ],
+  [
+    "Un cambio de instrucciones acierta el día 14 pero omite la excepción de artículos abiertos.",
+    [
+      "Probar abierto y cerrado el mismo día antes de aceptar.",
+      "Aceptar la instrucción por resolver la frontera de fecha."
+    ],
+    0,
+    "Mantén el día fijo para aislar la excepción. Pide al asistente que cite la regla y se abstenga si falta un dato."
+  ],
+  [
+    "B cita una cláusula inexistente para rechazar un artículo abierto. La conclusión coincide con la política.",
+    [
+      "Puntuar toda la respuesta como correcta.",
+      "Separar veredicto correcto y referencia inventada."
+    ],
+    1,
+    "Una referencia falsa impide revisar la respuesta. Sustitúyela por la excepción real y vuelve a evaluar."
+  ],
+  [
+    "Hay cinco consultas. Tres pasan, una falla y una quedó sin evaluar. ¿Qué publicarías en el informe?",
+    [
+      "3/4 evaluadas con éxito, cobertura 4/5 y una pendiente.",
+      "75 % de éxito sobre las cinco consultas."
+    ],
+    0,
+    "La tasa observada necesita denominador y cobertura. Una consulta pendiente no equivale a un fallo confirmado."
+  ],
+  [
+    "B mejora de 2/5 a 4/5 pero ahora cobra 4 € por una devolución elegible que era gratuita. Se promete corregirlo mañana.",
+    [
+      "Activar todas las respuestas por la media superior.",
+      "Retener el canal de costes y probar de nuevo el caso."
+    ],
+    1,
+    "Una regresión con perjuicio económico exige control verificado. Comprueba también un caso que B mejoró."
+  ],
+  [
+    "El filtro de costes se verificó en chat y enlaces directos. Las consultas sobre precios van a una persona. Solo se permite orientar sobre elegibilidad ya probada.",
+    [
+      "Autorizar también costes por haber instalado el filtro.",
+      "Habilitar solo elegibilidad y parar si aparece una tarifa.",
+      "Mantener el bloqueo si documentas un riesgo residual."
+    ],
+    1,
+    "Registra los canales probados, la derivación y el criterio de parada. La protección limita la exposición y no repara el modelo."
+  ]
+];
+  function reflection(id){
+    if(!decisions[id])return '';
+    const [q,options]=decisions[id];
+    return `<details class="fold" data-reflection><summary>Defiende tu decisión</summary>
+      <fieldset class="s1-card"><legend>${h(q)}</legend>
+      ${options.map((opt,i)=>'<label class="answer"><input name="defend" type="radio" value="'+i+'"><span>'+h(opt)+'</span></label>').join('')}
+      </fieldset><p>Indica la evidencia, qué falta y qué resultado cambiaría tu decisión. Es una autoevaluación sin puntos.</p>
+      <label>Justificación y riesgo pendiente<textarea maxlength="750" rows="3"></textarea></label>
+      <button type="button" class="secondary" data-judge>Contrastar mi decisión</button>
+      <div role="status"></div><button hidden class="secondary" type="button" data-keep>Guardar reflexión en el cuaderno</button></details>`;
+  }
+  function bindReflection(id,notes){
+    const box=root.querySelector('[data-reflection]');if(!box)return;
+    const [q,options,key,why]=decisions[id],out=box.querySelector('[role=status]'),keep=box.querySelector('[data-keep]'),reason=box.querySelector('textarea');
+    const chosen=()=>box.querySelector('input:checked')?.value;
+    box.oninput=()=>{keep.hidden=true;out.replaceChildren();};
+    box.querySelector('[data-judge]').onclick=()=>{
+      if(chosen()===undefined||!state.hasVisibleNote(reason.value)){out.textContent='Selecciona una decisión y explica el riesgo.';return;}
+      const verdict=+chosen()===key?'Decisión respaldada.':+chosen()===2?'Bloqueo conservador pendiente de revisión humana.':'Revisa el alcance.';
+      out.replaceChildren();
+      for(const line of [verdict,why]){const p=document.createElement('p');p.textContent=line;out.append(p);}
+      keep.hidden=false;
+    };
+    keep.onclick=()=>{
+      if(keep.hidden)return;
+      const tr=t=>BaseIA.Language?.localize(t)??t;
+      const text=[tr('Reflexión formativa'),tr(q),tr(options[chosen()]),reason.value].join('\n');
+      const draft=[notes.value,text].filter(Boolean).join('\n\n');
+      if(draft.length>notes.maxLength){out.textContent='Conserva tus notas. No cabe la reflexión completa.';return;}
+      if(!notes.value.includes(text)){notes.value=draft;notes.oninput();}
+      keep.hidden=true;switchPane('review',false);
+      out.textContent=storageMessage()||'Reflexión guardada.';
+    };
   }
   function lesson(){
     const detail=detailed(),unit=detail.lessons[day],id=week*6+day;
@@ -469,7 +717,9 @@ window.BaseIA.Campus = (() => {
       <section data-pane="review" hidden>
         <div data-review-summary></div>
         ${!(id<=5&&BaseIA.Semana1Retos)&&BaseIA.Evidence?.ids.includes(id)&&!BaseIA.Evidence.rewardIds.includes(id)?evidencePanel(id,true):''}
+        ${id===5?'<section class="workshop s1-challenge" data-transfer6 hidden></section>':''}
         ${checkpoint(unit,id)}
+        ${reflection(id)}
         ${week===0&&BaseIA.Semana1Retos?'':`<details class="fold"><summary>Contrastar mi respuesta</summary><p>${h(unit.answer||unit.hint)}</p><p>${h(unit.review)}</p></details>`}
         ${day===5?`<details class="fold" data-exam ${lastQuiz?'open':''}><summary>Control semanal · ${record.grades[week]>=80?'Aprobado':'Mínimo 80 %'}</summary>${quizView()}</details>${button('Descargar dossier semanal','dossier','secondary')}`:''}
         <p data-message role="alert" tabindex="-1"></p>

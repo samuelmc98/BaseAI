@@ -436,6 +436,62 @@ BaseIA.Semana1Retos = (() => {
     allows9: 'Se permite comprar 9 entradas en una operación (máximo 8)',
     doubleSellSeat: 'Se permite vender una butaca que ya estaba ocupada'
   };
+  // IT-024. Only attempts started under this rubric have a board.
+  const newBoard=()=>({links:[[null,null,null],[null,null,null]],risk:null,locked:false,tries:[]});
+  const validBoard=b=>obj(b)&&exact(b.links,2,row=>exact(row,3,(x,i)=>choiceVal(x,i===2?1:4)))&&choiceVal(b.risk,2)
+    &&typeof b.locked==='boolean'&&arr(b.tries,3,t=>exact(t,4,x=>int(x,0,2)));
+  const impacts=[
+    'Un rechazo reduce el aforo disponible.',
+    'Se cobra menos antes del umbral de grupo.',
+    'Se aplica una tarifa infantil a un adulto de 12 años.',
+    'Una compra supera el límite por operación.',
+    'Dos clientes reciben la misma butaca.'
+  ];
+  const gates=[
+    'Vender A1 dos veces. La segunda venta debe fallar.',
+    'Rechazar el pago y verificar que A1 sigue libre.',
+    'Aceptar ocho entradas y rechazar nueve sin ocupar plazas.',
+    'Cobrar 6 € a los 11 años y 9 € a los 12.',
+    'Cuatro adultos pagan 36 € y cinco pagan 40,50 €.'
+  ];
+  const protection=['Prometida para mañana','Verificada en la versión actual'];
+  const finalChoices=['Bloquear la venta','Abrir la venta con supervisión manual','Mostrar solo horarios sin vender'];
+  const risks=['La fecha garantiza la corrección.','Queda riesgo al reactivar ventas. Repetir ambos casos y detener la venta si reaparece un fallo.','El aviso a clientes elimina los fallos.'];
+  const fieldNames=['Consecuencia observada','Prueba y resultado exigido para reabrir','Estado de la corrección de venta'];
+  const initialChoices=['Publicar tal cual','Bloquear publicación','Publicar solo con mitigación documentada'];
+  const scenarios=[
+    {
+      text:'Consignas · R17 deja cero plazas libres tras cancelar la única reserva. R21 abre las puertas 2 y 3 con el PIN de la 2. Operaciones promete liberar plazas mañana. Cancelar debe devolver la plaza y cada PIN debe abrir solo su puerta.',
+      fields:[
+        ['R17 · Resultado exigido','Se envía un correo.','Una plaza libre tras cancelar.','Cero plazas libres tras cancelar.'],
+        ['R21 · Prueba de acceso','Abrir la 2 sin comprobar la 3.','Denegar ambas puertas.','Con el PIN de la 2, abrir la 2 y denegar la 3.'],
+        ['Regresión de reservas','Una reserva vigente conserva su plaza.','El PIN aparece en pantalla.','El correo llega antes.'],
+        ['Alcance del piloto','Abrir con liberación manual.','Bloquear el piloto.','Abrir solo con aviso.']
+      ],key:[1,2,0,1],
+      reason:'R17 debe devolver una plaza sin perder reservas vigentes. En R21, el PIN debe abrir la 2 y rechazar la 3. La promesa deja el acceso expuesto. Bloquea el piloto.',
+      hints:['Separa lo observado de lo prometido.','La intervención afecta al aforo. ¿Qué prueba protege la puerta 3?']
+    },
+    {
+      text:'Biblioteca · Una ampliación de préstamo cambia también la fecha de otro lector. La consulta de catálogo se ha aislado y probado sin escritura, incluso por enlace directo. Solo se autoriza el servicio de lectura si queda aislado. Aún no hay parche.',
+      fields:[
+        ['Comprobación de aislamiento','Cambiar ambas fechas.','Enviar el recibo.','Modificar solo el préstamo elegido.'],
+        ['Protección comprobada','Catálogo sin escritura.','Renovación reparada.','Parches futuros.'],
+        ['Condición de parada','Una búsqueda sin resultados.','La consulta modifica datos.','Un lector cierra sesión.'],
+        ['Servicio autorizado','Solo consulta con vigilancia.','Renovar con advertencia.','Renovar por enlace directo.']
+      ],key:[2,0,1,0],
+      reason:'El aislamiento probado permite consultar. Detén el servicio si una lectura escribe datos. Antes de renovar, verifica que solo cambie el préstamo elegido.',
+      hints:['Distingue acceso de lectura y escritura.','¿Qué operación quedó realmente aislada?']
+    }
+  ];
+  const scenarioOf=a=>scenarios[d6VariantPairs.findIndex(v=>v.key===a.variant)%2];
+  const matchesTransfer=a=>scenarioOf(a).key.every((x,i)=>a.board.tries.at(-1)?.[i]===x);
+  function defenseOK(a){
+    const b=a.board;
+    return validBoard(b)&&b.locked&&[0,2].includes(a.defenseChoice)&&b.risk===1&&b.links.every(([impact,gate,proof],i)=>{
+      const bug=Object.keys(d6BugCatalog).indexOf(a.ticketBugs[i]);
+      return impact===bug&&gate===[1,4,3,2,0][bug]&&proof===0;
+    });
+  }
   function cinemaCalc(occupiedList, req, activeBugs = []) {
     const occupied = new Set(occupiedList || []);
     const seats = Array.from(new Set((req.seats || []).filter(s => D6_SEATS.includes(s))));
@@ -491,7 +547,7 @@ BaseIA.Semana1Retos = (() => {
     if (id === 2) return { variant: v, phase: 0, hints: [], warmup: null, warmupWhy: '', explorerLog: [], ticket1: { steps: [], expected: '', observed: '', severity: 'Alta', priority: 'Alta', why: '' }, ticket2: { steps: [], expected: '', observed: '', severity: 'Alta', priority: 'Alta', why: '' }, nonBugPick: null, nonBugReply: '', finished: false };
     if (id === 3) return { variant: v, phase: 0, hints: [], plan1: Array(d4Catalog.length).fill(0), why1: '', plan2: Array(d4Catalog.length).fill(0), why2: '', preds: {}, verdicts: {}, closeChoice: null, findingChoice: null, releaseChoice: null, ticketText: '', finished: false };
     if (id === 4) return { variant: v, phase: 0, hints: [], warmup: ['', '', ''], claims: Array(6).fill(null), logEntries: [], bugReproduced: false, bugEvidence: '', boardActions: [], bugPick: null, bugNotes: '', promptOracle: '', promptEvidence: '', promptBlocked: '', finished: false };
-    return { variant: v, phase: 0, hints: [], ambigPick: null, ambigQuestion: '', riskOrder: '', cases: [], ticketBugs: [null, null], ticketCases: [null, null], ticketNotes: ['', ''], releaseChoice: null, citedTickets: [false, false], defenseChoice: null, defenseText: '', finished: false };
+    return { variant: v, phase: 0, hints: [], ambigPick: null, ambigQuestion: '', riskOrder: '', board:newBoard(), cases: [], ticketBugs: [null, null], ticketCases: [null, null], ticketNotes: ['', ''], releaseChoice: null, citedTickets: [false, false], defenseChoice: null, defenseText: '', finished: false };
   }
   function initial(id, variant) {
     return { v: VERSION, id, history: [], current: makeAttempt(id, variant) };
@@ -521,7 +577,7 @@ BaseIA.Semana1Retos = (() => {
     if(id===2)return choiceVal(a.warmup,8)&&str(a.warmupWhy)&&strings(a.explorerLog,12)&&ticket(a.ticket1)&&ticket(a.ticket2)&&choiceVal(a.nonBugPick,2)&&str(a.nonBugReply);
     if(id===3)return exact(a.plan1,12,x=>int(x,0,3))&&exact(a.plan2,12,x=>int(x,0,3))&&str(a.why1)&&str(a.why2)&&indexMap(a.preds,x=>str(x,40))&&indexMap(a.verdicts,x=>choiceVal(x,1))&&choiceVal(a.closeChoice,2)&&choiceVal(a.findingChoice,3)&&choiceVal(a.releaseChoice,2)&&str(a.ticketText);
     if(id===4)return exact(a.warmup,3,x=>str(x,40))&&exact(a.claims,6,x=>choiceVal(x,3))&&strings(a.logEntries,100)&&(a.boardActions===undefined||arr(a.boardActions,80,boardStep))&&typeof a.bugReproduced==='boolean'&&str(a.bugEvidence)&& (a.bugPick===null||d5Variants.includes(a.bugPick))&&['bugNotes','promptOracle','promptEvidence','promptBlocked'].every(k=>str(a[k],20000));
-    return choiceVal(a.ambigPick,5)&&str(a.ambigQuestion,20000)&&str(a.riskOrder,20000)&&arr(a.cases,12,cineCase)&&exact(a.ticketBugs,2,x=>x===null||Object.hasOwn(d6BugCatalog,x))&&exact(a.ticketCases,2,x=>choiceVal(x,11))&&exact(a.ticketNotes,2,x=>str(x,20000))&&choiceVal(a.releaseChoice,2)&&exact(a.citedTickets,2,x=>typeof x==='boolean')&&choiceVal(a.defenseChoice,4)&&str(a.defenseText,20000)&&(a.roomReset===undefined||typeof a.roomReset==='boolean');
+    return (a.board===undefined||(validBoard(a.board)&&(!a.finished||(a.board.locked&&a.board.tries.length>0))))&&choiceVal(a.ambigPick,5)&&str(a.ambigQuestion,20000)&&str(a.riskOrder,20000)&&arr(a.cases,12,cineCase)&&exact(a.ticketBugs,2,x=>x===null||Object.hasOwn(d6BugCatalog,x))&&exact(a.ticketCases,2,x=>choiceVal(x,11))&&exact(a.ticketNotes,2,x=>str(x,20000))&&choiceVal(a.releaseChoice,2)&&exact(a.citedTickets,2,x=>typeof x==='boolean')&&choiceVal(a.defenseChoice,4)&&str(a.defenseText,20000)&&(a.roomReset===undefined||typeof a.roomReset==='boolean');
   }
   function decode(id, raw) {
     if (!ids.includes(id) || typeof raw !== 'string' || raw.length > 250000) return null;
@@ -666,11 +722,13 @@ BaseIA.Semana1Retos = (() => {
       const bKey = a.ticketBugs?.[i], cIdx = a.ticketCases?.[i];
       return bKey && Number.isInteger(cIdx) && executed[cIdx] && cinemaDetectsBug(executed[cIdx], bKey);
     });
-    const decisionOk = (a.releaseChoice === 1 || a.releaseChoice === 2) && a.citedTickets?.[0] && a.citedTickets?.[1] && visible(a.defenseText) && a.ticketNotes?.every(visible);
-    const score = Number(ambigOk) + Number(allPredsOk) + Number(foundBoth && ticketsReproduce) + Number(decisionOk);
+    const initialOK = (a.releaseChoice === 1 || a.releaseChoice === 2) && a.citedTickets?.[0] && a.citedTickets?.[1] && visible(a.defenseText) && a.ticketNotes?.every(visible);
+    const decisionOk=initialOK&&(!a.board||defenseOK(a));
+    const transferOK=!a.board||matchesTransfer(a);
+    const score = Number(ambigOk) + Number(allPredsOk) + Number(foundBoth && ticketsReproduce) + Number(decisionOk && transferOK);
     const pass = score === 4;
     return {
-      score, max: 4, critical: foundBoth && ticketsReproduce && allPredsOk, pass, assisted: false,
+      score, max: 4, critical: foundBoth && ticketsReproduce && allPredsOk && decisionOk && transferOK, pass, assisted: !!a.board&&(a.board.tries.length>1||a.hints.length>0), decisionOk, transferOK,
       summary: `Ambigüedad: ${ambigOk ? 'OK' : 'revisar'} · Casos válidos: ${executed.length}/12 (esperados exactos: ${allPredsOk ? 'sí' : 'no'}) · 2 fallos reproducidos: ${foundBoth && ticketsReproduce ? 'sí' : 'no'} · Decisión con evidencia: ${decisionOk ? 'sí' : 'no'}.`,
       feedback: [
         'Ambigüedad del requisito: «Se puede devolver antes de la sesión» no define un plazo límite.',
@@ -688,8 +746,14 @@ BaseIA.Semana1Retos = (() => {
     return independent(id,s);
   }
   function independent(id,s){
-    const seen=new Set();
-    return [...s.history,s.current].some(a=>{const fresh=!seen.has(a.variant);seen.add(a.variant);const g=gradeAttempt(id,a);return fresh&&!!g?.pass&&!g.assisted;});
+    const seen=new Set(),tasks=new Set();
+    return [...s.history,s.current].some(a=>{
+      const task=a.board?scenarioOf(a):null;
+      const fresh=!seen.has(a.variant)&&(!task||!tasks.has(task));
+      seen.add(a.variant);if(task)tasks.add(task);
+      const g=gradeAttempt(id,a);
+      return fresh&&!!g?.pass&&!g.assisted;
+    });
   }
   function completed(id, raw) {
     const s = decode(id, raw);
@@ -742,7 +806,23 @@ BaseIA.Semana1Retos = (() => {
       if(id===2){const ticket=t=>en?{...t,severity:tr(t.severity),priority:tr(t.priority)}:t;add('Bitácora',a.explorerLog.map(tr));add('Ticket 1',ticket(a.ticket1));add('Ticket 2',ticket(a.ticket2));add('Respuesta a Soporte',a.nonBugReply);}
       if(id===3){for(const [name,plan,why] of [['Plan inicial',a.plan1,a.why1],['Plan final',a.plan2,a.why2]]){add(name, d4Selected(plan).map(k=>({prueba:tr(d4Catalog[k].title),tipo:tr(d4Roles[plan[k]]),minutos:d4Catalog[k].minutes})));add('Justificación',why);}add('Predicción y veredicto',d4Selected(a.plan2).map(k=>({caso:tr(d4Catalog[k].title),esperado:en&&d4Catalog[k].kind==='ui'&&a.preds[k]!==undefined?tr(a.preds[k]==='0'?d4Catalog[k].uiOk:'Error'):a.preds[k],veredicto:en&&a.verdicts[k]!==undefined?tr(['Falla','Pasa'][a.verdicts[k]]):a.verdicts[k],...(a.phase>=3||a.finished?{observado:tr(d4Format(d4Observed(d4Catalog[k],a.variant)))}:{})})));add('Ticket y decisión',a.ticketText);}
       if(id===4){add('Fronteras',a.warmup);add('Auditoría de afirmaciones',en?a.claims.map(v=>v===null?null:tr(d5ClaimOpts[v])):a.claims);add('Bitácora y evidencia',a.bugNotes+'\n'+a.bugEvidence);add('Acciones reproducibles',a.boardActions??tr('Registro anterior sin acciones serializadas'));add('Nuevo encargo IA',{oraculo:a.promptOracle,evidencia:a.promptEvidence,bloqueado:a.promptBlocked});}
-      if(id===5){add('Pregunta y riesgos',a.ambigQuestion);add('Casos ejecutados',en?a.cases.map(c=>({...c,userPred:{...c.userPred,status:tr(c.userPred.status)},observed:{...c.observed,status:tr(c.observed.status),reason:tr(c.observed.reason)}})):a.cases);add('Tickets',a.ticketBugs.map((bug,j)=>({defecto:bug,caso:a.ticketCases[j]===null?null:a.ticketCases[j]+1,nota:a.ticketNotes[j]})));add('Decisión y defensa',a.defenseText);}
+      if(id===5){add('Pregunta y riesgos',a.ambigQuestion);add('Casos ejecutados',en?a.cases.map(c=>({...c,userPred:{...c.userPred,status:tr(c.userPred.status)},observed:{...c.observed,status:tr(c.observed.status),reason:tr(c.observed.reason)}})):a.cases);add('Tickets',a.ticketBugs.map((bug,j)=>({defecto:bug,caso:a.ticketCases[j]===null?null:a.ticketCases[j]+1,nota:a.ticketNotes[j]})));add('Decisión y defensa',a.defenseText);
+        const label=(es,english)=>en?english:es;
+        const chosen=(list,n)=>list[n]===undefined?'—':tr(list[n]);
+        add(label('Dictamen inicial','Initial verdict'),chosen(initialChoices,a.releaseChoice));
+        add(label('Citas de los tickets 1 y 2','Tickets 1 and 2 cited'),a.citedTickets);
+        add(label('Decisión final','Final verdict'),chosen(a.board?finalChoices:['Mantener bloqueo','Cambiar a lanzamiento con mitigación y riesgo explícito'],a.defenseChoice));
+        if(a.board){
+          const b=a.board,task=scenarioOf(a);
+          b.links.forEach((row,j)=>add('Ticket '+(j+1),row.map((v,k)=>tr(fieldNames[k])+' — '+chosen([impacts,gates,protection][k],v))));
+          add(label('Riesgo residual','Residual risk'),chosen(risks,b.risk));
+          add(label('Caso independiente','Independent case'),tr(task.text));
+          b.tries.forEach((t,j)=>{
+            if(j)add(label('Pista recibida','Hint received'),tr(task.hints[j-1]));
+            add(label('Envío','Submission')+' '+(j+1),t.map((v,k)=>tr(task.fields[k][0])+' — '+tr(task.fields[k][v+1])));
+          });
+          if(g)add(label('Defensa y transferencia correctas, respectivamente','Defence and transfer correct, respectively'),[g.decisionOk,g.transferOK]);
+        }}
     }
     return lines.join('\n');
   }
@@ -900,6 +980,10 @@ BaseIA.Semana1Retos = (() => {
       const det = mk('details', '', box, 'fold');
       mk('summary', 'Contrastar solución y criterios', det);
       g.feedback.forEach(line => mk('p', line, det));
+      if(id===5&&a.board){
+        mk('p',g.transferOK?'Transferencia correcta.':'Revisa la transferencia.',box);
+        if(!g.decisionOk)mk('p','Revisa en la taquilla el efecto y la prueba de cada incidencia. Solo se comprobó el aislamiento de horarios.',box);
+      }
       if(id===4){
         const check=mk('fieldset','',box,'s1-card');
         mk('legend','Registro nuevo · Un agente pulsa «Archivar» y ve «Hecho». Afirma que el archivo seguirá disponible mañana. ¿Qué acredita el registro?',check);
@@ -1492,6 +1576,48 @@ BaseIA.Semana1Retos = (() => {
     }
 
     // ---------- RENDER DÍA 6 (AUDITORÍA DE CINE INTEGRADORA · SIN PISTAS) ----------
+    const review=el.closest?.('.flow')?.querySelector('[data-transfer6]');
+    function pick6(parent,label,options,value,saveValue){
+      const select=mk('select','',mk('label',label,parent));
+      select.required=true;
+      mk('option','Elige…',select).value='';
+      options.forEach((v,i)=>{mk('option',v,select).value=String(i);});
+      select.value=value==null?'':String(value);
+      if(saveValue)select.onchange=()=>{const next=clone(s);saveValue(next.current.board,select.value===''?null:Number(select.value));persist(next);};
+      return select;
+    }
+    function renderTransfer(){
+      if(!review)return;
+      review.replaceChildren();
+      const a=s.current,b=a.board;
+      review.hidden=!b?.locked;
+      if(review.hidden)return;
+      const task=scenarioOf(a);
+      const title=mk('h3','Caso independiente · 8 min',review);
+      title.tabIndex=-1;
+      mk('p',task.text,review);
+      if(a.finished){
+        mk('p',task.reason,review);
+        mk('p',matchesTransfer(a)?'Transferencia correcta.':'Revisa la transferencia.',review);
+        if(!defenseOK(a))mk('p','Revisa en la taquilla el efecto y la prueba de cada incidencia. Solo se comprobó el aislamiento de horarios.',review);
+        mk('p',b.tries.length>1?'Reintento asistido · sin acreditación autónoma.':'Primer envío de este intento registrado.',review);
+        btn('Consultar la defensa y descargar el informe',()=>el.closest('.flow').querySelector('[data-action="pane:lab"]').click(),review);
+        return;
+      }
+      if(b.tries.length)mk('p',task.hints[b.tries.length-1],review,'s1-warn');
+      const fields=task.fields.map(([label,...opts])=>pick6(review,label,opts,null));
+      const alert=mk('p','',review);alert.setAttribute('role','alert');
+      btn('Evaluar el caso nuevo',()=>{
+        const missing=fields.find(x=>x.value==='');
+        if(missing){alert.textContent='Completa las cuatro decisiones.';missing.focus();return;}
+        const next=clone(s),c=next.current;
+        c.board.tries.push(fields.map(x=>Number(x.value)));
+        c.finished=matchesTransfer(c)||c.board.tries.length===3;
+        if(!persist(next)){alert.textContent=msg.textContent;return;}
+        el.closest('.flow').querySelector('[data-action="pane:review"]').click();
+        review.querySelector('h3').focus();
+      },review,'primary');
+    }
     function renderDay6() {
       const a = s.current;
       const vp = d6VariantPairs.find(x => x.key === a.variant) || d6VariantPairs[0];
@@ -1607,26 +1733,47 @@ BaseIA.Semana1Retos = (() => {
           if (!a.ticketBugs[0] || !a.ticketBugs[1] || a.ticketCases[0] === null || a.ticketCases[1] === null || a.releaseChoice === null) {
             msg.textContent = 'Completa los 2 tickets, sus casos vinculados y la recomendación.'; return;
           }
+          if(!a.citedTickets.every(Boolean)){msg.textContent='Cita ambas incidencias antes de defender tu decisión.';return;}
           if(!a.ticketNotes.every(visible)){msg.textContent='Redacta el resumen de cada ticket antes de continuar.';return;}
           const next = clone(s); next.current.ticketNotes = a.ticketNotes; next.current.phase = 3; persist(next, true);
         }, body, 'primary');
         return;
       }
-      mk('p', 'Presión de negocio: «El estreno es mañana y el arreglo tarda dos días.» ¿Mantienes o cambias tu decisión? Explica alternativas y riesgo asumido (redacción pendiente de revisión).', body, 's1-warn');
-      const dg = mk('div', '', body, 's1-pill-group');
-      ['Mantener bloqueo', 'Cambiar a lanzamiento con mitigación y riesgo explícito'].forEach((lbl, j) => {
-        const b = btn(lbl, () => { const next = clone(s); next.current.defenseChoice = j; persist(next); }, dg, a.defenseChoice === j ? 's1-pill selected' : 's1-pill');
-        b.setAttribute('aria-pressed', String(a.defenseChoice === j));
+      if(!a.board)a.board=newBoard();
+      const go=()=>{el.closest('.flow').querySelector('[data-action="pane:review"]').click();review.querySelector('h3').focus();};
+      if(a.board.locked){
+        btn('Resolver el caso en Revisa',go,body,'primary');return;
+      }
+      mk('p','Defensa · 15 min. El estreno es mañana. Las dos correcciones de venta se prometen para después del estreno. Solo se ha verificado que la página aislada de horarios no permite comprar, tampoco por enlace directo.',body,'s1-warn');
+      mk('strong','Dictamen inicial');mk('p',initialChoices[a.releaseChoice]);
+      a.ticketBugs.forEach((bug,i)=>{
+        const card=mk('fieldset','',body,'s1-card');
+        mk('legend','Ticket '+(i+1),card);
+        mk('p',d6BugCatalog[bug],card);
+        mk('p','Caso '+(a.ticketCases[i]+1),card);
+        mk('p',a.ticketNotes[i],card).setAttribute('data-user-text','');
+        [impacts,gates,protection].forEach((opts,j)=>pick6(card,fieldNames[j],opts,a.board.links[i][j],(b,v)=>{b.links[i][j]=v;}));
       });
-      const td = mk('textarea', '', mk('label', 'Defensa, alternativas y riesgo asumido (redacción pendiente de revisión):', body));
-      td.rows = 4; td.maxLength = 1500; td.value = a.defenseText || ''; td.oninput = () => { a.defenseText = td.value; };
-      btn('Finalizar auditoría del Día 6', () => {
-        if (a.defenseChoice === null || !visible(a.defenseText)) { msg.textContent = 'Indica tu postura y redacta tu defensa.'; return; }
-        const next = clone(s); next.current.defenseText = a.defenseText; next.current.finished = true; persist(next, true);
-      }, body, 'primary');
+      pick6(body,'Riesgo residual y condición de parada',risks,a.board.risk,(b,v)=>{b.risk=v;});
+      mk('h4','Decisión final bajo presión');
+      const dg=mk('div','',body,'s1-pill-group');
+      finalChoices.forEach((lbl,j)=>{
+        const b=btn(lbl,()=>{const next=clone(s);next.current.defenseChoice=j;persist(next);},dg,a.defenseChoice===j?'s1-pill selected':'s1-pill');
+        b.setAttribute('aria-pressed',String(a.defenseChoice===j));
+      });
+      const td=mk('textarea','',mk('label','Justifica qué cambió o por qué mantienes tu decisión. Explica el riesgo que queda y cuándo pararías. Revisión humana pendiente.',body));
+      td.rows=4;td.maxLength=1500;td.value=a.defenseText;td.oninput=()=>{a.defenseText=td.value;};
+      btn('Guardar defensa y pasar a Revisa',()=>{
+        const empty=body.querySelector('select:invalid');
+        if(empty||a.defenseChoice===null||!visible(a.defenseText)){msg.textContent='Completa las dos fichas, el riesgo, la decisión y la defensa.';empty?.focus();return;}
+        const next=clone(s);next.current.board.locked=true;
+        if(persist(next))go();
+      },body,'primary');
+
     }
 
     function render() {
+      if(id===5)renderTransfer();
       body.replaceChildren();
       msg.textContent = '';
       tag.textContent = (already ? 'RETO PRÁCTICO · XP YA REGISTRADOS' : 'RETO PRÁCTICO · 20 XP AL SUPERARLO') + ' · ' + durations[id];

@@ -171,10 +171,27 @@ test('Day 6 (Cine): detects 2 hidden bugs in <=12 cases, verifies ticket cases, 
     ticketCases: [0, 1],
     ticketNotes: ['Pago rechazado ocupa butacas', 'Descuento indebido con 4 entradas'],
     releaseChoice: 1, citedTickets: [true, true],
+    board:{links:[[0,1,0],[1,4,0]],risk:1,locked:true,tries:[[1,2,0,1]]},
     defenseChoice: 0, defenseText: 'Mantengo bloqueo hasta desactivar el cupo fantasma o mitigar en taquilla física.',
     finished: true
   });
   assert.equal(R.gradeAttempt(5, s.current).pass, true);
+  for(const initial of [0,1,2])for(const final of [0,1,2]){
+    const t=structuredClone(s);t.current.releaseChoice=initial;t.current.defenseChoice=final;
+    const raw=JSON.stringify(t);
+    assert.equal(R.demonstrated(5,raw),initial!==0&&final!==1);
+    assert.equal(R.decode(5,raw).current.defenseChoice,final);
+    assert.equal(R.decode(5,raw).current.releaseChoice,initial);
+    assert.match(R.dossier(5,raw),/Dictamen inicial/);
+    assert.match(R.dossier(5,raw),/Decisión final/);
+  }
+  for(const mutate of [b=>b.links[0][0]=1,b=>b.links[1][1]=2,b=>b.links[1][2]=1,b=>b.risk=0,b=>b.tries[0][1]=0,b=>b.tries.unshift([0,0,0,0])]){
+    const t=structuredClone(s);mutate(t.current.board);
+    assert.equal(R.demonstrated(5,JSON.stringify(t)),false);
+  }
+  const legacy=structuredClone(s);delete legacy.current.board;legacy.current.defenseChoice=1;
+  assert.equal(R.demonstrated(5,JSON.stringify(legacy)),true);
+  assert.deepEqual(JSON.parse(JSON.stringify(R.decode(5,JSON.stringify(legacy)))),JSON.parse(JSON.stringify(legacy)));
   // Persistencia en CampusState sin marcar done automáticamente y con estado Competencia demostrada
   const r = S.empty();
   r.evidence[5] = JSON.stringify(s);

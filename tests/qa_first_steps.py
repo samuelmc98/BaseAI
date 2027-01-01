@@ -38,14 +38,17 @@ with sync_playwright() as pw:
   box.locator('button').nth(idx).press('Enter')
  def finish(box,d):
   idx=box.locator('button').evaluate_all("bs=>bs.findIndex(b=>BaseIA.Language.sourceText(b).startsWith('Finalizar'))")
-  assert idx>=0
-  box.locator('button').nth(idx).press('Enter');audit()
+  if d!=5:
+   assert idx>=0
+   box.locator('button').nth(idx).press('Enter')
+  audit()
   assert 'Competencia demostrada' in box.evaluate('b=>BaseIA.Language.sourceText(b)'),d
   assert p.evaluate('(d)=>BaseIA.Semana1Retos.demonstrated(d,JSON.parse(localStorage["campus2027:local"]).evidence[d])',d)
   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
   with p.expect_download() as dl:click(box,'Descargar mi evidencia y entregables')
   payload=Path(dl.value.path()).read_text();assert 'Attempt 1' in payload
   assert not any(token in payload for token in ['"caso":','"juicio":','"prueba":','"oraculo":','"defecto":','"status":"Confirmada"','"status":"Rechazada"']),d
+  if d==5:assert 'Initial verdict' in payload and 'Final verdict' in payload and 'Independent case' in payload
   if d==0:assert '"case":' in payload and 'Daño a socios y aforo' in payload and 'Un socio al día reserva.' not in payload
   if d==2:assert 'Booking #1 created: Ana' in payload and 'Reserva #' not in payload
   if d==3:assert '"verdict":"Pass"' in payload and 'Criteria met:' in payload
@@ -132,7 +135,19 @@ with sync_playwright() as pw:
  click(box,'Cerrar batería y redactar informe de lanzamiento →')
  for i,(bug,case) in enumerate([('rejectedOccupies','0'),('discountAt4','1')]):
   card=box.locator('fieldset').nth(i);card.get_by_label(en('Defecto detectado')).select_option(bug);card.get_by_label(en('Caso ejecutado que lo reproduce')).select_option(case);card.get_by_label('Ticket summary',exact=False).fill('Estado e importe comparados con la regla')
- click(box,'Bloquear publicación');box.locator('input[type=checkbox]').nth(0).check();box.locator('input[type=checkbox]').nth(1).check();click(box,'Pasar a la defensa ante Dirección →');click(box,'Mantener bloqueo');box.locator('textarea').fill('Bloquear por cobro y ocupación incorrectos; corregir y confirmar los dos tickets.');finish(box,5)
+ click(box,'Bloquear publicación');box.locator('input[type=checkbox]').nth(0).check();box.locator('input[type=checkbox]').nth(1).check();click(box,'Pasar a la defensa ante Dirección →')
+ for i,v in enumerate([0,1,0,1,4,0,1]):box.locator('select').nth(i).select_option(str(v))
+ click(box,'Bloquear la venta')
+ box.locator('textarea').fill('Mantengo el bloqueo por cobro y ocupación incorrectos. Repetir ambos casos.')
+ click(box,'Guardar defensa y pasar a Revisa')
+ transfer=L('[data-transfer6]')
+ assert transfer.is_visible() and transfer.locator('h3').evaluate('e=>e===document.activeElement')
+ assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ for i,v in enumerate([1,2,0,1]):transfer.locator('select').nth(i).select_option(str(v))
+ click(transfer,'Evaluar el caso nuevo')
+ assert p.evaluate('BaseIA.Semana1Retos.demonstrated(5,JSON.parse(localStorage["campus2027:local"]).evidence[5])')
+ act('pane:lab')
+ finish(box,5)
  act('view:record');p.evaluate("document.querySelectorAll('details').forEach(e=>e.open=true)");audit()
  p.reload();audit();act('resume')
  assert L('[data-action="day:0"]').count()==1

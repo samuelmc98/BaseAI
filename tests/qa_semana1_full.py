@@ -17,7 +17,7 @@ def run(b,w,t):
   act('view:plan');week=L('[data-action="week:0"]');week.locator('xpath=ancestor::details').evaluate('(e)=>e.open=true');week.press('Enter');L('[data-days]').evaluate('(e)=>e.open=true');act('day:'+str(d));act('pane:lab');return L('[data-s1-challenge="'+str(d)+'"]')
  def click(box,name):box.get_by_role('button',name=name,exact=True).press('Enter')
  def finish(box,d):
-  box.get_by_role('button',name='Finalizar',exact=False).press('Enter')
+  if d!=5:box.get_by_role('button',name='Finalizar',exact=False).press('Enter')
   assert 'Competencia demostrada' in box.inner_text(),(d,box.inner_text())
   assert p.evaluate('(d)=>BaseIA.Semana1Retos.demonstrated(d,JSON.parse(localStorage["campus2027:local"]).evidence[d])',d)
   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -73,7 +73,19 @@ def run(b,w,t):
  click(box,'Cerrar batería y redactar informe de lanzamiento →')
  for i,(bug,case) in enumerate([('rejectedOccupies','0'),('discountAt4','1')]):
   card=box.locator('fieldset').nth(i);card.get_by_label('Defecto detectado').select_option(bug);card.get_by_label('Caso ejecutado que lo reproduce').select_option(case);card.get_by_label('Resumen del ticket',exact=False).fill('Estado e importe comparados con la regla')
- click(box,'Bloquear publicación');box.locator('input[type=checkbox]').nth(0).check();box.locator('input[type=checkbox]').nth(1).check();click(box,'Pasar a la defensa ante Dirección →');click(box,'Mantener bloqueo');box.locator('textarea').fill('Bloquear por cobro y ocupación incorrectos; corregir y confirmar los dos tickets.');finish(box,5)
+ click(box,'Bloquear publicación');box.locator('input[type=checkbox]').nth(0).check();box.locator('input[type=checkbox]').nth(1).check();click(box,'Pasar a la defensa ante Dirección →')
+ for i,v in enumerate([0,1,0,1,4,0,1]):box.locator('select').nth(i).select_option(str(v))
+ click(box,'Bloquear la venta')
+ box.locator('textarea').fill('Mantengo el bloqueo por cobro y ocupación incorrectos. Repetir ambos casos.')
+ click(box,'Guardar defensa y pasar a Revisa')
+ transfer=L('[data-transfer6]')
+ assert transfer.is_visible() and transfer.locator('h3').evaluate('e=>e===document.activeElement')
+ assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+ for i,v in enumerate([1,2,0,1]):transfer.locator('select').nth(i).select_option(str(v))
+ click(transfer,'Evaluar el caso nuevo')
+ assert p.evaluate('BaseIA.Semana1Retos.demonstrated(5,JSON.parse(localStorage["campus2027:local"]).evidence[5])')
+ act('pane:lab')
+ finish(box,5)
  assert not errors,errors;c.close()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu']);combos=[(360,'light'),(1366,'dark'),(360,'dark'),(1366,'light')]
