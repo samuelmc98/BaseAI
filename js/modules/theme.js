@@ -1,6 +1,16 @@
 /* One theme for the campus and independent pages; no study data is changed. */
 (() => {
   const root = document.documentElement;
+  // Mark an English return visit before the body can paint. Fail open even
+  // if the deferred language module is unavailable.
+  if(document.currentScript?.hasAttribute('data-language-boot')){
+    try{
+      if(localStorage.getItem('baseai:language')==='en'){
+        root.dataset.loadingEnglish='true';
+        setTimeout(()=>{delete root.dataset.loadingEnglish;},10000);
+      }
+    }catch{}
+  }
   let dark = true;
   try { dark = localStorage.getItem('study-theme') !== 'light'; } catch {}
   function sync() {

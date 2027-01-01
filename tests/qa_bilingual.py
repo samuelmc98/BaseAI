@@ -17,6 +17,7 @@ def route(r):
 def inspect(p,label):
  global pages
  p.evaluate("""()=>{document.querySelectorAll('details').forEach(e=>{if(e.getClientRects().length)e.open=true});BaseIA.Language.scan()}""")
+ expect(p.locator('html')).to_have_attribute('lang','en')
  p.wait_for_timeout(15)
  assert p.evaluate("document.documentElement.lang")=='en',label
  m=p.evaluate("BaseIA.Language.missing()")
@@ -30,7 +31,9 @@ with sync_playwright() as pw:
  p.set_default_timeout(10000);p.goto('https://qa.github.io/')
  assert p.evaluate("typeof BaseIA.Language?.missing==='function'")
  initial_external=len(external)
- timing.append(p.evaluate("()=>{const t=performance.now();document.querySelector('#language-toggle').click();return performance.now()-t;}"))
+ started=p.evaluate("()=>{const t=performance.now();document.querySelector('#language-toggle').click();return t;}")
+ expect(p.locator('html')).to_have_attribute('lang','en')
+ timing.append(p.evaluate('t=>performance.now()-t',started))
  print('catalogue',p.evaluate('({exact:BaseIA.CatalogEN.size,templates:BaseIA.CatalogEN.templates})'),'home',inspect(p,'home'),flush=True)
  for nav in ['lesson','plan','record']:
   p.locator('[data-nav="'+nav+'"]:visible').first.press('Enter');inspect(p,nav)

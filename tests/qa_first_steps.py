@@ -32,7 +32,8 @@ with sync_playwright() as pw:
    audit()
    if i<4:act('question:next')
  assert L('.journey-hero h1').inner_text()=='Aprende QA e inteligencia artificial'
- L('#language-toggle').click();p.reload()
+ L('#language-toggle').click();expect(L('html')).to_have_attribute('lang','en');p.reload()
+ expect(L('html')).to_have_attribute('lang','en')
  assert p.evaluate('document.documentElement.lang')=='en'
  assert L('.journey-hero h1').inner_text()=='Learn QA and artificial intelligence'
  def en(t):return p.evaluate('t=>BaseIA.Language.localize(t)',t)
@@ -187,7 +188,7 @@ with sync_playwright() as pw:
   act('complete')
   assert p.evaluate('i=>!!JSON.parse(localStorage["campus2027:local"]).done[i]',idx)
   print('S2D',d+1,'OK',flush=True)
- p.reload();audit();assert p.evaluate('document.documentElement.lang')=='en'
+ p.reload();expect(L('html')).to_have_attribute('lang','en');audit();assert p.evaluate('document.documentElement.lang')=='en'
  assert p.evaluate("Object.values(JSON.parse(localStorage['campus2027:local']).done).filter(Boolean).length") == 12
  assert L('.start-path small').inner_text()=='12 / 24'
  act('start:2')

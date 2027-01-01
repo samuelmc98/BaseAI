@@ -95,3 +95,8 @@ booking-check [role=status]:empty{display:none}
 [data-portfolio] textarea{display:block;font:inherit;width:100%;margin:.5rem 0 1rem}
 [data-portfolio] button{white-space:normal;max-width:100%;margin:.3rem}
 [data-portfolio] .fold{margin:.65rem 0}
+
+html[data-loading-english] body{visibility:hidden}
+html[data-loading-english]::before{content:"Base AI Study · Loading English…";display:block;text-align:center;padding:22vh 1rem;font:600 1rem/1.5 system-ui;color:#162a43;background:#f4f7fb;position:fixed;inset:0;z-index:9999}
+html[data-loading-english][data-theme=slate]::before{background:#101b30;color:#f0f7ff}
+#language-toggle[aria-busy=true]{cursor:progress;outline:2px solid #10b981}
