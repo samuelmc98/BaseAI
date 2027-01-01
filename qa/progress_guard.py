@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 def route(r):
     # Offline fixture for historical progress across all eight authored weeks.
     if urlparse(r.request.url).path=='/js/modules/campus.js':
-        return r.fulfill(content_type='application/javascript',body=Path('js/modules/campus.js').read_text().replace('const releasedWeeks=new Set([0,1,2]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'))
+        return r.fulfill(content_type='application/javascript',body=Path('js/modules/campus.js').read_text().replace('const releasedWeeks=new Set([0,1,2,3]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'))
     url = urlparse(r.request.url)
     f = Path(url.path[1:] or "index.html").resolve()
     if url.hostname == "qa.github.io" and f.is_relative_to(Path.cwd()) and f.is_file():
@@ -37,6 +37,8 @@ def check(browser, width, week, notes, expected):
         act("pane:review")
         complete = p.locator('[data-action=complete]:visible')
         if complete.count():
+            if expected and p.locator('[data-visit]:visible').count():
+                p.locator('[data-visit] input').check()
             complete.first.press("Enter")
         p.reload()
         saved = p.evaluate("JSON.parse(localStorage.getItem('campus2027:local')||'{}')")

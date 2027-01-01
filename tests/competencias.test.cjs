@@ -47,3 +47,27 @@ test('Five real JavaScript inputs per lesson detect constants and preserve origi
    values.forEach((v,i)=>assert.equal(fixed(v),expected[i]));
  }
 });
+
+test('Public controls resist picking by text length in both languages',()=>{
+ for(const path of [...fs.readFileSync('index.html','utf8').matchAll(/src="(js\/[^"?]+\.js)/g)].map(m=>m[1]).filter(x=>x.startsWith('js/data/i18n')||x.endsWith('review-en.js')||x.endsWith('catalog-en.js')))vm.runInContext(fs.readFileSync(path,'utf8'),env);
+ const B=env.BaseIA;
+ for(const [w,{quiz}] of B.enero.slice(0,4).entries()){
+   for(const render of [s=>s,s=>B.ReviewEN(s)??B.English.find(s)??B.CatalogEN.find(s)??s]){
+     for(const choose of [Math.min,Math.max]){
+       const picks=quiz.map(([,options])=>{
+         const lengths=options.map(s=>render(s).length);
+         return lengths.indexOf(choose(...lengths));
+       });
+       assert.ok(S.score(S.empty(),w,quiz,picks).grade<S.PASS,'length cue in week '+(w+1));
+     }
+   }
+   assert.equal(S.score(S.empty(),w,quiz,quiz.map(q=>q[2])).grade,100);
+ }
+});
+test('Static campus restricts scripts, connections and optional integrations',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/data-campus-mode="static"/);
+ assert.match(html,/script-src 'self';/);
+ assert.match(html,/connect-src 'none'/);
+ assert.doesNotMatch(html,/\son\w+=|modules\/(auth|tutor)\.js/i);
+});

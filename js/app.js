@@ -86,5 +86,9 @@ window.BaseIA.App = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  for(const button of document.querySelectorAll('[data-campus-nav]')){
+    button.addEventListener('click',()=>BaseIA.App.navigate(button.dataset.campusNav));
+  }
+  document.getElementById('header-timer-btn')?.addEventListener('click',()=>BaseIA.App.toggleTimer());
   window.BaseIA.App.init();
 });

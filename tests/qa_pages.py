@@ -40,14 +40,14 @@ for w in [360,1366]:
  act('pane:learn')
  if '--smoke-only' in sys.argv:
   c.close();continue
- for i in range(18):
+ for i in range(24):
   assert L('[data-pane]').count()==3
   assert L('[data-pane=learn]').is_visible()
   assert p.evaluate('document.documentElement.scrollWidth')<=w
-  if i<17:act('next')
+  if i<23:act('next')
  assert p.evaluate("Object.keys(JSON.parse(localStorage.getItem('campus2027:local') || '{}').done || {}).length")==0
  assert not L('[data-action=next]').count()
- print('18 public lessons and end of syllabus OK',w)
+ print('24 public lessons and end of syllabus OK',w)
  p.evaluate('localStorage.clear()');p.reload();act('resume');act('pane:review')
  # The original one-click challenge was replaced by the full D1 assessment.
  # Seed a legitimate final phase, then drive the actual finish button in two tabs.
@@ -118,7 +118,11 @@ for w in [360,1366]:
  notes=second_week()
  act('free-notes')
  original='He documentado entrada y condición inicial. El pedido no cambió.'
+ notes.fill('x');act('pane:review');act('complete')
+ assert L('[data-visit] input').is_visible() and not p.evaluate("JSON.parse(localStorage['campus2027:local']).done[6]")
+ act('pane:lab')
  notes.fill(original);L('[data-action="pane:review"]:visible').first.press('Enter')
+ L('[data-visit] input').check()
  L('[data-action=complete]').press('Enter');p.reload()
  assert p.evaluate("s=>{const r=JSON.parse(localStorage['campus2027:local']);return r.done[6] && r.notes[6]===s && r.noteModes[6]==='free'}",original)
  print('08 OK',w)

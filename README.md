@@ -1,34 +1,21 @@
-# BaseIA — Plataforma y Academia de Ingeniería de IA
+# Base AI Study
 
-Estructura modular separando **HTML**, **CSS**, **JavaScript** (datos, estado y módulos por sección) y **Base de Datos** (esquema PostgreSQL + datos semilla JSON).
+Campus gratuito en español e inglés para aprender QA, JavaScript, pruebas web y evaluación de IA. La versión de esta rama contiene cuatro semanas con seis sesiones de dos horas cada una. La versión desplegada se consulta en [GitHub Pages](https://samuelmc98.github.io/BaseAI/).
 
-## Estructura del Proyecto
+## Probar localmente
 
-```text
-BaseIA/
-├── index.html                  # Punto de entrada principal (SPA)
-├── css/
-│   └── styles.css              # Estilos personalizados, navegación y reglas de impresión
-├── js/
-│   ├── store.js                # Persistencia localStorage + Backup Export/Import JSON
-│   ├── app.js                  # Orquestador, navegación, cronómetro, plan Free/Pro y RGPD
-│   ├── data/
-│   │   ├── curriculum.js       # 10 niveles del itinerario y módulos del Nivel 1
-│   │   ├── radar.js            # Fuentes técnicas verificables de Radar IA
-│   │   └── career.js           # 4 perfiles profesionales de Career Path
-│   └── modules/
-│       ├── academia.js         # Academia IA, ejercicios y evaluaciones adaptativas (<70%)
-│       ├── aprendizaje.js      # Dashboard Mi Aprendizaje, KPIs, apuntes y certificado
-│       ├── laboratorio.js      # Laboratorio de proyectos y exportación README.md
-│       ├── radar.js            # Filtros y vista de Radar IA
-│       ├── career.js           # Selector y progreso real de Career Path
-│       └── tutor.js            # Tutor IA (5 modos + contexto dinámico listo para FastAPI)
-└── database/
-    ├── schema.sql              # Esquema relacional PostgreSQL para futura migración a backend
-    └── seed_data.json          # Datos iniciales en JSON
-```
+Desde la raíz, ejecuta `python -m http.server 8080 --bind 127.0.0.1` y abre http://127.0.0.1:8080/ en un perfil de pruebas. Usa datos ficticios. El progreso se conserva en ese perfil y origen. Las exportaciones contienen texto sin cifrar. Guarda una copia privada antes de importar otra.
 
-## Cómo ejecutar en local o desplegar en Netlify
+## Mapa del proyecto
 
-1. **En local:** Abre `index.html` directamente en tu navegador (o usa Live Server en VS Code). No requiere paso de compilación ni servidores externos para funcionar.
-2. **En Netlify:** Sube esta carpeta a tu repositorio privado de GitHub (`samuelmc98/BaseAI`) y conéctalo a Netlify dejando el directorio de publicación en `/` (raíz).
+- `index.html`, `css/` y `js/app.js` forman la interfaz estática. La portada declara el modo estático y restringe las conexiones. No necesita cuentas, API ni claves.
+- `js/modules/campus.js` controla las semanas visibles y la navegación. `campus-state.js` conserva el expediente. Recorrido, controles y competencia demostrada son medidas distintas.
+- `js/data/competencias.js`, `js/data/practicas.js`, `js/modules/semana1-retos.js`, `js/modules/taller.js` y `js/modules/evidence.js` contienen los ejercicios, rúbricas y corrección. La justificación abierta requiere revisión humana.
+- `js/data/i18n/` y `js/data/review-en.js` traducen la presentación. El trabajo del alumno se conserva literalmente.
+- `labs/runner.html` ejecuta ejercicios en un entorno aislado. Mantén las excepciones de ejecución dinámica fuera de la portada.
+
+## Verificación y entrega
+
+1. Ejecuta `node --test tests/*.test.cjs` en una terminal compatible con expansión de rutas. Para las pruebas de navegador consulta `.github/workflows/baseai-qa.yml` y `qa/README.md`.
+2. Recorre los cuatro bloques con un perfil limpio. Comprueba los controles, el dossier, el cambio de idioma, ambos temas, teclado, recarga y recuperación de expedientes anteriores. Algunas pruebas amplían las semanas visibles solo dentro de su entorno aislado.
+3. Trabaja en ramas de desarrollo it/IT-*. Revisa el resultado de Actions del commit exacto. Los controles automáticos no publican. La entrega a campus-qa-ia-2027 requiere revisión, prueba visual y autorización de la versión.

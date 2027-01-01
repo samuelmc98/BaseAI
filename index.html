@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html data-theme="slate" lang="es" class="scroll-smooth">
+<html data-campus-mode="static" data-theme="slate" lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Aprende QA y JavaScript desde cero y pruebas web con 18 clases en español e inglés, simulaciones y pruebas de código.">
+  <meta name="description" content="Practica QA, JavaScript, pruebas web y evaluación de IA en 24 clases gratuitas en español e inglés.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <title>Base AI Study · QA e inteligencia artificial</title>
   <link rel="stylesheet" href="css/utilities.css">
@@ -17,7 +18,7 @@
   <script src="js/modules/theme.js?v=it020"></script>
   <link rel="stylesheet" href="css/journey.css?v=it020">
   <style>[data-tutor-ui][hidden]{display:none!important}</style>
-<link rel="stylesheet" href="css/start.css?v=it024">
+<link rel="stylesheet" href="css/start.css?v=it024c">
 </head>
 <body class="portal-shell bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900 min-h-screen flex flex-col">
 
@@ -26,7 +27,7 @@
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-4">
-        <button onclick="BaseIA.App.navigate('inicio')" class="font-mono font-bold text-lg tracking-tight text-slate-950 flex items-center gap-1.5">
+        <button data-campus-nav="inicio" class="font-mono font-bold text-lg tracking-tight text-slate-950 flex items-center gap-1.5">
           <span class="study-logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path fill="#10B981" d="M1 29L15 2h3l13 27h-7L16 12 8 29Z"/><path fill="#8B5CF6" d="M10 26l7-7 6 7-6-2Z"/></svg>Base <em>AI</em> Study</span>
         </button>
 
@@ -36,20 +37,20 @@
       <div class="flex items-center gap-2 sm:gap-3 portal-controls">
         <button id="language-toggle" class="language-toggle" type="button" aria-label="Cambiar idioma a inglés" aria-pressed="false" translate="no"><span data-lang-choice="es">ES</span><span class="lang-divider" aria-hidden="true">/</span><span data-lang-choice="en">EN</span></button>
         <button type="button" class="theme-control" data-theme-toggle aria-pressed="true" aria-label="Modo oscuro activo; cambiar a claro"><span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>Oscuro</span></button>
-        <button onclick="BaseIA.App.toggleTimer()" id="header-timer-btn" title="Cronómetro de estudio" class="hidden sm:flex items-center gap-1.5 font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-md border border-slate-200 transition">
+        <button id="header-timer-btn" title="Cronómetro de estudio" class="hidden sm:flex items-center gap-1.5 font-mono text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-md border border-slate-200 transition">
           <span id="timer-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="header-timer-display">00:00:00</span>
         </button>
 
-        <button onclick="BaseIA.App.togglePlanMode()" id="plan-toggle-btn" class="hidden md:inline-block text-xs font-mono px-2.5 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+        <button id="plan-toggle-btn" hidden class="hidden md:inline-block text-xs font-mono px-2.5 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
           Plan: Free
         </button>
 
-        <button onclick="BaseIA.Auth.openModal('login')" id="auth-header-btn" class="flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
+        <button id="auth-header-btn" hidden class="flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
           Acceder
         </button>
 
-        <button id="tutor-launch" data-tutor-ui hidden onclick="BaseIA.Tutor.toggle(true)" class="bg-slate-950 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+        <button id="tutor-launch" data-tutor-ui hidden class="bg-slate-950 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
           <span>Tutor IA</span>
         </button>
       </div>
@@ -58,17 +59,17 @@
   </header>
     <!-- Menú móvil -->
     <div role="navigation" aria-label="Principal" class="portal-mobile-nav lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-1.5 text-xs font-medium">
-      <button data-nav="inicio" data-action="view:inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Inicio</button>
-      <button data-nav="lesson" data-action="view:lesson" onclick="BaseIA.App.navigate('lesson')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Aula</button>
-      <button data-nav="plan" data-action="view:plan" onclick="BaseIA.App.navigate('plan')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Programa</button>
-      <button data-nav="record" data-action="view:record" onclick="BaseIA.App.navigate('record')" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso</button>
+      <button data-nav="inicio" data-action="view:inicio" data-campus-nav="inicio" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Inicio</button>
+      <button data-nav="lesson" data-action="view:lesson" data-campus-nav="lesson" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Aula</button>
+      <button data-nav="plan" data-action="view:plan" data-campus-nav="plan" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Programa</button>
+      <button data-nav="record" data-action="view:record" data-campus-nav="record" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-md text-slate-600">Progreso</button>
     </div>
 <p id="language-status" role="status" translate="no" hidden></p>
   <nav class="portal-rail" aria-label="Principal">
-          <button data-nav="inicio" data-action="view:inicio" onclick="BaseIA.App.navigate('inicio')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">⌂</span><span>Inicio</span></button>
-          <button data-nav="lesson" data-action="view:lesson" onclick="BaseIA.App.navigate('lesson')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">▤</span><span>Aula</span></button>
-          <button data-nav="plan" data-action="view:plan" onclick="BaseIA.App.navigate('plan')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◷</span><span>Programa</span></button>
-          <button data-nav="record" data-action="view:record" onclick="BaseIA.App.navigate('record')" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◇</span><span>Progreso</span></button>
+          <button data-nav="inicio" data-action="view:inicio" data-campus-nav="inicio" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">⌂</span><span>Inicio</span></button>
+          <button data-nav="lesson" data-action="view:lesson" data-campus-nav="lesson" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">▤</span><span>Aula</span></button>
+          <button data-nav="plan" data-action="view:plan" data-campus-nav="plan" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◷</span><span>Programa</span></button>
+          <button data-nav="record" data-action="view:record" data-campus-nav="record" class="nav-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition"><span class="rail-icon" aria-hidden="true">◇</span><span>Progreso</span></button>
         </nav>
 
   <!-- ESPACIO PUBLICITARIO SUPERIOR MODULAR -->
@@ -92,7 +93,7 @@
         <div class="font-bold text-sm">Tutor IA Contextual</div>
         <div id="tutor-architecture" class="text-[11px] font-mono text-slate-400">Arquitectura segura (Backend Proxy)</div>
       </div>
-      <button onclick="BaseIA.Tutor.toggle(false)" class="text-slate-300 hover:text-white text-sm px-2 py-1">Cerrar ✕</button>
+      <button class="text-slate-300 hover:text-white text-sm px-2 py-1">Cerrar ✕</button>
     </div>
 
     <div class="p-3 bg-slate-50 border-b border-slate-200">
@@ -111,7 +112,7 @@
       </div>
     </div>
 
-    <form onsubmit="BaseIA.Tutor.sendMessage(event)" class="p-3 border-t border-slate-200 flex gap-2">
+    <form class="p-3 border-t border-slate-200 flex gap-2">
       <input id="tutor-input" type="text" required placeholder="Escribe tu duda o pega código..." class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       <button id="tutor-submit" type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg">Enviar</button>
     </form>
@@ -121,8 +122,8 @@
   <div id="cookie-banner" class="hidden fixed bottom-4 left-4 right-4 max-w-3xl mx-auto z-50 bg-slate-950 text-slate-100 p-4 rounded-xl shadow-xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
     <p>Usamos almacenamiento local técnico para guardar tu progreso de estudio. Solo activaremos espacios publicitarios si aceptas cookies opcionales (RGPD).</p>
     <div class="flex gap-2 shrink-0">
-      <button onclick="BaseIA.App.setCookieConsent(false)" class="px-3 py-1.5 rounded border border-slate-600 hover:bg-slate-800">Solo necesarias</button>
-      <button onclick="BaseIA.App.setCookieConsent(true)" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-700 font-semibold">Aceptar</button>
+      <button class="px-3 py-1.5 rounded border border-slate-600 hover:bg-slate-800">Solo necesarias</button>
+      <button class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-700 font-semibold">Aceptar</button>
     </div>
   </div>
 
@@ -131,7 +132,7 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <span class="font-bold text-sm text-slate-950">Cuenta Base AI Study (Free / Pro)</span>
-        <button onclick="BaseIA.Auth.closeModal()" class="text-slate-400 hover:text-slate-700 text-sm">Cerrar ✕</button>
+        <button class="text-slate-400 hover:text-slate-700 text-sm">Cerrar ✕</button>
       </div>
       <div id="auth-modal-body" class="p-5"></div>
     </div>
@@ -142,7 +143,7 @@
       <span>© Base AI Study · QA e inteligencia artificial</span>
       <div class="flex flex-wrap justify-center items-center gap-4">
         <span>El progreso se guarda en este navegador.</span>
-        <button id="cookie-settings" onclick="document.getElementById('cookie-banner').classList.remove('hidden')" class="font-mono text-blue-600 hover:underline">
+        <button id="cookie-settings" class="font-mono text-blue-600 hover:underline">
           Configurar Cookies
         </button>
       </div>
@@ -166,16 +167,14 @@
 <script defer src="js/data/i18n/en-12.js?v=it021"></script>
 <script defer src="js/data/i18n/en-13.js?v=it021"></script>
 <script defer src="js/data/i18n/en-14.js?v=it021"></script>
-<script defer src="js/data/review-en.js?v=it024"></script>
+<script defer src="js/data/review-en.js?v=it024c"></script>
 <script defer src="js/modules/catalog-en.js?v=it021"></script>
 <script defer src="js/modules/language.js?v=it023"></script>
   <script defer src="js/data/curriculum.js"></script>
-  <script defer src="js/store.js"></script>
-  <script defer src="js/modules/tutor.js?v=pages-005"></script>
-  <script defer src="js/modules/auth.js"></script>
+  <script defer src="js/store.js?v=it024c"></script>
   <script defer src="js/modules/criterio.js?v=1"></script>
   <script defer src="js/modules/limites.js?v=1"></script>
-  <script defer src="js/data/competencias.js?v=it024"></script>
+  <script defer src="js/data/competencias.js?v=it024c"></script>
   <script defer src="js/modules/evidence.js?v=it023"></script>
   <script defer src="js/modules/semana1-retos.js?v=it024"></script>
   <script defer src="js/data/campus.js"></script>
@@ -185,7 +184,7 @@
   <script defer src="js/data/practicas.js?v=it022"></script>
   <script defer src="js/modules/taller.js?v=it023"></script>
   <script defer src="js/modules/campus-state.js?v=it021"></script>
-  <script defer src="js/modules/campus.js?v=it024b"></script>
-  <script defer src="js/app.js?v=it022"></script>
+  <script defer src="js/modules/campus.js?v=it024c"></script>
+  <script defer src="js/app.js?v=it024c"></script>
 </body>
 </html>

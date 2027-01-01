@@ -23,7 +23,7 @@ def route(r):
 
 def archive_route(r):
     if urlparse(r.request.url).path=='/js/modules/campus.js':
-        return r.fulfill(content_type='application/javascript',body=(ROOT/'js/modules/campus.js').read_text().replace('const releasedWeeks=new Set([0,1,2]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'))
+        return r.fulfill(content_type='application/javascript',body=(ROOT/'js/modules/campus.js').read_text().replace('const releasedWeeks=new Set([0,1,2,3]);','const releasedWeeks=new Set([0,1,2,3,4,5,6,7]);'))
     return route(r)
 
 def run(b, width, theme):

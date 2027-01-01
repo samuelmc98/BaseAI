@@ -1,6 +1,6 @@
 window.BaseIA = window.BaseIA || {};
 
-window.BaseIA.STATIC_HOST = /\.github\.io$/i.test(window.location.hostname);
+window.BaseIA.STATIC_HOST = window.document?.documentElement?.dataset?.campusMode === "static" || /\.github\.io$/i.test(window.location.hostname);
 
 window.BaseIA.API_BASE_URL = window.BaseIA.API_BASE_URL || 'http://localhost:8000';
 

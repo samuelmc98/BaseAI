@@ -101,7 +101,7 @@ window.BaseIA.Campus = (() => {
   }
   // Availability depends on published material, never on a student's grades.
   // Only release whole weeks after reviewing all six lessons in both languages.
-  const releasedWeeks=new Set([0,1,2]);
+  const releasedWeeks=new Set([0,1,2,3]);
   const available=weeks.map((_,w)=>{
     if(!releasedWeeks.has(w))return false;
     const lessons=detailed(w)?.lessons;
@@ -175,7 +175,8 @@ window.BaseIA.Campus = (() => {
     return `<section class="start-path"><div><strong>Tu itinerario</strong><small>${total} / ${published.length*6}</small></div>
       ${button('01 · Investiga fallos y decide si publicar','start:0','secondary')}
       ${button('02 · Programa y prueba seis funciones','start:1','secondary')}
-      ${button('03 · Investiga una aplicación web','start:2','secondary')}</section>`;
+      ${button('03 · Investiga una aplicación web','start:2','secondary')}
+      ${button('04 · Audita dos asistentes de IA','start:3','secondary')}</section>`;
   }
   const transfer=[
   "Una norma permite cancelar «con antelación». ¿Puedes denunciar un fallo si se rechaza una cancelación a las 18:00?",
@@ -253,6 +254,8 @@ window.BaseIA.Campus = (() => {
       const complete=root.querySelector('[data-action="complete"]');
       const pending=storageMessage();
       const ready=!pending&&(saved||record.done[week*6+day]);
+      const visit=root.querySelector('[data-visit]');
+      if(visit)visit.hidden=!ready||!!record.done[week*6+day]||record.noteModes?.[week*6+day]==='template'||state.demonstrated(record,week*6+day);
       if(complete)complete.hidden=!ready;
       if(nextButton)nextButton.hidden=!!ready;
       const message=root.querySelector('[data-message]');if(message)message.textContent='';
@@ -279,18 +282,19 @@ window.BaseIA.Campus = (() => {
 
       <div class="hero journey-hero">
         <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
-        <h1>${next.allDone?'Has completado las 18 clases':first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
-        <p>${next.allDone?'Revisa tus decisiones y descarga un dosier desde la última clase de cada semana.':first?'Investiga fallos en aplicaciones simuladas y escribe seis funciones que podrás probar aquí mismo.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
+        <h1>${next.allDone?'Has completado las 24 clases':first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
+        <p>${next.allDone?'Revisa tus decisiones y descarga un dosier desde la última clase de cada semana.':first?'Investiga fallos, prueba seis funciones de JavaScript y compara las respuestas de dos asistentes de IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
           ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
           ${button('Ver programa','view:plan','secondary')}
         </div>
-        <p class="up-next">${first?'18 clases · 3 semanas · 36 horas de estudio':stats.percent+' % del itinerario completado'}</p>
+        <p class="up-next">${first?'24 clases · 4 semanas · 48 horas de estudio':stats.percent+' % del itinerario completado'}</p>
         </div>
         <div class="journey-status" aria-label="Tu progreso">
           <div class="journey-stat"><span>Nivel</span><strong>${stats.level}</strong></div>
           <div class="journey-stat"><span>Experiencia</span><strong>${stats.xp} XP</strong></div>
-          <div class="journey-stat journey-progress"><span>Itinerario</span><strong>${stats.percent}%</strong><progress aria-label="Progreso del itinerario" max="100" value="${stats.percent}"></progress></div>
+          <div class="journey-stat journey-progress"><span>Recorrido</span><strong>${stats.percent}%</strong><progress aria-label="Progreso del itinerario" max="100" value="${stats.percent}"></progress></div>
+          <div class="journey-stat"><span>Competencias demostradas</span><strong>${stats.demonstrated} / ${stats.totalSessions}</strong></div>
         </div>
 
       </div>
@@ -397,6 +401,8 @@ window.BaseIA.Campus = (() => {
       });
       notes.value=record.notes[id]||'';
       notes.oninput=()=>{
+        const visit=root.querySelector('[data-visit] input');
+        if(visit)visit.checked=false;
         record.notes[id]=notes.value;save();
         const badge=root.querySelector('[data-note-status]');
         if(badge)badge.textContent=saveError||readFailed?'Sin guardar':notes.value?'✓ Guardado':'';
@@ -653,7 +659,7 @@ window.BaseIA.Campus = (() => {
     box.oninput=()=>{keep.hidden=true;out.replaceChildren();};
     box.querySelector('[data-judge]').onclick=()=>{
       if(chosen()===undefined||!state.hasVisibleNote(reason.value)){out.textContent='Selecciona una decisión y explica el riesgo.';return;}
-      const verdict=+chosen()===key?'Decisión respaldada.':+chosen()===2?'Bloqueo conservador pendiente de revisión humana.':'Revisa el alcance.';
+      const verdict=+chosen()===key?'Opción correcta. Tu justificación queda pendiente de revisión humana.':+chosen()===2?'Bloqueo conservador pendiente de revisión humana.':'Revisa el alcance.';
       out.replaceChildren();
       for(const line of [verdict,why]){const p=document.createElement('p');p.textContent=line;out.append(p);}
       keep.hidden=false;
@@ -701,7 +707,7 @@ window.BaseIA.Campus = (() => {
         <div class="flow-actions">${button('Ir a la práctica →','pane:lab','primary')}${saved?button('Revisar mi trabajo','pane:review','secondary'):''}</div>
       </section>
       <section data-pane="lab" hidden>
-        ${week===0&&BaseIA.Semana1Retos?'':`<div class="lab-brief"><p>${h(unit.tasks[0])}</p>
+        ${week===0&&BaseIA.Semana1Retos?'':`<div class="lab-brief"><p>${h(unit.tasks[0])}</p>${id===23?'<p>Antes de ver el resultado, anota tu decisión. Para cada caso registra consulta, respuesta A y B, regla, veredicto y riesgo. Añade dos consultas inéditas con resultado esperado. Cierra con una decisión revisada, el control que comprobaste y una señal para detener el servicio.</p>':''}
         <details class="fold"><summary>Pasos y pista</summary><ol>${unit.tasks.slice(1).map(t=>'<li>'+h(t)+'</li>').join('')}</ol><p>${h(unit.hint)}</p><p><strong>Ejemplo de la actividad</strong> ${h(unit.example)}</p></details></div>`}
         ${academic?'<details class="fold" data-academic-artifact><summary>Qué debes entregar y cómo revisarlo</summary><p>'+h(academic.artifact)+'</p><ul>'+academic.rubric.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul><p>El texto abierto se revisa con estos criterios; no se acredita automáticamente.</p></details>':''}
         ${week===0&&BaseIA.Semana1Retos?'':earlier}
@@ -709,13 +715,14 @@ window.BaseIA.Campus = (() => {
         ${week===0&&BaseIA.Semana1Retos?'':BaseIA.Taller.html(week,day,h)}
         <details class="fold notes-fold" data-notebook><summary><span data-note-label>${record.notes[id]?'Ver mis apuntes':'Añadir apuntes'}</span> <small data-note-status></small></summary>
           ${week===0?'':button('Usar plantilla','worksheet','secondary')+button('Usar apuntes libres','free-notes','secondary')}<p role="status" data-sheet-message>${record.noteModes?.[id]==='template'?'Modo plantilla: conserva los títulos y escribe texto o un número en cada apartado.':record.noteModes?.[id]==='free'?'Modo apuntes libres. Escribe tus resultados, dudas o ideas.':''}</p>
-          <label for="campus-notes">Cuaderno personal</label>
+          <p>Usa datos ficticios. El cuaderno y sus copias se guardan sin cifrar. Evita datos personales y de empresa.</p><label for="campus-notes">Cuaderno personal</label>
           <textarea id="campus-notes" maxlength="20000" rows="5" data-notes placeholder="Resultados, dudas o ideas para repasar"></textarea>
         </details>
         <div class="flow-actions">${BaseIA.STATIC_HOST?'':button('Pedir ayuda','tutor','secondary')}${button('Ir al repaso →','pane:review','primary')}</div>
       </section>
       <section data-pane="review" hidden>
         <div data-review-summary></div>
+        ${week>0?'<label class="answer" data-visit hidden><input type="checkbox"><span>He comparado el resultado esperado con el observado. Registrar el recorrido no acredita esta competencia.</span></label>':''}
         ${!(id<=5&&BaseIA.Semana1Retos)&&BaseIA.Evidence?.ids.includes(id)&&!BaseIA.Evidence.rewardIds.includes(id)?evidencePanel(id,true):''}
         ${id===5?'<section class="workshop s1-challenge" data-transfer6 hidden></section>':''}
         ${checkpoint(unit,id)}
@@ -789,10 +796,11 @@ window.BaseIA.Campus = (() => {
     const aims=[
       'Investiga reservas, tarifas y pagos. Entrega dos informes de incidencias y defiende tu decisión de lanzamiento.',
       'Predice qué hará el código, corrige seis funciones y comprueba los resultados con 30 entradas.',
-      'Comprueba una reserva desde el navegador hasta el servidor y documenta 15 casos de prueba.'
+      'Comprueba una reserva desde el navegador hasta el servidor y documenta 15 casos de prueba.',
+      'Contrasta diez respuestas con la política de Faro. Documenta una regresión y decide qué se puede activar.'
     ];
     return `<section class="syllabus">
-      <header><small>18 clases · 3 semanas · 36 horas de estudio</small>
+      <header><small>24 clases · 4 semanas · 48 horas de estudio</small>
         <h1>Programa de estudios</h1>
         <p>En cada clase encontrarás un ejemplo resuelto, un caso para practicar y una revisión de tus decisiones.</p>
       </header>
@@ -808,7 +816,7 @@ window.BaseIA.Campus = (() => {
       <details class="fold" data-http><summary>Práctica adicional · Integridad tras un rechazo</summary>${audit()}</details>
       <aside class="future-topics"><h2>Próximos contenidos</h2>
       <p>Estamos preparando los siguientes bloques. Los publicaremos cuando sus prácticas y evaluaciones estén revisadas en ambos idiomas.</p>
-      <ul><li>API y SQL</li><li>Automatización con Playwright</li><li>Python y evaluación de IA</li></ul></aside>
+      <ul><li>API y SQL</li><li>Automatización con Playwright</li><li>Python y evaluación avanzada de IA</li></ul></aside>
     </section>`;
   }
   function recordView(){
@@ -1012,6 +1020,11 @@ window.BaseIA.Campus = (() => {
         return;
       }
       const sessionId=week*6+day, alreadyDone=record.done[sessionId];
+      const visit=root.querySelector('[data-visit]:not([hidden]) input');
+      if(visit&&!visit.checked){
+        root.querySelector('[data-message]').textContent='Revisa el resultado de tu práctica y confirma la comparación antes de registrar el recorrido.';
+        visit.focus();return;
+      }
       const error=state.complete(record,week,day);
       if(error){root.querySelector('[data-message]').textContent=error;const exam=root.querySelector('[data-exam]');if(exam&&state.noteReady(draft,week,day,record.noteModes?.[sessionId])&&!(record.grades[week]>=80)){exam.open=true;exam.scrollIntoView?.({block:'start'});}return;}
       save();

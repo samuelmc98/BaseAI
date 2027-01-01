@@ -183,7 +183,7 @@ with sync_playwright() as pw:
   print('S2D',d+1,'OK',flush=True)
  p.reload();audit();assert p.evaluate('document.documentElement.lang')=='en'
  assert p.evaluate("Object.values(JSON.parse(localStorage['campus2027:local']).done).filter(Boolean).length") == 12
- assert L('.start-path small').inner_text()=='12 / 18'
+ assert L('.start-path small').inner_text()=='12 / 24'
  act('start:2')
  for d in range(6):
   idx=d+12
@@ -247,6 +247,33 @@ with sync_playwright() as pw:
   assert p.evaluate('i=>!!JSON.parse(localStorage["campus2027:local"]).done[i]',idx)
   print('S3D',d+1,'OK',flush=True)
  p.reload();audit()
- assert L('.start-path small').inner_text()=='18 / 18'
+ assert L('.start-path small').inner_text()=='18 / 24'
+ act('start:3')
+ for d in range(6):
+  idx=d+18
+  audit();act('pane:lab');audit()
+  L('[data-notebook] summary').press('Enter');act('worksheet')
+  notes=L('[data-notes]')
+  notes.fill(notes.input_value().replace('…','Faro evidence '+str(idx)))
+  act('pane:review');audit()
+  box=L('[data-evidence]')
+  stages=p.evaluate('id=>BaseIA.Competencias.steps(id).map(q=>q.fields.map(f=>f.expected??"Sample reasoning for manual review"))',idx)
+  for stage in stages:
+   controls=box.locator('form select, form textarea, form input')
+   assert controls.count()==len(stage)
+   for i,val in enumerate(stage):
+    item=controls.nth(i)
+    if item.evaluate('e=>e.tagName')=='SELECT':item.select_option(str(val))
+    else:item.fill(str(val))
+   box.locator('form button[type=submit]').press('Enter');audit()
+  if d==5:
+   exam(3)
+   with p.expect_download() as download:act('dossier')
+   report=download.value.path().read_text()
+   assert 'Day 6' in report and all('Faro evidence '+str(k) in report for k in range(18,24))
+  act('complete')
+  assert p.evaluate('i=>!!JSON.parse(localStorage["campus2027:local"]).done[i]',idx)
+ p.reload();audit()
+ assert L('.start-path small').inner_text()=='24 / 24'
  assert not errors,errors
  c.close();b.close()

@@ -44,9 +44,9 @@ body.portal-shell .portal-mobile-nav .nav-active{color:var(--bai-brand)!importan
 body.portal-shell>header.sticky>div:only-child{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0}
 
 @media(min-width:1050px){
- body.portal-shell .start-path,.week-pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.portal-shell .start-path,.week-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(min-width:761px) and (max-width:1049px){.week-sheet:last-child{grid-column:1/-1}}
+@media(min-width:761px) and (max-width:1049px){.week-sheet:last-child:nth-child(odd){grid-column:1/-1}}
 booking-check{display:block;min-width:0;overflow-wrap:anywhere}
 booking-check input{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:.5rem;max-width:100%}
 booking-check button.secondary{margin:.5rem 0;white-space:normal;max-width:100%}
@@ -61,3 +61,8 @@ booking-check [role=status]:empty{display:none}
 [data-reflection] legend{max-width:100%;white-space:normal}
 [data-reflection] textarea{display:block;width:100%;max-width:100%}
 [data-reflection] [hidden]{display:none!important}
+
+#view-inicio .hero.journey-hero .journey-status{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-inicio .hero.journey-hero .journey-stat{grid-column:auto;min-width:0;overflow-wrap:anywhere}
+#view-inicio [data-visit][hidden],[data-campus-mode="static"] :is(#auth-header-btn,#plan-toggle-btn,#cookie-settings){display:none!important}
+#view-inicio [data-visit]{margin:1rem 0}
