@@ -97,6 +97,9 @@ def run(b,width,theme):
     if i<4:act('question:next')
    L('[data-quiz] button[type=submit]').press('Enter')
    assert record()['grades'][str(id//6)]==100
+  if id==23:
+   assert L('[data-action=complete]').is_visible()
+   act('pane:learn')  # Continue browsing without marking the lesson complete.
   if id<47:act('next')
   no_overflow()
  assert len(record()['evidence'])==37
