@@ -144,6 +144,43 @@ def run(b,w,t):
             assert 'Caso '+str(week) in payload and ('Decision privada' in payload)==bool(mode)
         check('portfolio')
         panel.locator('summary').press('Enter')
+    # Audit ungraded examples without touching assessment state.
+    if t=='light':p.emulate_media(reduced_motion='no-preference')
+    seen=[]
+    p.on('request',lambda r:seen.append(r.url) if 'visual-steps.js' in r.url else None)
+    for i in range((0 if t=='slate' else 1)+(0 if w==360 else 2),24,4):
+        act('view:plan');act('session:'+str(i))
+        if i not in (0,14):
+            pair=L('decision-pair')
+            expect(pair).to_be_visible()
+            # An incorrect answer opens a hint. A second attempt advances.
+            for idx in range(2):
+                for _ in range(2):
+                    pair.locator('button:not([data-restart])').first.press('Enter')
+                    if pair.evaluate('e=>e.answers.length')>idx:break
+                assert pair.evaluate('e=>e.answers.length')==idx+1
+            L('decision-pair [data-restart]').press('Enter')
+            check('decision '+str(i))
+        act('pane:lab')
+        tr=L('study-trace')
+        tr.locator('summary').press('Enter')
+        next_step=tr.locator('button').last
+        expect(next_step).to_be_visible()
+        assert tr.locator('.trace-motion').evaluate("e=>getComputedStyle(e).transitionDuration") == ('0s' if t=='slate' else '0.26s')
+        next_step.press('Enter')
+        L('#language-toggle').click()
+        expect(next_step).to_have_text('Next step')
+        expect(tr.locator('li').nth(1)).to_have_attribute('aria-current','step')
+        next_step.press('Enter');expect(next_step).to_have_text('Replay')
+        check('trace EN '+str(i))
+        L('#language-toggle').click()
+        expect(next_step).to_have_text('Repetir')
+        tr.evaluate('e=>e.scrollIntoView({block:"center",behavior:"instant"})')
+        check('trace ES '+str(i));shot('ejemplo-'+str(i))
+        next_step.press('Enter')
+        expect(tr.locator('li').first).to_have_attribute('aria-current','step')
+    assert len(seen)==1,seen
+    print('Visual steps and decisions OK',w,t,flush=True)
     # Standalone public surfaces, not hidden sandbox runner.
     for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html']:
         p.goto('https://qa.github.io/'+path);check(path)
@@ -186,6 +223,8 @@ def measure_load(browser):
                       return {js:js.length,jsBytes:sum(js),englishBytes:sum(en),loadMs:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)};
                     }""")
                     print('loopback',lang,state,stats,flush=True)
+                    if lang=='es':assert stats['englishBytes']==0
+                    elif state=='cold':assert stats['englishBytes']>0
                 ctx.close()
         finally:server.shutdown()
 
