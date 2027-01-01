@@ -27,7 +27,7 @@ window.BaseIA.Study=(()=>{
     try{
       for(let i=localStorage.length-1;i>=0;i--){
         const k=localStorage.key(i);
-        if(k?.startsWith(profile+':')&&/^(practice-v1:|control-v1:|pilot-v1:|last-v1$)/.test(k.slice(profile.length+1)))localStorage.removeItem(k);
+        if(k?.startsWith(profile+':')&&/^(practice-v1:|control-v1:|pilot-v1:|portfolio-v1:|last-v1$)/.test(k.slice(profile.length+1)))localStorage.removeItem(k);
       }
     }catch{}
   }
@@ -35,16 +35,22 @@ window.BaseIA.Study=(()=>{
     if(id<6||id>23)return;
     const form=root.querySelector('[data-lab]');
     if(!form)return;
-    const fields=[...form.querySelectorAll('textarea[name],input[type=text][name]')];
+    const fields=[...form.querySelectorAll('textarea[name],input[name],select[name]')];
     if(!fields.length)return;
+    const fieldKey=(field,i)=>field.name+'#'+i;
+    const value=field=>field.type==='checkbox'?field.checked:field.tagName==='SELECT'?field.selectedIndex:field.value;
     const key=draftKey(profile,id),status=document.createElement('p');
     status.className='draft-caption';status.setAttribute('role','status');form.after(status);
     let initial=read(key);
     if(initial&&typeof initial==='object'){
-      for(const field of fields){
-        const val=initial[field.name];
-        if(typeof val==='string'&&val.length<=20000)field.value=val;
-      }
+      fields.forEach((field,i)=>{
+        const val=initial[fieldKey(field,i)];
+        if(field.type==='checkbox'&&typeof val==='boolean')field.checked=val;
+        else if(field.tagName==='SELECT'&&Number.isInteger(val)&&val>=0&&val<field.options.length)field.selectedIndex=val;
+        else if(typeof val==='string'&&val.length<=(field.maxLength>=0?field.maxLength:20000))field.value=val;
+      });
+      const more=form.querySelector('details.extra');
+      if(more&&initial.expanded===true)more.open=true;
       status.textContent='Borrador recuperado en este navegador. Repite la ejecución para comprobar el resultado.';
     }
     form.addEventListener('input',e=>{
@@ -52,7 +58,8 @@ window.BaseIA.Study=(()=>{
       if(JSON.stringify(read(key))!==JSON.stringify(initial)){
         status.textContent='El borrador ha cambiado en otra pestaña. Copia tu texto antes de recargar.';return;
       }
-      const data=Object.fromEntries(fields.map(x=>[x.name,x.value]));
+      const data=Object.fromEntries(fields.map((x,i)=>[fieldKey(x,i),value(x)]));
+      data.expanded=!!form.querySelector('details.extra[open]');
       if(store(key,data)){
         initial=data;status.textContent='Borrador local guardado. No se incluye en el expediente hasta copiarlo al cuaderno.';
       }else status.textContent='No se pudo guardar el borrador. Copia tu texto antes de salir.';
@@ -197,5 +204,61 @@ window.BaseIA.Study=(()=>{
     }
     show();
   }
-  return {order,attempt,read,store,draft,clearDraft,resetLocal,pilot};
+  function portfolio(root,profile){
+    const panel=root.querySelector('[data-portfolio]');
+    if(!panel)return;
+    const tasks=[
+      'Gimnasio · Especifica el plazo de cancelación, la excepción y dos pruebas en el límite.',
+      'JavaScript · Indica la función, dos entradas y cómo comparar el tipo y el valor devueltos.',
+      'Andén · Describe el estado inicial, la petición inválida y cómo volver a leer el inventario.',
+      'Faro · Cita la política, un par de respuestas y el criterio para detectar una promesa sin respaldo.'
+    ];
+    const criteria=[
+      'Regla · ¿Se citan la fuente y las excepciones?',
+      'Reproducción · ¿Se puede repetir con la versión, los pasos y los datos indicados?',
+      'Evidencia · ¿Se distinguen el resultado esperado, el observado y la comprobación independiente?',
+      'Decisión · ¿Qué impacto tiene y cuándo cambiaría el veredicto?',
+      'Transferencia · ¿Qué caso diferente permite comprobar el mismo principio?'
+    ];
+    const tr=t=>BaseIA.Language?.localize(t)??t;
+    const el=(parent,tag,text)=>{
+      const item=document.createElement(tag);item.textContent=text;parent.append(item);return item;
+    };
+    tasks.forEach((prompt,w)=>{
+      const group=el(panel,'details','');group.className='fold';
+      el(group,'summary','Semana '+(w+1));
+      el(group,'p',prompt);
+      const key=profile+':portfolio-v1:'+w;
+      let saved=read(key);
+      const labels=['Caso reproducible sin la solución','Mi evidencia, decisión y condición para revisarla'];
+      const fields=labels.map((t,i)=>{
+        const input=el(el(group,'label',t),'textarea','');
+        input.maxLength=4000;input.rows=4;
+        if(typeof saved?.[i]==='string')input.value=saved[i].slice(0,4000);
+        return input;
+      });
+      const status=el(group,'p','');status.setAttribute('role','status');
+      group.oninput=()=>{
+        if(JSON.stringify(saved)!==JSON.stringify(read(key))){
+          status.textContent='El borrador ha cambiado en otra pestaña. Copia tu texto antes de recargar.';return;
+        }
+        const data=fields.map(x=>x.value);
+        if(store(key,data)){saved=data;status.textContent='Borrador local guardado.';}
+        else status.textContent='No se pudo guardar el borrador. Copia tu texto antes de salir.';
+      };
+      ['Descargar caso para revisión','Descargar entrega con mi decisión'].forEach((label,mode)=>{
+        const button=el(group,'button',label);
+        button.type='button';button.className='secondary';
+        button.onclick=()=>{
+          const included=fields.slice(0,mode+1);
+          const missing=included.find(x=>!x.value.trim());
+          if(missing){status.textContent='Completa el campo indicado antes de descargar.';missing.focus();return;}
+          const lines=['# '+tr(prompt),tr('Pendiente de revisión humana'),...included.flatMap((x,i)=>['## '+tr(labels[i]),x.value.trim().split(/\r?\n/).map(line=>'    '+line).join('\n')]),'## '+tr('Guía de revisión'),tr('0 · Ausente. 1 · Parcial. 2 · Verificable. Justifica cada valoración por separado.'),...criteria.map(c=>'- '+tr(c))];
+          const url=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/markdown;charset=utf-8'}));
+          const link=document.createElement('a');link.href=url;link.download='BaseAI-S'+(w+1)+(mode?'-portfolio':'-review')+'.md';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+        };
+      });
+    });
+  }
+  return {order,attempt,read,store,draft,clearDraft,resetLocal,pilot,portfolio};
 })();

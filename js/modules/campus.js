@@ -145,6 +145,7 @@ window.BaseIA.Campus = (() => {
     if(restoring)return;
     const position={campus25:true,view,id,pane};
     try{
+      if('scrollRestoration' in history)history.scrollRestoration='manual';
       const current=history.state;
       if(current?.campus25&&current.view===view&&current.id===id&&current.pane===pane)return;
       history[current?.campus25?'pushState':'replaceState'](position,'');
@@ -170,7 +171,7 @@ window.BaseIA.Campus = (() => {
   });
   function open(section){
     if(storageKey!==localKey()||!record){load();goNext();}
-    if(!['lesson','record','plan'].includes(section)){render();return;}
+    if(!['lesson','record','plan'].includes(section)){render();window.scrollTo?.({top:0,behavior:'instant'});return;}
     if(section==='lesson'&&view==='home')goNext();
     else if(view===section&&view==='lesson'){switchPane('learn');return;}
     lastQuiz=null;view=section;draw();scrollContent();
@@ -339,7 +340,7 @@ window.BaseIA.Campus = (() => {
         </div>
         <p class="up-next">${first?'24 clases · 4 semanas · 48 horas de estudio':stats.percent+' % del itinerario completado'}</p>
         </div>
-        <div class="journey-status" aria-label="Tu progreso">
+        <div class="journey-status" aria-label="${first?'Primera misión':'Tu progreso'}">
           ${first?'<div class="first-brief"><small>Primera misión</small><strong>¿Es un fallo o falta una regla?</strong><span>Investiga una reserva de gimnasio y decide qué preguntar antes de informar de un error.</span></div>':`
           <div class="journey-stat"><span>Nivel</span><strong>${stats.level}</strong></div>
           <div class="journey-stat"><span>Experiencia</span><strong>${stats.xp} XP</strong></div>
@@ -365,6 +366,7 @@ window.BaseIA.Campus = (() => {
         </aside>`:''}
         <article class="campus-content" tabindex="-1">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
       </div>`;
+    if(view==='record')BaseIA.Study?.portfolio?.(root,storageKey);
     if(view==='lesson'){
       const id=week*6+day,notes=root.querySelector('[data-notes]');
       const menu=root.querySelector('[data-days]');
@@ -888,6 +890,10 @@ window.BaseIA.Campus = (() => {
       ${Object.keys(record.evidenceArchive||{}).length?'<details class="fold"><summary>Evidencia anterior conservada</summary><p>Los intentos antiguos se conservan en el JSON de progreso; no se confunden con los nuevos retos. No se pierde XP ni la marca de clase recorrida.</p><ul>'+Object.entries(record.evidenceArchive).map(([k,v])=>'<li>Clase '+(+k.split(':')[0]+1)+' · registro histórico '+(+k.split(':')[1]+1)+'</li>').join('')+'</ul></details>':''}
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
       ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[...new Set([0,1,2,3,4,5,...BaseIA.Evidence.ids])].filter(publicSession).map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
+      <details class="fold" data-portfolio><summary>Portafolio · Preparar una revisión</summary>
+        <p>Usa datos ficticios. El primer archivo solo incluye el caso y la guía de revisión. Comprueba el texto antes de compartirlo.</p>
+        <p>Estos borradores se guardan aparte en este navegador. Descárgalos antes de importar otra copia del expediente.</p>
+      </details>
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         if(!available[w])return "";

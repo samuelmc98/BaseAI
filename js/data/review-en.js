@@ -3510,6 +3510,29 @@ BaseIA.ReviewEN=(()=>{
   "Añade un criterio antes de descargar.": "Add a criterion before downloading.",
   "Solo en este navegador. Evita incluir datos personales.": "Only in this browser. Avoid personal information."
 }))map.set(key,value);
+ for(const [key,value] of Object.entries({
+  "Portafolio · Preparar una revisión": "Portfolio · Prepare a review",
+  "Usa datos ficticios. El primer archivo solo incluye el caso y la guía de revisión. Comprueba el texto antes de compartirlo.": "Use fictional data. The first file includes only the case and review guide. Check the text before sharing.",
+  "Estos borradores se guardan aparte en este navegador. Descárgalos antes de importar otra copia del expediente.": "These drafts are stored separately in this browser. Download them before importing another copy of your record.",
+  "Gimnasio · Especifica el plazo de cancelación, la excepción y dos pruebas en el límite.": "Gym · Specify the cancellation deadline, the exception and two boundary tests.",
+  "JavaScript · Indica la función, dos entradas y cómo comparar el tipo y el valor devueltos.": "JavaScript · Specify the function, two inputs and how to compare the returned type and value.",
+  "Andén · Describe el estado inicial, la petición inválida y cómo volver a leer el inventario.": "Platform · Describe the initial state, the invalid request and how to read inventory again.",
+  "Faro · Cita la política, un par de respuestas y el criterio para detectar una promesa sin respaldo.": "Faro · Cite the policy, a pair of responses and the criterion for detecting an unsupported promise.",
+  "Regla · ¿Se citan la fuente y las excepciones?": "Rule · Are the source and exceptions cited?",
+  "Reproducción · ¿Se puede repetir con la versión, los pasos y los datos indicados?": "Reproduction · Can you repeat it with the specified version, steps and data?",
+  "Evidencia · ¿Se distinguen el resultado esperado, el observado y la comprobación independiente?": "Evidence · Are the expected result, observed result and independent check clearly distinguished?",
+  "Decisión · ¿Qué impacto tiene y cuándo cambiaría el veredicto?": "Decision · What is the impact and when would the verdict change?",
+  "Transferencia · ¿Qué caso diferente permite comprobar el mismo principio?": "Transfer · What different case would test the same principle?",
+  "Caso reproducible sin la solución": "Reproducible case without the solution",
+  "Mi evidencia, decisión y condición para revisarla": "My evidence, decision and condition for revisiting it",
+  "Borrador local guardado.": "Draft saved locally.",
+  "Descargar caso para revisión": "Download case for review",
+  "Descargar entrega con mi decisión": "Download submission with my decision",
+  "Completa el campo indicado antes de descargar.": "Complete the indicated field before downloading.",
+  "Pendiente de revisión humana": "Awaiting human review",
+  "Guía de revisión": "Review guide",
+  "0 · Ausente. 1 · Parcial. 2 · Verificable. Justifica cada valoración por separado.": "0 · Missing. 1 · Partial. 2 · Verifiable. Justify each rating separately."
+}))map.set(key,value);
  function find(key){
   if(/^Insignias de proyecto · [0-9]+[/]4$/.test(key))return key.replace('Insignias de proyecto','Project badges');
   if(/^Criterio de IA · [0-6][/]6 retos$/.test(key))return key.replace('Criterio de IA','AI judgement').replace('retos','challenges');

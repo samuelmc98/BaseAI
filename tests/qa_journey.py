@@ -109,7 +109,9 @@ def run(b,w,t):
     expect(L('.decision-result')).to_contain_text('15 minutos')
     act('view:plan');act('session:14')
     L('[data-pick="1"]').press('Enter')
-    p.reload();check('volver');shot('volver');act('return-work')
+    p.reload();check('volver')
+    expect(L('[data-action=return-work]')).to_be_in_viewport()
+    shot('volver');act('return-work')
     expect(L('.decision-result')).to_contain_text('previsto')
     for answer in [0,2,0]:L(f'[data-pick="{answer}"]').press('Enter')
     L('[data-mini] textarea').fill('Reabrir si queda cero.')
@@ -129,6 +131,19 @@ def run(b,w,t):
     p.reload();act('return-work');expect(source).to_be_visible();expect(source).to_have_value('// ejemplo 25')
     L('[data-nav=inicio]:visible').press('Enter');act('resume')
     assert L('[data-mini] .decision-result').is_visible()
+    act('view:record')
+    L('[data-portfolio] > summary').press('Enter')
+    for week in range(4):
+        panel=L('[data-portfolio] details').nth(week)
+        panel.locator('summary').press('Enter')
+        panel.locator('textarea').first.fill('Caso '+str(week))
+        panel.locator('textarea').last.fill('Decision privada')
+        for mode in [0,1]:
+            with p.expect_download() as dl:panel.locator('button').nth(mode).press('Enter')
+            payload=dl.value.path().read_text()
+            assert 'Caso '+str(week) in payload and ('Decision privada' in payload)==bool(mode)
+        check('portfolio')
+        panel.locator('summary').press('Enter')
     # Standalone public surfaces, not hidden sandbox runner.
     for path in ['labs/index.html?area=qa','labs/index.html?area=js','labs/index.html?area=web','labs/index.html?area=ai','labs/reservas-review.html']:
         p.goto('https://qa.github.io/'+path);check(path)
@@ -138,7 +153,44 @@ def run(b,w,t):
     assert not errors,errors
     c.close()
     print(f'{w} {t}: portada, aula, programa, progreso, seis clases y pestañas, semana 2, programa, expediente, cinco laboratorios/revisor sin borradores legales; tema y borrador OK',flush=True)
+def measure_load(browser):
+    """Loopback benchmark. Route interception would disable Chromium's HTTP cache."""
+    from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+    from threading import Thread
+    class Static(SimpleHTTPRequestHandler):
+        def log_message(self,*args):pass
+        def do_GET(self):
+            path=Path(self.translate_path(self.path)).resolve()
+            if path==ROOT:path=ROOT/'index.html';self.path='/index.html'
+            if not path.is_relative_to(ROOT) or not path.is_file() or path.suffix not in {'.html','.css','.js','.webp','.svg','.ico','.woff2','.png'}:
+                self.send_error(404);return
+            super().do_GET()
+        def end_headers(self):
+            self.send_header('Cache-Control','public, max-age=600')
+            super().end_headers()
+    with ThreadingHTTPServer(('127.0.0.1',0),Static) as server:
+        Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            for lang in ['es','en']:
+                ctx=browser.new_context()
+                ctx.add_init_script(f"localStorage.setItem('baseai:language','{lang}')")
+                page=ctx.new_page()
+                for state in ['cold','warm']:
+                    page.goto(f'http://127.0.0.1:{server.server_port}/?visit={state}')
+                    expect(page.locator('.journey-hero h1')).to_be_visible()
+                    expect(page.locator('html')).to_have_attribute('lang',lang)
+                    stats=page.evaluate(r"""()=>{
+                      const js=performance.getEntriesByType('resource').filter(r=>r.initiatorType==='script');
+                      const en=js.filter(r=>/data\/(i18n|review-en)/.test(r.name));
+                      const sum=list=>list.reduce((a,r)=>a+r.transferSize,0);
+                      return {js:js.length,jsBytes:sum(js),englishBytes:sum(en),loadMs:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)};
+                    }""")
+                    print('loopback',lang,state,stats,flush=True)
+                ctx.close()
+        finally:server.shutdown()
+
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('BAI_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
     for w,t in [(1366,'slate'),(360,'slate'),(1366,'light'),(360,'light')]:run(b,w,t)
+    measure_load(b)
     b.close()

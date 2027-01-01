@@ -91,3 +91,7 @@ booking-check [role=status]:empty{display:none}
  .decision-result{animation:decision-in .18s ease-out}
  @keyframes decision-in{from{transform:translateY(4px);opacity:.5}to{transform:none;opacity:1}}
 }
+
+[data-portfolio] textarea{display:block;font:inherit;width:100%;margin:.5rem 0 1rem}
+[data-portfolio] button{white-space:normal;max-width:100%;margin:.3rem}
+[data-portfolio] .fold{margin:.65rem 0}
