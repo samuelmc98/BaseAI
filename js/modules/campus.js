@@ -129,6 +129,45 @@ window.BaseIA.Campus = (() => {
     const exams=published.filter(w=>record.grades[w]>=state.PASS).length;
     return {...all,sessions,totalSessions,demonstrated,exams,percent:Math.round(sessions*100/(totalSessions||1))};
   }
+  const progressKey=()=>storageKey+':last-v1';
+  const panes=['learn','lab','review'];
+  const resumePoint=()=>{
+    const p=BaseIA.Study?.read(progressKey());
+    return p&&publicSession(p.id)&&panes.includes(p.pane)&&!record.done[p.id]?p:null;
+  };
+  let restoring=false;
+  function locationChanged(pane='learn'){
+    if(!BaseIA.Study||!window.history||!storageKey||readFailed||saveError)return;
+    const id=week*6+day;
+    if(view==='lesson'&&publicSession(id)){
+      BaseIA.Study.store(progressKey(),{id,pane});
+    }
+    if(restoring)return;
+    const position={campus25:true,view,id,pane};
+    try{
+      const current=history.state;
+      if(current?.campus25&&current.view===view&&current.id===id&&current.pane===pane)return;
+      history[current?.campus25?'pushState':'replaceState'](position,'');
+    }catch{}
+  }
+  function returnTo(p){
+    restoring=true;
+    try{
+      week=Math.floor(p.id/6);day=p.id%6;view='lesson';lastQuiz=null;draw();
+      if(p.pane!=='learn')switchPane(p.pane,false);
+      if(p.pane==='review'&&examDraft?.answers?.some(x=>x!=null)){
+        const exam=root.querySelector('[data-exam]');if(exam)exam.open=true;
+      }
+    }finally{restoring=false;}
+    locationChanged(p.pane);scrollContent();
+  }
+  window.addEventListener?.('popstate',event=>{
+    const p=event.state;
+    if(!p?.campus25||storageKey!==localKey()||saveError||readFailed)return;
+    if(p.view==='lesson'&&publicSession(p.id)&&panes.includes(p.pane)){returnTo(p);return;}
+    restoring=true;
+    try{open(['plan','record'].includes(p.view)?p.view:'inicio');}finally{restoring=false;}
+  });
   function open(section){
     if(storageKey!==localKey()||!record){load();goNext();}
     if(!['lesson','record','plan'].includes(section)){render();return;}
@@ -272,10 +311,11 @@ window.BaseIA.Campus = (() => {
     root.querySelector('.flow')?.setAttribute('data-current-pane',to);
     for(const node of root.querySelectorAll?.('[data-pane]')||[])node.hidden=node.dataset.pane!==to;
     for(const node of root.querySelectorAll?.('.flow-steps button')||[])node.setAttribute('aria-pressed',String(node.dataset.action==='pane:'+to));
-    if(move)scrollContent();
+    if(move){locationChanged(to);scrollContent();}
   }
   function draw(){
     root.classList?.toggle('slate',slate);
+    if(!restoring)locationChanged();
     const stats=visibleStats(), next=nextLesson();
     for(const nav of document.querySelectorAll?.('[data-nav]')||[]){
       const selected=nav.dataset.nav===(view==='home'?'inicio':view);
@@ -283,25 +323,28 @@ window.BaseIA.Campus = (() => {
       if(selected)nav.setAttribute('aria-current','page');else nav.removeAttribute('aria-current');
     }
     if(view==='home'){
-    const first=!stats.sessions&&!Object.keys(record.notes).some(k=>publicSession(+k)&&record.notes[k])&&!published.some(w=>record.grades[w]!=null);
-    const topic=detailed(next.week)?.lessons[next.day];
+    const point=resumePoint();
+    const first=!point&&!stats.sessions&&!Object.keys(record.notes).some(k=>publicSession(+k)&&record.notes[k])&&!published.some(w=>record.grades[w]!=null);
+    const topic=point?detailed(Math.floor(point.id/6)).lessons[point.id%6]:detailed(next.week)?.lessons[next.day];
     root.innerHTML=`
 
       <div class="hero journey-hero">
-        <div><small>${next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
+        <div><small>${point?'Última sesión en este navegador':next.allDone?'CLASES DISPONIBLES COMPLETADAS':first?'BASE AI STUDY · FORMACIÓN GRATUITA':'SEMANA '+(next.week+1)+' · DÍA '+(next.day+1)+' · 2 HORAS'}</small>
         <h1>${next.allDone?'Has completado las 24 clases':first?'Aprende QA e inteligencia artificial':h(topic?.title || weeks[next.week].row[0])}</h1>
+        ${point?'<p class="return-location"><span>Semana '+(Math.floor(point.id/6)+1)+'</span> · <span>Día '+(point.id%6+1)+'</span> · <span>'+({learn:'Aprende',lab:'Practica',review:'Revisa'})[point.pane]+'</span></p>':''}
         <p>${next.allDone?'Revisa tus decisiones y descarga un dosier desde la última clase de cada semana.':first?'Investiga fallos, prueba seis funciones de JavaScript y compara las respuestas de dos asistentes de IA.':h(topic?.objectives[0] || BaseIA.guias?.[next.week]?.tasks[next.day] || days[next.day])}</p>
         <div class="hero-actions">
-          ${button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
-          ${button('Ver programa','view:plan','secondary')}
+          ${point?button('Retomar mi trabajo','return-work','primary')+button('Seguir el programa','resume','secondary'):button(next.allDone?'Repasar':first?'Empezar clase':'Continuar','resume','primary')}
+          ${point?'':button('Ver programa','view:plan','secondary')}
         </div>
         <p class="up-next">${first?'24 clases · 4 semanas · 48 horas de estudio':stats.percent+' % del itinerario completado'}</p>
         </div>
         <div class="journey-status" aria-label="Tu progreso">
+          ${first?'<div class="first-brief"><small>Primera misión</small><strong>¿Es un fallo o falta una regla?</strong><span>Investiga una reserva de gimnasio y decide qué preguntar antes de informar de un error.</span></div>':`
           <div class="journey-stat"><span>Nivel</span><strong>${stats.level}</strong></div>
           <div class="journey-stat"><span>Experiencia</span><strong>${stats.xp} XP</strong></div>
           <div class="journey-stat journey-progress"><span>Recorrido</span><strong>${stats.percent}%</strong><progress aria-label="Progreso del itinerario" max="100" value="${stats.percent}"></progress></div>
-          <div class="journey-stat"><span>Competencias demostradas</span><strong>${stats.demonstrated} / ${stats.totalSessions}</strong></div>
+          <div class="journey-stat"><span>Competencias demostradas</span><strong>${stats.demonstrated} / ${stats.totalSessions}</strong></div>`}
         </div>
 
       </div>
@@ -417,6 +460,8 @@ window.BaseIA.Campus = (() => {
         if(summary)summary.textContent=notes.value?'Ver mis apuntes':'Añadir apuntes';
       };
       bindReflection(id,notes);
+      BaseIA.Study?.draft(root,storageKey,id);
+      BaseIA.Study?.pilot?.(root,storageKey,id,notes);
       if(lastQuiz)switchPane('review',false);
     }
   }
@@ -701,6 +746,7 @@ window.BaseIA.Campus = (() => {
       <section data-pane="learn">
         <div class="reading">
           ${academic?'<p class="academic-goal"><strong>Objetivo de la clase:</strong> '+h(academic.goal)+'</p><details class="fold"><summary>Recupera lo aprendido antes de empezar</summary><p>'+h(academic.recall)+'</p><p>Intenta responder sin consultar apuntes; vuelve después de la práctica para contrastar tu respuesta.</p></details>':''}
+          ${id===0||id===14?'<details class="fold study-mini" data-mini open><summary>'+(id===0?'Tu primera decisión':'Andén · La plaza perdida')+'</summary><div data-case-body></div></details>':''}
           <h2>${h(question)}</h2>
           <p>${h(concept)}</p><p>${h(reason)}</p>
           <aside class="worked"><h3>Ejemplo explicado</h3><p>${h(example)}</p></aside>
@@ -975,6 +1021,11 @@ window.BaseIA.Campus = (() => {
       else{slate=!slate;root.classList.toggle('slate',slate);try{localStorage.setItem('study-theme',slate?'slate':'light');}catch{}}
       return;
     }
+    if(name==='return-work'){
+      const point=resumePoint();
+      if(point)returnTo(point);else render();
+      return;
+    }
     if(name==='resume'){goNext();draw();scrollContent();return;}
     if(name==='view'&&['lesson','plan','record'].includes(arg)){view=arg;lastQuiz=null;draw();scrollContent();return;}
     if(name==='week'||name==='start'){setWeek(Number(arg));return;}
@@ -1050,6 +1101,7 @@ window.BaseIA.Campus = (() => {
         root.querySelector('[data-message]').textContent=storageMessage();
         return;
       }
+      BaseIA.Study?.clearDraft(storageKey,sessionId);
       advance();return;
     }
     if(name==='export'){
@@ -1089,6 +1141,7 @@ window.BaseIA.Campus = (() => {
       try{persist(candidate);}
       catch(error){if(readFailed || error?.message===conflict)throw error;throw new Error('No se pudo guardar la copia. Se mantiene el expediente actual.');}
       record=candidate;
+      BaseIA.Study?.resetLocal(storageKey);
     }catch(error){alert('No se pudo importar: '+(error instanceof SyntaxError?'JSON no válido.':error.message));return;}
     finally{e.target.value='';}
     goNext();draw();

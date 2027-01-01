@@ -66,3 +66,28 @@ booking-check [role=status]:empty{display:none}
 #view-inicio .hero.journey-hero .journey-stat{grid-column:auto;min-width:0;overflow-wrap:anywhere}
 #view-inicio [data-visit][hidden],[data-campus-mode="static"] :is(#auth-header-btn,#plan-toggle-btn,#cookie-settings){display:none!important}
 #view-inicio [data-visit]{margin:1rem 0}
+
+/* The first visit previews a real decision. */
+#view-inicio .hero .first-brief{grid-column:1/-1;display:grid;gap:.45rem;background:#11263d;color:#eef6ff;border:1px solid #518786;border-left:4px solid #52dfbd;border-radius:14px;padding:1rem;text-align:left;line-height:1.45}
+#view-inicio .hero .first-brief small{color:#7ef4cc;letter-spacing:.08em;text-transform:uppercase}
+#view-inicio .hero .first-brief strong{color:white;font-size:1.15rem}
+#view-inicio .hero .first-brief span{color:#dfeafa;font-size:.95rem}
+#view-inicio .hero .return-location{font-weight:700;margin-bottom:.3rem}
+.draft-caption:empty{display:none}
+.draft-caption{border-inline-start:3px solid #10b981;padding:.5rem .85rem}
+.flow details.study-mini{border:1px solid #648998;border-inline-start:4px solid #0da887;border-radius:14px;margin:1.1rem 0;padding:1rem}
+.flow .study-mini [data-case-body]{display:grid;gap:.75rem;margin-top:.85rem;overflow-wrap:anywhere}
+.flow .study-mini :is(h3,p){margin:0;line-height:1.5}
+.flow .study-mini button{display:block;width:100%;min-height:48px;white-space:normal;text-align:start;padding:.8rem 1rem;background:#15324c;color:#fff;border:1px solid #698998;border-radius:10px;font:inherit;line-height:1.4}
+.flow .study-mini button:is(:hover,:focus-visible){background:#224967;outline:3px solid #15ab8a;outline-offset:2px}
+.flow .study-mini button[data-restart]{background:transparent;color:inherit;text-decoration:underline;border:0}
+.flow .study-mini textarea{display:block;width:100%;margin-top:.6rem;font:inherit}
+.flow .study-mini .decision-result{background:#d7f6ef;color:#103e39;padding:.85rem;border-radius:10px;scroll-margin-top:100px}
+.syllabus .week-sheet summary span:first-child:before{display:inline-block;content:"";width:.7em;height:.7em;background:#10b981;border:1px solid currentColor;margin-inline-end:.65em;border-radius:50%}
+.syllabus .week-sheet:nth-child(2) summary span:first-child:before{border-radius:2px;background:#a78bfa}
+.syllabus .week-sheet:nth-child(3) summary span:first-child:before{border-radius:2px;transform:rotate(45deg);background:#fbbf24}
+.syllabus .week-sheet:nth-child(4) summary span:first-child:before{border-radius:50% 0;background:#38bdf8}
+@media(prefers-reduced-motion:no-preference){
+ .decision-result{animation:decision-in .18s ease-out}
+ @keyframes decision-in{from{transform:translateY(4px);opacity:.5}to{transform:none;opacity:1}}
+}

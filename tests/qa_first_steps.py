@@ -20,6 +20,12 @@ with sync_playwright() as pw:
    audit()
    L(f'input[name="q{i}"][value="{k}"]').check()
    if i<4:act('question:next')
+   if w==3 and i==0:
+    def snapshot():return L('[data-quiz] input').evaluate_all('(xs)=>xs.map(x=>[x.name,x.value,x.checked])')
+    before=snapshot()
+    p.reload();act('return-work')
+    assert snapshot()==before
+    assert L('input[name="q1"]').first.is_visible()
   L('[data-quiz] button[type=submit]').press('Enter')
   assert p.evaluate('w=>JSON.parse(localStorage["campus2027:local"]).grades[w]',w)==100
   for i in range(5):
