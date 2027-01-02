@@ -144,6 +144,49 @@ def run(b,w,t):
             assert 'Caso '+str(week) in payload and ('Decision privada' in payload)==bool(mode)
         check('portfolio')
         panel.locator('summary').press('Enter')
+    # Recruiter portfolio: deliberately mix private, unfinished and selected cases.
+    pro=L('qa-portfolio')
+    pro.locator('summary').press('Enter')
+    pro.locator('[data-copy]').press('Enter')
+    expect(pro.locator('[data-entry="2"]')).to_have_value('Caso 0')
+    pro.locator('[data-entry="0"]').fill('BORRADOR EXCLUIDO')
+    pro.locator('[data-week="2"]').press('Enter')
+    pro.locator('[data-include]').check()
+    pro.locator('[data-preview]').press('Enter')
+    expect(pro.locator('[aria-invalid=true]')).to_have_count(1)
+    sample=['Una reserva rechazada consume una plaza','Andén · Simulación v2. Los rechazos no modifican el cupo. Hay 3 plazas libres.','1. Consultar el cupo.\n2. Solicitar 4 plazas en una sola petición.\n3. Volver a consultar el cupo.','HTTP 409 y 3 plazas libres.','HTTP 409 y 2 plazas libres.','La lectura posterior muestra 2 plazas frente a las 3 iniciales. Sin otras operaciones durante la prueba.','Detener la venta. Una petición rechazada reduce la disponibilidad para el siguiente cliente.','Repetir desde 3 plazas y comprobar que quedan 3 tras el rechazo. Reservar 1 y verificar que quedan 2.']
+    for i,value in enumerate(sample):
+        pro.locator(f'[data-entry="{i}"]').fill(value)
+    check('QA portfolio editor')
+    pro.locator('[data-preview]').press('Enter')
+    expect(pro.frame_locator('iframe').locator('h2')).to_have_text(sample[0])
+    pro.locator('h3').evaluate('e=>e.scrollIntoView({block:"start",behavior:"instant"})')
+    check('QA portfolio preview');shot('it029')
+    for ext in ['html','md']:
+        with p.expect_download() as dl:pro.locator(f'[data-file="{ext}"]').press('Enter')
+        data=dl.value.path().read_text()
+        assert 'Decision privada' not in data and 'BORRADOR EXCLUIDO' not in data and sample[0] in data and 'QA-03' in data and 'QA-01' not in data
+        if ext=='html':
+            doc=c.new_page()
+            doc.set_content(data)
+            assert doc.locator('script,img,link,iframe').count()==0
+            assert doc.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            doc.screenshot(path=str(OUT/f'{w}-{t}-it029-export.png'),full_page=True)
+            doc.close()
+    L('#language-toggle').click()
+    expect(pro.frame_locator('iframe').locator('h1')).to_have_text('QA portfolio')
+    pro.locator('[data-edit]').press('Enter')
+    expect(pro.locator('[data-entry="0"]')).to_have_value(sample[0])
+    pro.locator('[data-week="0"]').press('Enter')
+    expect(pro.locator('[data-entry="0"]')).to_have_value('BORRADOR EXCLUIDO')
+    L('#language-toggle').click()
+    expect(pro.locator('summary')).to_have_text('Mi expediente de QA')
+    act('view:plan');act('view:record')
+    pro.locator('summary').press('Enter')
+    pro.locator('[data-week="2"]').press('Enter')
+    expect(pro.locator('[data-entry="0"]')).to_have_value(sample[0])
+    expect(pro.locator('[data-include]')).not_to_be_checked()
+    print('IT029 selection, draft, privacy, HTML, Markdown and EN OK',w,t,flush=True)
     # Audit ungraded examples without touching assessment state.
     if t=='light':p.emulate_media(reduced_motion='no-preference')
     seen=[]

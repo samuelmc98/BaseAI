@@ -363,6 +363,7 @@ window.BaseIA.Campus = (() => {
     if(view==='record'){
       BaseIA.Study?.portfolio?.(root,storageKey);
       BaseIA.Reinforcement?.mount(root,storageKey,record,publicSession);
+      BaseIA.Portfolio?.mount(root,storageKey,record,publicSession);
     }
     if(view==='lesson'){
       const id=week*6+day,notes=root.querySelector('[data-notes]');
