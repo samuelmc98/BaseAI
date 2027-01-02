@@ -103,6 +103,13 @@ with sync_playwright() as pw:
     row.locator('[data-project]').press('Enter')
     expect(L('qa-portfolio [data-attach]')).not_to_be_checked()
     expect(L('qa-portfolio')).to_contain_text('Distinguir cantidades de códigos')
+    origin=L('qa-portfolio [data-from-lesson]')
+    origin.locator('summary').press('Enter')
+    expect(origin).to_contain_text('Con ayuda' if width==360 else 'Sin pistas')
+    origin.locator('[data-replay]').press('Enter')
+    expect(origin).to_contain_text('11 · number')
+    expect(origin).to_contain_text('074')
+    assert origin.locator('option').count()==1
     act('view:record')
     expect(L('type-reminder')).to_contain_text('Próximo repaso')
     L('type-reminder button').press('Enter');act('pane:lab')

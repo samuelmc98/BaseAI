@@ -52,7 +52,7 @@ window.BaseIA.Portfolio=(()=>{
     const brand='Base AI Study · '+items.length+t(items.length===1?' caso':' casos',items.length===1?' case':' cases');
     let body='<main><header><small>'+brand+'</small><h1>'+title+'</h1><p>'+scope+'</p></header>';
     const md=['# '+title,brand,scope];
-    for(const {week,values,results} of items){
+    for(const {week,values,results,trace} of items){
       if(missing(values)!==-1)throw Error('Incomplete case');
       const topic=topics[week],label='QA-0'+(week+1)+' · '+topic[0]+' · '+topic[en?2:1];
       body+='<article><small>'+label+'</small><h2>'+esc(values[0])+'</h2>';
@@ -65,6 +65,11 @@ window.BaseIA.Portfolio=(()=>{
         body+='<section><h3>'+h+'</h3><p>'+esc(v)+'</p></section>';
         if(i===4)body+='</div>';
       });
+      if(trace?.length){
+        const note=t('Anexo · Respuestas del reto y reproducción local','Appendix · Challenge answers and local replay');
+        body+='<footer><h3>'+note+'</h3><p>'+esc(trace.join('\n'))+'</p></footer>';
+        md.push('### '+note,trace.join('\n').split(/\r\n?|\n/).map(x=>'    '+x).join('\n'));
+      }
       if(results.length){
         const note=t('Prácticas de la semana · Último intento completo de cada reto. Estos resultados no califican la incidencia.','Weekly practice · Last completed attempt per challenge. These results do not grade the issue.');
         body+='<footer>'+note+'<p>'+esc(results.join('\n'))+'</p></footer>';
@@ -114,7 +119,12 @@ window.BaseIA.Portfolio=(()=>{
         const wrap=add(p,'label');wrap.className='qa-tick';
         const el=add(wrap,'input');el.type='checkbox';el.checked=value;el.onchange=()=>fn(el.checked);add(wrap,'span',text);return el;
       };
-      const selected=()=>rows.flatMap((r,j)=>r.include?[{week:weeks[j],values:r.values.map(x=>x.trim()),results:r.attach?resultsFor(weeks[j],en):[]}]:[]);
+      const selected=()=>rows.flatMap((r,j)=>{
+        if(!r.include)return [];
+        const week=weeks[j];
+        const source=r.appendTrace&&r.ran?BaseIA.CaseSource.collect(week,profile,record,visible,en).find(x=>x.index===r.sourceIndex):null;
+        return [{week,values:r.values.map(x=>x.trim()),results:r.attach?resultsFor(week,en):[],trace:source?BaseIA.CaseSource.report(source,en):[]}];
+      });
       const heading=add(content,'h3',preview?t('Vista previa','Preview'):t('Prepara tus casos','Build your cases'));heading.tabIndex=-1;
       if(move){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}
       if(preview){
@@ -142,6 +152,7 @@ window.BaseIA.Portfolio=(()=>{
       });
       const w=weeks[current],r=rows[current],topic=topics[w];
       add(content,'h4',topic[en?2:1]);add(content,'p',topic[en?4:3]);
+      const origin=add(content,'div');
       const form=add(content,'div');form.className='qa-fields';
       const controls=fields.map((pair,i)=>{
         const label=add(form,'label',pair[Number(en)]);
@@ -151,6 +162,7 @@ window.BaseIA.Portfolio=(()=>{
         input.oninput=()=>{r.values[i]=input.value;persist();};
         return input;
       });
+      BaseIA.CaseSource?.mount(origin,{week:w,profile,record,visible,en,row:r,controls,persist});
       const copy=btn(content,t('Copiar el caso semanal a «Pasos»','Copy weekly case into steps'),()=>{
         if(r.values[2])return;
         const source=BaseIA.Study.read(profile+':portfolio-v1:'+w);

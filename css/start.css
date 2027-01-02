@@ -212,3 +212,9 @@ html[lang=en] .pf-es,html:not([lang=en]) .pf-en{display:none!important}
 #view-inicio skill-map :focus-visible{outline:3px solid var(--journey-ring);outline-offset:3px}
 #view-inicio skill-map [data-demo] [role=status] p{padding:10px;border-inline-start:3px solid var(--bai-brand);background:var(--bai-hover);border-radius:8px}
 #view-inicio skill-map [data-demo] [role=status] span{display:block;font:14px/1.6 ui-monospace,monospace}
+#view-inicio qa-portfolio [data-from-lesson]{background:var(--journey-card);border-inline-start:4px solid var(--bai-brand);margin:16px 0;overflow-wrap:anywhere}
+#view-inicio qa-portfolio [data-from-lesson] select{display:block;width:100%;margin:8px 0 16px;box-sizing:border-box;font:16px system-ui;min-height:44px;background:var(--journey-field);color:var(--bai-ink);padding:8px;border:1px solid var(--bai-border);border-radius:10px}
+#view-inicio qa-portfolio [data-from-lesson] :is(p,span){white-space:pre-wrap;line-height:1.55}
+#view-inicio qa-portfolio [data-from-lesson] .qa-tick{padding:9px 0;border-top:1px solid var(--bai-border)}
+#view-inicio qa-portfolio [data-from-lesson] [data-trace] p:first-child{padding:14px;border-radius:12px;background:var(--bai-hover);font:14px/1.65 ui-monospace,monospace}
+#view-inicio qa-portfolio [data-from-lesson] p:empty{display:none}

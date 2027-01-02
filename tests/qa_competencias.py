@@ -156,6 +156,62 @@ def run(b,width,theme):
  assert len(record()['evidence'])==37
  assert len(record()['retos'])==37
  assert not record()['done']
+ # IT-031: replay a saved attempt without leaking its private free-text answer.
+ unchanged=record()
+ act('view:portfolio')
+ pro=L('qa-portfolio')
+ pro.locator('summary').first.press('Enter')
+ origin=pro.locator('[data-from-lesson]')
+ origin.locator('summary').press('Enter')
+ expect(origin.locator('[data-action="reinforce:0"]')).to_be_visible()
+ pro.locator('[data-week="2"]').press('Enter')
+ origin.locator('summary').press('Enter')
+ expect(origin).to_contain_text('Mi valoración de la integridad · Falla')
+ pro.locator('[data-entry="0"]').fill('Mi incidencia de inventario')
+ origin.locator('.qa-tick input').nth(1).uncheck()
+ origin.locator('[data-prefill]').press('Enter')
+ expect(pro.locator('[data-entry="0"]')).to_have_value('Mi incidencia de inventario')
+ expect(pro.locator('[data-entry="1"]')).to_have_value('')
+ expect(pro.locator('[data-entry="4"]')).to_have_value('HTTP 409 · GET plazas=2')
+ expect(pro.locator('[data-entry="6"]')).to_have_value('')
+ origin.locator('[data-replay]').press('Enter')
+ expect(origin.locator('[data-trace]')).to_contain_text('Falla · POST × 4')
+ expect(origin.locator('[data-trace]')).to_contain_text('Pasa · POST × 2')
+ expect(origin.locator('[data-append-trace]')).not_to_be_checked()
+ origin.locator('[data-copy-tests]').press('Enter')
+ assert 'GET 3' in pro.locator('[data-entry="5"]').input_value()
+ no_overflow()
+ if os.environ.get('GITHUB_ACTIONS'):
+  out=Path(os.environ['RUNNER_TEMP'])/'baseai-regression'/'preview'
+  out.mkdir(exist_ok=True,parents=True)
+  origin.locator('[data-trace]').evaluate('e=>e.scrollIntoView({block:"center",behavior:"instant"})')
+  p.screenshot(path=str(out/f'it031-{width}-{theme}.png'),animations='disabled')
+ for i,val in [(1,'API simulada con 3 plazas'),(6,'Bloquear por pérdida de inventario'),(7,'Repetir y verificar el cupo')]:
+  pro.locator(f'[data-entry="{i}"]').fill(val)
+ pro.locator('[data-include]').check()
+ for attach in [False,True]:
+  if attach:
+   origin.locator('summary').press('Enter')
+   origin.locator('[data-append-trace]').check()
+  pro.locator('[data-preview]').press('Enter')
+  for ext in ['md','html']:
+   with p.expect_download() as downloaded:pro.locator(f'[data-file="{ext}"]').press('Enter')
+   data=downloaded.value.path().read_text()
+   assert ('Mi valoración de la integridad' in data)==attach
+   assert 'Justificación para revisión humana' not in data and 'Repetir con otra entrada' not in data
+  pro.locator('[data-edit]').press('Enter')
+ pro.locator('[data-week="3"]').press('Enter')
+ origin.locator('summary').press('Enter')
+ origin.locator('[data-replay]').press('Enter')
+ expect(origin).to_contain_text('Falla · Q2')
+ L('#language-toggle').click()
+ expect(pro.locator('h3')).to_have_text('Build your cases')
+ origin.locator('summary').press('Enter')
+ expect(origin).to_contain_text('Fail · Q2')
+ L('#language-toggle').click()
+ expect(pro.locator('h3')).to_have_text('Prepara tus casos')
+ assert record()==unchanged
+ print('IT031 source, controls, privacy, two formats, Faro ES/EN OK',width,theme,flush=True)
  act('view:record')
  with p.expect_download() as downloaded:act('export')
  saved=json.loads(Path(downloaded.value.path()).read_text())
