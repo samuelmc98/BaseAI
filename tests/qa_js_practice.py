@@ -2,10 +2,13 @@
 from playwright.sync_api import expect, sync_playwright
 from pathlib import Path
 from urllib.parse import urlparse
-import os
+import os,time
+delays=[]
 ROOT=Path.cwd()
 def route(r):
  u=urlparse(r.request.url);f=(ROOT/(u.path[1:] or 'index.html')).resolve()
+ if width==360 and u.path.endswith('/en-08.js'):
+  time.sleep(1.2);delays.append(u.path)
  if u.hostname=='qa.github.io' and f.is_relative_to(ROOT) and f.is_file():r.fulfill(path=f)
  else:r.abort()
 with sync_playwright() as pw:
@@ -32,7 +35,9 @@ with sync_playwright() as pw:
     assert log.inner_text().count('FALLA · Caso')==5 and 'Primer fallo · Caso 1' in log.inner_text()
     assert log.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
     def snap(where,name):
-     where.evaluate('e=>e.scrollIntoView({block:"center",behavior:"instant"})')
+     if name=='transfer':
+      assert where.locator('h3').bounding_box()['y']>=60
+     else:where.evaluate('e=>e.scrollIntoView({block:"center",behavior:"instant"})')
      assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
      if os.environ.get('GITHUB_ACTIONS'):
       out=Path(os.environ['RUNNER_TEMP'])/'baseai-regression'/'preview'
@@ -66,7 +71,21 @@ with sync_playwright() as pw:
     send(rev,[('11','number'),('18','number')],'Number(x)+4')
     assert not rev.locator('[data-hint]').count()
     rev.locator('[name=v0]').fill('0007')
+    if width==360:
+     delays.clear()
+     L('#language-toggle').click()
+     expect(rev).to_contain_text('New case without hints')
+     expect(rev.locator('[name=v0]')).to_have_value('0007')
+     assert delays
+     delays.clear()
     p.reload();act('return-work')
+    if width==360:
+     expect(rev).to_contain_text('New case without hints')
+     assert delays
+     expect(rev.locator('[name=v0]')).to_have_value('0007')
+     L('#language-toggle').click()
+     expect(rev).to_contain_text('Caso nuevo sin pistas')
+     print('360 delayed EN chunk (+1200 ms), ES/EN, reload, restore, EN/ES OK',flush=True)
     expect(rev.locator('[name=v0]')).to_have_value('0007')
     send(rev,[('0007','string'),('0014','string')],'"00"+x')
     expect(rev).to_contain_text('Transferencia sin ayuda '+('pendiente' if width==360 else 'sí'))

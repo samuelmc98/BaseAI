@@ -195,7 +195,7 @@ window.BaseIA.TypeLab=(()=>{
         });
       }
       if(stage||index)action(t('Descargar ficha sin datos personales','Download record without personal data'),()=>download(mode,this.runs)).dataset.download='';
-      if(move)heading.focus();
+      if(move){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}
     }
   }
   if(typeof customElements!=='undefined')customElements.define('type-exercise',TypeExercise);
