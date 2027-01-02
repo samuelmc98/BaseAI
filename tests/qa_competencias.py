@@ -41,7 +41,66 @@ def run(b,width,theme):
   L('[data-academic-artifact] summary').press('Enter');assert L('[data-academic-artifact] li').count()==3
   no_overflow()
   act('pane:review')
-  if id<24 and id!=5:
+  if id in [3,7,14,16,22,23]:
+   before=record()
+   reflection=L('[data-reflection]')
+   reflection.locator('summary').press('Enter')
+   panel=reflection.locator('case-defense')
+   button=panel.locator('[data-judge]')
+   button.press('Enter')
+   expect(panel.locator('[role=alert]')).to_contain_text('Falta una respuesta')
+   def choose(field,text=None):
+    labels=panel.locator(f'[data-field="{field}"] label')
+    (labels.filter(has_text=text) if text else labels.first).locator('input').check()
+   def pair(answers):
+    for j,value in enumerate(answers[:4]):choose(j,value)
+    panel.locator('textarea').fill('Repetir con otra entrada antes de ampliar el alcance.')
+    button.press('Enter')
+    assert not panel.locator('[role=status]').count()
+    no_overflow()
+    for j,value in enumerate(answers[4:]):choose(4+j,value)
+    button.press('Enter')
+    expect(panel).to_contain_text('revisión humana')
+    no_overflow()
+   if id==14:
+    answers=['Rechazar la operación','El código 400','Cada rechazo','Repetir desde 40','Aceptar el caso','Coinciden el conflicto']
+    choose(0,answers[0])
+    panel.locator('textarea').fill('Prueba de idioma')
+    L('#language-toggle').click()
+    expect(panel).to_contain_text('Observed evidence')
+    expect(panel.locator('input:checked')).to_have_count(1)
+    L('#language-toggle').click()
+    expect(panel).to_contain_text('Evidencia observada')
+    expect(panel.locator('textarea')).to_have_value('Prueba de idioma')
+    pair(answers)
+    expect(panel).to_contain_text('justificación es incoherente')
+    expect(panel).to_contain_text('Caso nuevo bien justificado')
+    if os.environ.get('GITHUB_ACTIONS'):
+     out=Path(os.environ['RUNNER_TEMP'])/'baseai-regression'/'preview'
+     out.mkdir(exist_ok=True,parents=True)
+     p.screenshot(path=str(out/f'it028-{width}-{theme}.png'),animations='disabled')
+    panel.locator('[data-retry]').press('Enter')
+    answers[1]='El saldo bajó'
+    pair(answers)
+    expect(panel).to_contain_text('Repaso de casos ya vistos')
+    expect(panel).to_contain_text('La decisión concuerda')
+   elif id in [7,23]:
+    pair(['Mantener bloqueo' if id==7 else 'Mantener el bloqueo']+[None]*5)
+    expect(panel).to_contain_text('Bloqueo conservador pendiente')
+   elif id==22:
+    pair(['Retener el canal','El caso gratuito','Un cliente elegible','Repetir el caso','Autorizar el piloto','Pasaron los cinco'])
+    expect(panel).to_contain_text('Dos decisiones coherentes en el primer intento')
+   else:pair([None]*6)
+   assert before==record()
+   if id==23:
+    panel.locator('[data-keep]').press('Enter')
+    text=record()['notes']['23']
+    assert 'Repetir con otra entrada' in text and 'Nueva decisión' in text and 'Becas.' in text
+    assert not record()['done'].get('23')
+    with p.expect_download() as downloaded:act('dossier')
+    assert text in Path(downloaded.value.path()).read_text()
+   print(width,theme,'IT028 paired decisions',id,'OK',flush=True)
+  elif id<24 and id!=5:
    reflection=L('[data-reflection]')
    reflection.locator('summary').press('Enter')
    no_overflow()
@@ -51,14 +110,6 @@ def run(b,width,theme):
    reflection.locator('[data-judge]').press('Enter')
    assert reflection.locator('[role=status] p').count()==2
    no_overflow()
-   if id==7 or id==23:
-    reflection.locator('input').nth(2).check()
-    reflection.locator('[data-judge]').press('Enter')
-    assert 'revisión humana' in reflection.locator('[role=status]').inner_text()
-   if id==23:
-    reflection.locator('[data-keep]').press('Enter')
-    assert 'Repetir con otra entrada' in record()['notes']['23']
-    assert not record()['done'].get('23')
   if id in new_ids:
    box=L('[data-evidence="'+str(id)+'"]');assert box.is_visible()
    assert 'Sin evidencia registrada' in L('[data-evidence-label]').inner_text()

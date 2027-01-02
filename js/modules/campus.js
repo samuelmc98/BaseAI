@@ -707,6 +707,16 @@ window.BaseIA.Campus = (() => {
   }
   function bindReflection(id,notes){
     const box=root.querySelector('[data-reflection]');if(!box)return;
+    if(BaseIA.Defense?.mount(box,id,decisions[id],text=>{
+      const draft=[notes.value,text].filter(Boolean).join('\n\n');
+      if(!notes.value.includes(text)){
+        if(draft.length>notes.maxLength)return BaseIA.Language?.language==='en'?'The notebook is full. Copy your answers before leaving.':'No cabe la reflexión. Copia tus respuestas antes de salir.';
+        notes.value=draft;
+      }
+      notes.oninput();
+      switchPane('review',false);
+      return storageMessage();
+    }))return;
     const [q,options,key,why]=decisions[id],out=box.querySelector('[role=status]'),keep=box.querySelector('[data-keep]'),reason=box.querySelector('textarea');
     const chosen=()=>box.querySelector('input:checked')?.value;
     box.oninput=()=>{keep.hidden=true;out.replaceChildren();};

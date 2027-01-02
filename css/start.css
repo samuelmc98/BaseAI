@@ -159,3 +159,14 @@ html[data-loading-english][data-theme=slate]::before{background:#101b30;color:#f
 #view-inicio type-exercise :focus-visible{outline:3px solid #9674ed;outline-offset:3px}
 #view-inicio .type-feedback{border-radius:12px;padding:12px 16px;margin:12px 0;border:1px solid var(--edge);line-height:1.5;overflow-wrap:anywhere}
 #view-inicio type-exercise [role=alert]:empty{display:none}
+#view-inicio case-defense{display:block;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+#view-inicio case-defense h4{scroll-margin-top:135px;margin:12px 0;font-size:1.14rem}
+#view-inicio case-defense fieldset{margin:18px 0;padding:0;min-inline-size:0;border:0}
+#view-inicio case-defense legend{font-weight:750;margin:0 0 6px;padding:0}
+#view-inicio case-defense .answer{display:flex;align-items:flex-start;min-height:44px;gap:10px;padding:10px;border:1px solid var(--edge);border-radius:12px;cursor:pointer;margin:5px 0}
+#view-inicio case-defense .answer:has(:checked){box-shadow:inset 0 0 0 2px #8972e8}
+#view-inicio case-defense input[type=radio]{flex:none;width:18px;height:18px;margin:3px 0}
+#view-inicio case-defense textarea{display:block;width:100%;box-sizing:border-box;font:inherit;margin:8px 0}
+#view-inicio case-defense button{min-height:44px;margin:5px 8px 5px 0;white-space:normal;max-width:100%}
+#view-inicio case-defense :focus-visible{outline:3px solid #927ae6;outline-offset:3px}
+#view-inicio case-defense [role=alert]:empty{display:none}
