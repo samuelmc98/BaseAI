@@ -161,11 +161,11 @@ window.BaseIA.Campus = (() => {
     if(!p?.campus25||storageKey!==localKey()||saveError||readFailed)return;
     if(p.view==='lesson'&&publicSession(p.id)&&panes.includes(p.pane)){returnTo(p);return;}
     restoring=true;
-    try{open(['plan','record'].includes(p.view)?p.view:'inicio');}finally{restoring=false;}
+    try{open(['plan','record','portfolio'].includes(p.view)?p.view:'inicio');}finally{restoring=false;}
   });
   function open(section){
     if(storageKey!==localKey()||!record){load();goNext();}
-    if(!['lesson','record','plan'].includes(section)){render();window.scrollTo?.({top:0,behavior:'instant'});return;}
+    if(!['lesson','record','plan','portfolio'].includes(section)){render();window.scrollTo?.({top:0,behavior:'instant'});return;}
     if(section==='lesson'&&view==='home')goNext();
     else if(view===section&&view==='lesson'){switchPane('learn');return;}
     lastQuiz=null;view=section;draw();scrollContent();
@@ -358,11 +358,15 @@ window.BaseIA.Campus = (() => {
           </details>
           <div class="side-xp">Nivel ${stats.level} · ${stats.xp} XP</div>
         </aside>`:''}
-        <article class="campus-content" tabindex="-1">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
+        <article class="campus-content" tabindex="-1">${view==='lesson'?lesson():view==='plan'?planView():view==='portfolio'?portfolioView():recordView()}</article>
       </div>`;
     if(view==='record'){
-      BaseIA.Study?.portfolio?.(root,storageKey);
+      BaseIA.TypeLab?.summary(root,storageKey);
       BaseIA.Reinforcement?.mount(root,storageKey,record,publicSession);
+    }
+    if(view==='portfolio'){
+      BaseIA.Study?.portfolio?.(root,storageKey);
+      BaseIA.Skills?.mount(root,storageKey,record,publicSession);
       BaseIA.Portfolio?.mount(root,storageKey,record,publicSession);
     }
     if(view==='lesson'){
@@ -888,6 +892,14 @@ window.BaseIA.Campus = (() => {
       <ul><li>API y SQL</li><li>Automatización con Playwright</li><li>Python y evaluación avanzada de IA</li></ul></aside>
     </section>`;
   }
+  function portfolioView(){
+    return `<div class="campus-work portfolio-work"><skill-map data-no-translate></skill-map>
+      <details class="fold" data-portfolio><summary>Portafolio · Preparar una revisión</summary>
+        <p>Usa datos ficticios. El primer archivo solo incluye el caso y la guía de revisión. Comprueba el texto antes de compartirlo.</p>
+        <p>Estos borradores se guardan aparte en este navegador. Descárgalos antes de importar otra copia del expediente.</p>
+      </details>
+    </div>`;
+  }
   function recordView(){
     const stats=visibleStats();
     return `<header class="lesson-banner"><p>Expediente local</p><h2>Seguimiento académico</h2><p>Resultados y entregas de tu propio itinerario.</p></header>
@@ -901,10 +913,8 @@ window.BaseIA.Campus = (() => {
       ${Object.keys(record.evidenceArchive||{}).length?'<details class="fold"><summary>Evidencia anterior conservada</summary><p>Los intentos antiguos se conservan en el JSON de progreso; no se confunden con los nuevos retos. No se pierde XP ni la marca de clase recorrida.</p><ul>'+Object.entries(record.evidenceArchive).map(([k,v])=>'<li>Clase '+(+k.split(':')[0]+1)+' · registro histórico '+(+k.split(':')[1]+1)+'</li>').join('')+'</ul></details>':''}
       ${Object.keys(record.archive).length?'<details class="hint"><summary>Apuntes archivados de la versión anterior</summary>'+Object.entries(record.archive).map(([k,v])=>'<p><strong>Sesión antigua '+(+k+1)+'</strong></p><pre>'+h(v)+'</pre>').join('')+'</details>':''}
       ${BaseIA.Evidence?`<details class="fold"><summary>Evidencia de prácticas y repaso</summary><p>Las sesiones anteriores conservan su avance. Cuando todavía no existe una evaluación específica, no se presume competencia.</p><ul>${[...new Set([0,1,2,3,4,5,...BaseIA.Evidence.ids])].filter(publicSession).map(id=>'<li><strong>S'+(Math.floor(id/6)+1)+'D'+(id%6+1)+' · '+h((id<=5&&BaseIA.Semana1Retos?.titles[id])||BaseIA.Evidence.titles[id]||'')+'</strong> · <span class="session-state-pill" data-session-state="'+h(state.sessionState(record,id))+'">'+h(state.sessionState(record,id))+'</span><br>'+h(evidenceLabel(id))+'</li>').join('')}</ul></details>`:''}
-      <details class="fold" data-portfolio><summary>Portafolio · Preparar una revisión</summary>
-        <p>Usa datos ficticios. El primer archivo solo incluye el caso y la guía de revisión. Comprueba el texto antes de compartirlo.</p>
-        <p>Estos borradores se guardan aparte en este navegador. Descárgalos antes de importar otra copia del expediente.</p>
-      </details>
+      <div data-portfolio hidden></div>
+      <button type="button" class="secondary" data-no-translate data-action="view:portfolio"><span class="pf-es">Mi portfolio</span><span class="pf-en">My portfolio</span></button>
       <h3>Calificaciones por semana</h3>
       <div class="grade-list">${weeks.map(({row},w)=>{
         if(!available[w])return "";
@@ -994,10 +1004,10 @@ window.BaseIA.Campus = (() => {
     if(name==='session'&&/^\d+$/.test(arg)&&publicSession(+arg)){
       week=Math.floor(+arg/6);day=+arg%6;view='lesson';lastQuiz=null;draw();scrollContent();return;
     }
-    if(name==='reinforce'&&view==='record'&&/^\d+$/.test(arg)&&publicSession(+arg)){
+    if(name==='reinforce'&&['record','portfolio'].includes(view)&&/^\d+$/.test(arg)&&publicSession(+arg)){
       const id=+arg,pane=id<6?'lab':'review';
       returnTo({id,pane});
-      const heading=root.querySelector(id<6?'[data-s1-challenge] h3':'[data-evidence] h3');
+      const heading=root.querySelector(id<6?'[data-s1-challenge] h3':id===6?'type-exercise[data-kind=review] h3':'[data-evidence] h3');
       heading?.focus({preventScroll:true});
       heading?.scrollIntoView({block:'center',behavior:'instant'});
       return;
@@ -1052,7 +1062,7 @@ window.BaseIA.Campus = (() => {
       return;
     }
     if(name==='resume'){goNext();draw();scrollContent();return;}
-    if(name==='view'&&['lesson','plan','record'].includes(arg)){view=arg;lastQuiz=null;draw();scrollContent();return;}
+    if(name==='view'&&['lesson','plan','record','portfolio'].includes(arg)){view=arg;lastQuiz=null;draw();scrollContent();return;}
     if(name==='week'||name==='start'){setWeek(Number(arg));return;}
     if(name==='day'){
       if(view!=='lesson'||!/^[0-5]$/.test(arg))return;

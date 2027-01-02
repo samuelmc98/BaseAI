@@ -93,6 +93,8 @@ window.BaseIA.Portfolio=(()=>{
     box.dataset.noTranslate='';
     const weeks=topics.map((_,i)=>i).filter(i=>visible(6*i));
     if(!weeks.length)return;
+    const automatic=BaseIA.Skills?.collect(record,profile,visible);
+    const resultsFor=(week,en)=>automatic?automatic.filter(row=>row.week===week&&row.attempts).map(row=>BaseIA.Skills.line(row,en)):evidence(record,week,visible,en);
     const rows=weeks.map(i=>{
       const saved=BaseIA.Study.read(key(profile,i));
       return {saved,values:valid(saved)?saved.slice():fields.map(()=>''),include:false,attach:false};
@@ -112,7 +114,7 @@ window.BaseIA.Portfolio=(()=>{
         const wrap=add(p,'label');wrap.className='qa-tick';
         const el=add(wrap,'input');el.type='checkbox';el.checked=value;el.onchange=()=>fn(el.checked);add(wrap,'span',text);return el;
       };
-      const selected=()=>rows.flatMap((r,j)=>r.include?[{week:weeks[j],values:r.values.map(x=>x.trim()),results:r.attach?evidence(record,weeks[j],visible,en):[]}]:[]);
+      const selected=()=>rows.flatMap((r,j)=>r.include?[{week:weeks[j],values:r.values.map(x=>x.trim()),results:r.attach?resultsFor(weeks[j],en):[]}]:[]);
       const heading=add(content,'h3',preview?t('Vista previa','Preview'):t('Prepara tus casos','Build your cases'));heading.tabIndex=-1;
       if(move){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}
       if(preview){
@@ -162,7 +164,7 @@ window.BaseIA.Portfolio=(()=>{
       const status=add(content,'p');status.setAttribute('role','status');
       const count=add(content,'small');
       const include=tick(content,t('Incluir este caso en el expediente','Include this case in the portfolio'),r.include,v=>{r.include=v;update();});include.dataset.include='';
-      const results=evidence(record,w,visible,en);
+      const results=resultsFor(w,en);
       if(results.length){
         const attach=tick(content,t('Añadir resultados de prácticas de esta semana','Add this week’s practice results'),r.attach,v=>{r.attach=v;});
         attach.dataset.attach='';add(content,'p',results.join(' · '));
@@ -200,6 +202,10 @@ window.BaseIA.Portfolio=(()=>{
       }
       status.textContent=r.error||t('Los borradores son locales. Descárgalos antes de importar otro expediente.','Drafts are local. Download them before importing another record.');
       update();
+    };
+    box.openProject=w=>{
+      if(weeks.includes(w))current=weeks.indexOf(w);
+      summary.open=true;preview=false;box.render(true);
     };
     panel.before(box);box.render();
   }

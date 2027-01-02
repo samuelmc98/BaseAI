@@ -187,3 +187,28 @@ html[data-loading-english][data-theme=slate]::before{background:#101b30;color:#f
 #view-inicio qa-portfolio iframe{display:block;width:100%;height:62vh;border:1px solid var(--edge);border-radius:12px;margin:12px 0;background:white;box-sizing:border-box}
 #view-inicio qa-portfolio :focus-visible{outline:3px solid #9071ed;outline-offset:3px}
 @media(max-width:700px){#view-inicio qa-portfolio .qa-fields{grid-template-columns:minmax(0,1fr)}}
+html[lang=en] .pf-es,html:not([lang=en]) .pf-en{display:none!important}
+@media(max-width:500px){
+ body.portal-shell .portal-mobile-nav{grid-template-columns: .8fr .75fr 1.17fr 1.12fr 1fr;gap:1px;padding:4px 2px}
+ body.portal-shell .portal-mobile-nav button.nav-btn{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px 1px;font-size:clamp(10.5px,3.15vw,13px);line-height:1.2}
+}
+#view-inicio .portfolio-work{max-width:1040px;margin:auto;min-width:0}
+#view-inicio skill-map{display:block;color:var(--bai-ink);overflow-wrap:anywhere;line-height:1.5}
+#view-inicio skill-map header{background:var(--journey-card);border:1px solid var(--bai-border);border-radius:20px;padding:clamp(15px,3vw,30px);margin-bottom:18px}
+#view-inicio skill-map h1{font:700 clamp(30px,5vw,44px)/1.2 Georgia,serif;margin:8px 0}
+#view-inicio skill-map small{font-weight:700;color:var(--bai-brand);font-size:.82rem}
+#view-inicio skill-map .skill-totals{display:flex;flex-wrap:wrap;gap:14px 30px;margin:17px 0}
+#view-inicio skill-map .skill-totals>div{display:flex;align-items:center;gap:10px}
+#view-inicio skill-map .skill-totals strong{color:var(--bai-brand);font-size:1.7rem}
+#view-inicio skill-map .skill-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));align-items:end;gap:14px;padding-top:16px}
+#view-inicio skill-map label{font-size:.95rem;font-weight:650;min-width:0}
+#view-inicio skill-map select{display:block;box-sizing:border-box;width:100%;margin-top:5px;border:1px solid var(--bai-border);border-radius:10px;background:var(--journey-field);color:var(--bai-ink);padding:9px;font:16px system-ui;min-height:44px}
+#view-inicio skill-map .skill-check{display:flex;align-items:center;gap:8px;min-height:44px}
+#view-inicio skill-map input{width:20px;height:20px;flex:none}
+#view-inicio skill-map .skill-list section{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--bai-border)}
+#view-inicio skill-map section strong,#view-inicio skill-map section span{display:block;margin:4px 0}
+#view-inicio skill-map section span,#view-inicio skill-map section p{color:var(--bai-soft);font-size:.92rem;margin:0}
+#view-inicio skill-map button{min-height:44px;white-space:normal;max-width:100%;margin:4px 5px 4px 0}
+#view-inicio skill-map :focus-visible{outline:3px solid var(--journey-ring);outline-offset:3px}
+#view-inicio skill-map [data-demo] [role=status] p{padding:10px;border-inline-start:3px solid var(--bai-brand);background:var(--bai-hover);border-radius:8px}
+#view-inicio skill-map [data-demo] [role=status] span{display:block;font:14px/1.6 ui-monospace,monospace}

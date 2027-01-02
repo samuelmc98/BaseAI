@@ -54,9 +54,9 @@ test('Loading a fresh local session needs no structuredClone and resets nested d
   assert.notEqual(store.load().labProjects.p1.code,'changed');
 });
 
-test('Navigation exposes only the four active sections on desktop and mobile',()=>{
+test('Navigation exposes only the five active sections on desktop and mobile',()=>{
   const html=fs.readFileSync('index.html','utf8');
-  const views=['inicio','lesson','plan','record'];
+  const views=['inicio','lesson','plan','record','portfolio'];
   assert.deepEqual([...html.matchAll(/data-nav="([^"]+)"/g)].map(m=>m[1]),views.concat(views));
   assert.deepEqual([...html.matchAll(/id="view-([^"]+)"/g)].map(m=>m[1]),['inicio']);
   assert.doesNotMatch(html,/radar|career/i);
