@@ -32,6 +32,7 @@ window.BaseIA.Study=(()=>{
     }catch{}
   }
   function draft(root,profile,id){
+    if(id===6)BaseIA.TypeLab?.mount(root,profile);
     if(id<6||id>23)return;
     const form=root.querySelector('[data-lab]');
     if(!form)return;
@@ -208,6 +209,7 @@ window.BaseIA.Study=(()=>{
     show();
   }
   function portfolio(root,profile){
+    BaseIA.TypeLab?.summary(root,profile);
     const panel=root.querySelector('[data-portfolio]');
     if(!panel)return;
     const tasks=[

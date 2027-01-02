@@ -142,3 +142,20 @@ html[data-loading-english][data-theme=slate]::before{background:#101b30;color:#f
  .trace-content li[aria-current]{animation:trace-focus .18s ease-out}
  @keyframes trace-focus{from{transform:translateY(3px)}to{transform:none}}
 }
+
+/* S2D1: show both sides of the comparison at narrow widths. */
+#view-inicio .desk .flow .workshop pre.typed-results{
+  font:clamp(13px,3.8vw,16px)/1.55 ui-monospace,monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:none;padding:10px
+}
+#view-inicio type-exercise{display:block;margin:18px 0;padding:clamp(12px,2.4vw,24px);background:var(--tile);border:1px solid var(--edge);border-inline-start:4px solid #9770e5;border-radius:16px;overflow-wrap:anywhere}
+#view-inicio type-exercise h3{margin:0;scroll-margin-top:100px}
+#view-inicio type-exercise h4{font-size:1.08rem;margin:16px 0 8px}
+#view-inicio type-exercise code{white-space:pre-wrap;overflow-wrap:anywhere;display:block;padding:12px;border-radius:10px;background:#141e35;color:#eef6ff}
+#view-inicio .type-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end;margin:12px 0}
+#view-inicio type-exercise label{display:grid;gap:6px;min-width:0;font:600 15px/1.5 system-ui}
+#view-inicio type-exercise :is(input,select){min-height:44px;width:100%;min-width:0;box-sizing:border-box;font:16px system-ui;background:var(--tile);color:var(--text);border:1px solid #818fa8;border-radius:9px;padding:8px}
+#view-inicio type-exercise button{font:650 15px/1.4 system-ui;background:#382777;color:white;border:1px solid #ae95ff;margin:6px 6px 0 0;padding:10px 12px;border-radius:10px;min-height:44px;max-width:100%;white-space:normal;cursor:pointer}
+#view-inicio type-exercise :focus-visible{outline:3px solid #9674ed;outline-offset:3px}
+#view-inicio .type-feedback{border-radius:12px;padding:12px 16px;margin:12px 0;border:1px solid var(--edge);line-height:1.5;overflow-wrap:anywhere}
+#view-inicio type-exercise [role=alert]:empty{display:none}

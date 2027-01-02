@@ -622,7 +622,7 @@ BaseIA.Competencias = (() => {
       ["Se corrige el doble cobro; ahora no aparece el recibo. ¿Cómo clasificarlo?", "Cobro corregido y posible regresión del recibo.", "Cobro aún duplicado porque no se ha generado el recibo.", "Cobro y recibo confirmados al corregirlo.", "Se separan el síntoma corregido y el nuevo."],
       ["De diez pruebas, ocho pasan y dos están bloqueadas por datos. ¿Cuál es la conclusión?", "Ocho pasan y dos quedan pendientes de evaluar.", "Ocho pasan y dos demuestran un defecto en el producto.", "Las diez pasan porque no se observó ningún fallo.", "Bloqueado no es pasa ni falla."],
     ],[
-      ['Una entrada de formulario tiene "04". ¿Qué devuelve Number(x)+3?', '7 (number)', '043 (string)', '43 (number)', 'La conversión numérica precede a la suma.'],
+      ["Con x = \"06\", ¿qué devuelven Number(x) + 2 y \"00\" + x, en ese orden?", "8 y \"0006\"", "\"062\" y \"006\"", "8 y \"006\"", "La cantidad suma dos. La etiqueta conserva el cero inicial y añade el prefijo."],
       ['Regla activo && puntos >= 40. ¿Qué caso distingue cambiar && por ||?', 'Activo=false, puntos=41', 'Activo=true, puntos=41', 'Activo=false, puntos=39', 'Solo OR admitiría al usuario inactivo con puntuación suficiente.'],
       ['function f(n) { console.log(n*2); } ¿Qué recibe quien llama f(2)?', 'undefined', '4', 'true', 'Imprimir no retorna un valor.'],
       ['Contador inicia 0 y suma solo en true. Para [false,true,true,false], ¿resultado?', '2', '4', '1', 'Hay dos valores true.'],
@@ -699,6 +699,7 @@ BaseIA.Competencias = (() => {
       // diez presupuestos ya validados de IT-011 sin sumar actividades.
       if(!unit.timePlan)unit.timePlan=['10 min: recuperación sin apuntes.','25 min: teoría.','15 min: ejemplo razonado.','45 min: taller y entregable.','15 min: práctica de transferencia.','10 min: contraste y reflexión.'];
     }
+    BaseIA.enero[1].lessons[0].timePlan.splice(1,3,'50 min: 10 de diagnóstico de tipos y 40 de taller libre.','12 min: 4 de predicción, 5 de corrección y 3 de transferencia.','23 min: contraste, corrección y reto de envío opcional.');
     const jsExamples=[
     "Un campo entrega «08». Si sumas 2 directamente obtienes «082». Con Number(\"08\") + 2 obtienes 10. Comprueba también el tipo.",
     "Para una edad mínima de 18, prueba 17, 18 y 19. Solo 18 distingue edad > 18 de edad >= 18.",

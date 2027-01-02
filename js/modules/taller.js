@@ -245,7 +245,7 @@ window.BaseIA.Taller = (() => {
   switch(w){
    case 1:{
     const [code,values]=snippets[d];
-    body='<label>Código JavaScript<textarea name="source" rows="7" maxlength="10000" spellcheck="false">'+h(code)+'</textarea></label><p>Entradas · '+h(JSON.stringify(values))+'</p>'+act('Probar función')+'<iframe sandbox="allow-scripts" title="Ejecución aislada" hidden src="labs/runner.html"></iframe>';break;
+    body='<label>Código JavaScript<textarea name="source" rows="7" maxlength="10000" spellcheck="false">'+h(code)+'</textarea></label><p>Entradas · '+h(JSON.stringify(values))+'</p>'+act('Probar función')+'<iframe sandbox="allow-scripts" title="Ejecución aislada" hidden src="labs/runner.html?v=br015"></iframe>';break;
    }
    case 2:body=d===5?'<label>README.md<textarea name="readme" rows="5"></textarea></label>'+['git diff','git add README.md','git commit'].map(act).join(''):'<p>Girona → Barcelona · Viaje 7</p>'+act('Ver viaje')+'<code>&lt;button&gt;Ver viaje&lt;/button&gt;</code>'+pick('route','Petición',['GET /viajes','GET /viajes/7','GET /viajes/99','POST /reservas'])+'<label>Cuerpo JSON de POST<input name="body" value="{&quot;plazas&quot;:1}"></label>'+act('Enviar petición')+act('Reiniciar');break;
    case 3:body='<p>Marca las respuestas que cumplen la política. Deja sin marcar las incorrectas.</p>'+facts.map(([q,a,b],i)=>'<fieldset><legend>'+(i+1)+' · '+h(q)+'</legend>'+['A','B'].map((k,j)=>'<label><input type="checkbox" name="'+k+i+'"> '+k+' · '+h(j?b:a)+'</label>').join('')+'</fieldset>').join('')+act('Contrastar matriz');break;
@@ -350,12 +350,19 @@ window.BaseIA.Taller = (() => {
     for(const input of form.querySelectorAll('input[type=number]'))v[input.name]=input.valueAsNumber;
     if(w===1){
       const frame=form.querySelector('iframe'),[_,values,expected]=snippets[d],id=++run;
-      const finish=msg=>{clearTimeout(timer);window.removeEventListener('message',receive);if(id===run&&form.isConnected)add(v.source+'\n'+msg);};
+      const finish=msg=>{clearTimeout(timer);window.removeEventListener('message',receive);if(id===run&&form.isConnected){
+        add(v.source+'\n'+msg);
+        if(d===0){
+          log.classList.add('typed-results');
+          log.textContent=msg;
+          log.scrollTop=0;
+        }
+      }};
       const receive=event=>{if(event.source===frame.contentWindow&&event.data?.type==='validation-result'&&event.data.id===id)finish(String(event.data.output).slice(0,3000));};
       const timer=setTimeout(()=>finish('Sin ejecutar. Revisa si tu navegador permite el entorno aislado.'),4000);
       window.addEventListener('message',receive);
       log.textContent='Probando…';
-      frame.contentWindow.postMessage({type:'validate',id,source:v.source,cases:values.map((value,i)=>({value,expected:expected[i]}))},'*');return;
+      frame.contentWindow.postMessage({type:'validate',id,typed:d===0,source:v.source,cases:values.map((value,i)=>({value,expected:expected[i]}))},'*');return;
     }
     if(w===2&&d===5){
       if(op==='git diff')return add((staged??committed)===v.readme?'Sin cambios pendientes':[literal('+ '+v.readme)]);

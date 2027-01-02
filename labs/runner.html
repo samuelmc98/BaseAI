@@ -16,14 +16,27 @@ self.onmessage = ({data}) => {
     const build = new Function(data.source + '\\nreturn typeof valida === "function" ? valida : null;');
     const valida = build();
     if (typeof valida !== 'function') throw new Error('Define una función llamada valida.');
+    let first='',passes=0;
+    const show=v=>(typeof v==='string'?JSON.stringify(v.slice(0,65)):String(v).slice(0,65))+' '+(v===null?'null':typeof v);
     const results = data.cases.map(({value,expected},i) => {
       try {
         const actual=valida(value);
+        if(data.typed){
+          const ok=actual===expected;
+          if(ok)passes++;
+          else if(!first){
+            const sameDigits=typeof actual==='string'&&actual===String(expected);
+            first='Caso '+(i+1)+' · '+(sameDigits?'Coinciden las cifras, pero recibes texto en vez de un número.':typeof actual!==typeof expected?'Tipo incorrecto.':'Valor incorrecto.');
+          }
+          return (ok?'PASA':'FALLA')+' · Caso '+(i+1)+' · x='+JSON.stringify(value)+'\\n'+show(expected)+(ok?' = ':' ≠ ')+show(actual);
+        }
         return (actual===expected?'PASA':'FALLA') + ' · Caso ' + (i+1) + ' · esperado ' + expected + ' · obtenido ' + String(actual).slice(0,100);
       } catch(error) {
+        if(data.typed&&!first)first='Caso '+(i+1)+' · Error de ejecución.';
         return 'FALLA · Caso ' + (i+1) + ' · ' + String(error.message).slice(0,200);
       }
     });
+    if(data.typed)results.unshift(passes+'/'+results.length+' · '+(first?'Primer fallo · '+first:'Todos los casos pasan.')+'\\nEsperado | Obtenido');
     self.postMessage(results.join('\\n'));
   } catch(error) { self.postMessage('Error: '+String(error.message).slice(0,300)); }
 };`;
@@ -47,7 +60,7 @@ window.addEventListener('message',({source,data})=>{
     worker.onmessage=e=>finish(String(e.data).slice(0,3000));
     worker.onerror=()=>finish('El navegador no pudo ejecutar el código aislado.');
     timer=setTimeout(()=>finish('Tiempo agotado. Comprueba bucles infinitos.'),1500);
-    worker.postMessage({source:data.source,cases:data.cases});
+    worker.postMessage({source:data.source,cases:data.cases,typed:data.typed===true});
   }catch(error){finish('Ejecución aislada no disponible. Usa los ejercicios de lectura de código.');}
 });
 </script>

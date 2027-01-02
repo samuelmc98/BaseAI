@@ -2819,7 +2819,14 @@ BaseIA.ReviewEN=(()=>{
   "Un commit agrupa cambios revisables. git diff muestra diferencias sin preparar, git add prepara y git commit crea un punto de historial.": "A commit groups changes for review. git diff shows unstaged edits, git add stages changes and git commit records them.",
   "Preparar selecciona el contenido que entrará en el siguiente commit.": "Staging selects the content to include in the next commit."
 }))map.set(key,value);
- const log=line=>line.replace(/^(PASA|FALLA) · Caso (\d+) · /,(_,state,n)=>(state==='PASA'?'PASS':'FAIL')+' · Case '+n+' · ').replace(/^(PASS|FAIL)( · Case \d+ · )esperado (.*?) · obtenido /,'$1$2expected $3 · actual ');
+ const log=line=>{
+  if(line==='Esperado | Obtenido')return 'Expected | Actual';
+  if(/^\d+\/\d+ · (Primer fallo|Todos los casos pasan)/.test(line))return line
+   .replace('Primer fallo · Caso','First mismatch · Case').replace('Todos los casos pasan.','All cases pass.')
+   .replace('Coinciden las cifras, pero recibes texto en vez de un número.','The digits match, but the result is a string instead of a number.')
+   .replace('Tipo incorrecto.','Wrong type.').replace('Valor incorrecto.','Wrong value.').replace('Error de ejecución.','Runtime error.');
+  return line.replace(/^(PASA|FALLA) · Caso (\d+) · /,(_,state,n)=>(state==='PASA'?'PASS':'FAIL')+' · Case '+n+' · ').replace(/^(PASS|FAIL)( · Case \d+ · )esperado (.*?) · obtenido /,'$1$2expected $3 · actual ');
+ };
  map.set('Predicción','Prediction');
  map.set('sin predicción','no prediction');
  for(const [key,value] of Object.entries({
@@ -3533,6 +3540,7 @@ BaseIA.ReviewEN=(()=>{
   "Guía de revisión": "Review guide",
   "0 · Ausente. 1 · Parcial. 2 · Verificable. Justifica cada valoración por separado.": "0 · Missing. 1 · Partial. 2 · Verifiable. Justify each rating separately."
 }))map.set(key,value);
+ for(const [key,value] of Object.entries({"Con x = \"06\", ¿qué devuelven Number(x) + 2 y \"00\" + x, en ese orden?": "With x = \"06\", what do Number(x) + 2 and \"00\" + x return, in that order?", "8 y \"0006\"": "8 and \"0006\"", "\"062\" y \"006\"": "\"062\" and \"006\"", "8 y \"006\"": "8 and \"006\"", "La cantidad suma dos. La etiqueta conserva el cero inicial y añade el prefijo.": "The quantity increases by two. The label keeps the leading zero and adds the prefix.", "1. Con x = \"06\", ¿qué devuelven Number(x) + 2 y \"00\" + x, en ese orden?": "1. With x = \"06\", what do Number(x) + 2 and \"00\" + x return, in that order?", "50 min: 10 de diagnóstico de tipos y 40 de taller libre.": "50 min: 10 for type diagnosis and 40 for the free workshop.", "12 min: 4 de predicción, 5 de corrección y 3 de transferencia.": "12 min: 4 to predict, 5 to fix and 3 to transfer.", "23 min: contraste, corrección y reto de envío opcional.": "23 min: compare, correct and optionally try the shipping challenge."}))map.set(key,value);
  function find(key){
   if(/^Insignias de proyecto · [0-9]+[/]4$/.test(key))return key.replace('Insignias de proyecto','Project badges');
   if(/^Criterio de IA · [0-6][/]6 retos$/.test(key))return key.replace('Criterio de IA','AI judgement').replace('retos','challenges');
