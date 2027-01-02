@@ -16,7 +16,7 @@ window.BaseIA.Portfolio=(()=>{
     ['Impacto y decisión justificada','Impact and decision rationale'],
     ['Prueba de regresión y criterio de cierre','Regression test and closure criterion']
   ];
-  const valid=v=>Array.isArray(v)&&v.length===fields.length&&Array.from(v).every((s,i)=>typeof s==='string'&&s.length<=(i?2000:120));
+  const valid=v=>Array.isArray(v)&&v.length===fields.length&&Array.from(v).every((s,i)=>typeof s==='string'&&s.length<=(i===2?4000:i?2000:120));
   const missing=v=>valid(v)?v.findIndex(s=>!/[\p{L}\p{N}]/u.test(s)):0;
   const key=(profile,i)=>profile+':portfolio-v1:case-'+i;
   const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -143,20 +143,22 @@ window.BaseIA.Portfolio=(()=>{
       const form=add(content,'div');form.className='qa-fields';
       const controls=fields.map((pair,i)=>{
         const label=add(form,'label',pair[Number(en)]);
-        const input=add(label,i?'textarea':'input');input.maxLength=i?2000:120;
+        const input=add(label,i?'textarea':'input');input.maxLength=i===2?4000:i?2000:120;
         if(i)input.rows=3;
         input.value=r.values[i];input.dataset.entry=i;
         input.oninput=()=>{r.values[i]=input.value;persist();};
         return input;
       });
-      const source=BaseIA.Study.read(profile+':portfolio-v1:'+w);
-      if(Array.isArray(source)&&typeof source[0]==='string'&&source[0].trim()&&source[0].length<=2000){
-        const copy=btn(content,t('Copiar el caso semanal a «Pasos»','Copy weekly case into steps'),()=>{
-          if(r.values[2])return;
-          r.values[2]=controls[2].value=source[0];persist();controls[2].focus();
-        });
-        copy.dataset.copy='';copy.disabled=!!r.values[2];
-      }
+      const copy=btn(content,t('Copiar el caso semanal a «Pasos»','Copy weekly case into steps'),()=>{
+        if(r.values[2])return;
+        const source=BaseIA.Study.read(profile+':portfolio-v1:'+w);
+        if(!Array.isArray(source)||typeof source[0]!=='string'||!source[0].trim()||source[0].length>4000){
+          status.textContent=t('Escribe primero el caso en «Portafolio · Preparar una revisión» o completa los pasos aquí.','Write the weekly case in the review portfolio first or enter your steps here.');
+          return;
+        }
+        r.values[2]=controls[2].value=source[0];persist();controls[2].focus();
+      });
+      copy.dataset.copy='';
       const status=add(content,'p');status.setAttribute('role','status');
       const count=add(content,'small');
       const include=tick(content,t('Incluir este caso en el expediente','Include this case in the portfolio'),r.include,v=>{r.include=v;update();});include.dataset.include='';
@@ -183,7 +185,7 @@ window.BaseIA.Portfolio=(()=>{
         navButtons.forEach((b,j)=>{b.textContent=(rows[j].include?'✓ ':'')+topics[weeks[j]][0];});
         review.disabled=!rows.some(x=>x.include);
         review.textContent=t('Revisar selección','Review selection')+' ('+rows.filter(x=>x.include).length+')';
-        const copy=content.querySelector('[data-copy]');if(copy)copy.disabled=!!r.values[2];
+        copy.disabled=!!r.values[2];
       }
       function persist(){
         update();
