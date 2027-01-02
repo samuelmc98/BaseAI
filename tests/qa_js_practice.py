@@ -72,6 +72,9 @@ with sync_playwright() as pw:
     assert not rev.locator('[data-hint]').count()
     rev.locator('[name=v0]').fill('0007')
     if width==360:
+     # The workshop already loaded English. Start a fresh Spanish document.
+     p.reload();act('return-work')
+     expect(rev.locator('[name=v0]')).to_have_value('0007')
      delays.clear()
      L('#language-toggle').click()
      expect(rev).to_contain_text('New case without hints')
