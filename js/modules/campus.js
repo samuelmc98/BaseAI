@@ -360,7 +360,10 @@ window.BaseIA.Campus = (() => {
         </aside>`:''}
         <article class="campus-content" tabindex="-1">${view==='lesson'?lesson():view==='plan'?planView():recordView()}</article>
       </div>`;
-    if(view==='record')BaseIA.Study?.portfolio?.(root,storageKey);
+    if(view==='record'){
+      BaseIA.Study?.portfolio?.(root,storageKey);
+      BaseIA.Reinforcement?.mount(root,storageKey,record,publicSession);
+    }
     if(view==='lesson'){
       const id=week*6+day,notes=root.querySelector('[data-notes]');
       const menu=root.querySelector('[data-days]');
@@ -415,6 +418,7 @@ window.BaseIA.Campus = (() => {
           if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
           return {ok:false};
         }
+        if(finished)BaseIA.Reinforcement?.stamp(storageKey,id,raw);
         const sState=state.sessionState(record,id);
         const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
         const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
@@ -437,6 +441,7 @@ window.BaseIA.Campus = (() => {
           if(prior===undefined)delete record.retos[id];else record.retos[id]=prior;
           return {ok:false};
         }
+        if(finished)BaseIA.Reinforcement?.stamp(storageKey,id,raw);
         const sState=state.sessionState(record,id);
         const label=root.querySelector('[data-evidence-label]');if(label)label.textContent=evidenceLabel(id);
         const badge=root.querySelector('[data-session-state]');if(badge){badge.textContent=sState;badge.setAttribute('data-session-state',sState);}
@@ -977,6 +982,14 @@ window.BaseIA.Campus = (() => {
     if(name==='view'&&arg===view){if(view==='lesson')switchPane('learn');return;}
     if(name==='session'&&/^\d+$/.test(arg)&&publicSession(+arg)){
       week=Math.floor(+arg/6);day=+arg%6;view='lesson';lastQuiz=null;draw();scrollContent();return;
+    }
+    if(name==='reinforce'&&view==='record'&&/^\d+$/.test(arg)&&publicSession(+arg)){
+      const id=+arg,pane=id<6?'lab':'review';
+      returnTo({id,pane});
+      const heading=root.querySelector(id<6?'[data-s1-challenge] h3':'[data-evidence] h3');
+      heading?.focus({preventScroll:true});
+      heading?.scrollIntoView({block:'center',behavior:'instant'});
+      return;
     }
     if(name==='retry'&&/^\d+$/.test(arg)&&publicSession(+arg)){
       if(view!=='lesson'||week*6+day!==+arg){week=Math.floor(+arg/6);day=+arg%6;view='lesson';lastQuiz=null;draw();}

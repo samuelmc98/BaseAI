@@ -125,6 +125,40 @@ def run(b, width, theme):
         assert L('[data-session-state]').inner_text() == 'Competencia demostrada'
         print(f'{width} {theme} S{id//6+1}D{id%6+1} OK', flush=True)
 
+    # IT-027: a repeated prediction error should come before correct work.
+    goto_lesson(7, 'review')
+    box=L('[data-evidence="7"]')
+    for n in range(2):
+        if n: box.get_by_role('button',name='Repetir práctica').press('Enter')
+        for vals in [['0','0','1'],['2','1'],['1','0','Comprobar el valor en el límite.']]:
+            step(box,vals)
+        expect(box).to_contain_text('Necesitas repasar')
+    before=record()
+    act('view:record')
+    plan=L('study-reviews')
+    expect(plan).to_contain_text('Dificultad repetida · predicción')
+    assert plan.locator('button').first.get_attribute('data-action')=='reinforce:7'
+    plan.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+    check_width('review plan')
+    if os.environ.get('GITHUB_ACTIONS'):
+        out=Path(os.environ['RUNNER_TEMP'])/'baseai-regression'/'preview'
+        out.mkdir(exist_ok=True,parents=True)
+        p.screenshot(path=str(out/f'it027-{width}-{theme}.png'),animations='disabled')
+    L('#language-toggle').click()
+    expect(plan).to_contain_text('Repeated difficulty · prediction')
+    plan.locator('summary').press('Enter')
+    check_width('review list')
+    L('#language-toggle').click()
+    expect(plan).to_contain_text('Tu plan de repaso')
+    act('reinforce:7')
+    expect(box).to_be_visible()
+    act('view:record')
+    plan.locator('summary').press('Enter')
+    act('reinforce:3')
+    expect(L('[data-s1-challenge="3"]')).to_be_visible()
+    assert before==record()
+    print(width,theme,'IT027 repeated prediction, ES/EN, direct review and practice, unchanged grades OK',flush=True)
+
     # 3) Export, reject tampered evidence, import legacy v2 with "nubes verdes" -> Recorrida
     act('view:record')
     with p.expect_download() as d: act('export')
