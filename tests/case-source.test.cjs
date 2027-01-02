@@ -71,3 +71,15 @@ test('Faro shows observed regression and selected recommendation, excluding priv
   assert.doesNotMatch(S.report(a,en).join(' '),/PRIVATE|undefined/);
  }
 });
+require('../js/modules/peer-review.js');
+test('Review worksheet contains two reviewed fields, six distinct criteria and a new challenge',()=>{
+ for(const en of [true,false]){
+  const sheets=[0,1,2,3].map(w=>BaseIA.PeerReview.sheet(w,'fixture v1','one\n# two',en));
+  assert.equal(new Set(sheets.map(s=>s.split('____')[0].slice(-245))).size,4);
+  for(const s of sheets){
+   assert.match(s,/fixture v1/);assert.match(s,/    # two/);
+   assert.equal(s.match(/____ \/ 2/g).length,6);
+   assert.ok(s.includes(en?'Not reproduced':'No reproducido'));
+  }
+ }
+});

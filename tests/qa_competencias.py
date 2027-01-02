@@ -188,6 +188,16 @@ def run(b,width,theme):
   p.screenshot(path=str(out/f'it031-{width}-{theme}.png'),animations='disabled')
  for i,val in [(1,'API simulada con 3 plazas'),(6,'Bloquear por pérdida de inventario'),(7,'Repetir y verificar el cupo')]:
   pro.locator(f'[data-entry="{i}"]').fill(val)
+ peer=pro.locator('[data-peer]')
+ peer.locator('summary').press('Enter')
+ peer.locator('button').first.press('Enter')
+ peer.locator('textarea').first.fill('Versión simulada para revisor')
+ with p.expect_download() as downloaded:peer.locator('[data-peer-file]').press('Enter')
+ review=downloaded.value.path().read_text()
+ assert 'Versión simulada para revisor' in review and 'POST /inscripciones' in review
+ assert all(private not in review for private in ['Mi incidencia de inventario','Bloquear por pérdida','GET plazas=2','Mi valoración','API simulada con 3 plazas'])
+ expect(pro.locator('[data-entry="1"]')).to_have_value('API simulada con 3 plazas')
+ print('IT031 peer review copy isolated OK',width,theme,flush=True)
  pro.locator('[data-include]').check()
  for attach in [False,True]:
   if attach:

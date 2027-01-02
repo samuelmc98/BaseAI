@@ -181,6 +181,7 @@ window.BaseIA.Portfolio=(()=>{
         const attach=tick(content,t('Añadir resultados de prácticas de esta semana','Add this week’s practice results'),r.attach,v=>{r.attach=v;});
         attach.dataset.attach='';add(content,'p',results.join(' · '));
       }
+      BaseIA.PeerReview?.mount(content,w,r,en);
       const review=btn(content,t('Revisar selección','Review selection'),()=>{
         const invalid=rows.findIndex(x=>x.include&&missing(x.values)!==-1);
         if(invalid>=0){
